@@ -246,6 +246,18 @@ button{font:inherit;color:inherit}
 .tgl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tgl .btn.sm{min-width:44px;padding:6px 8px}.tgl .btn.done{opacity:.55}
 .lag{margin:8px 0}.mlist em{font-style:normal;font-size:12px;color:var(--red);margin-left:4px}
 .tip3{position:fixed;left:16px;right:16px;bottom:24px;z-index:50;background:var(--ink,#1b2742);color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.mlist li{position:relative}.tmb{display:block;width:calc(100% - 16px);margin:6px 8px 4px;border:1.5px dashed var(--line,#c9d3e3);background:transparent;border-radius:10px;padding:8px;font-size:14px;font-weight:700;color:inherit;text-align:center}
+.tmfor{background:var(--soft,#eef3fb);padding:8px 10px;border-radius:10px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.chip{border:1.5px solid var(--line,#c9d3e3);background:var(--card,#fff);color:inherit;border-radius:999px;padding:8px 14px;font-size:15px}.chip.on{background:var(--ink,#1b2742);color:#fff;border-color:var(--ink,#1b2742)}
+.tmrun{text-align:center;padding-top:40px}.tmbig{font-size:72px;font-weight:800;font-variant-numeric:tabular-nums;margin:20px 0}
+.wk{display:flex;gap:6px;align-items:flex-end;height:110px;margin:8px 0}.wkd{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px}.wkb{width:100%;height:90px;display:flex;flex-direction:column-reverse;background:var(--soft,#eef3fb);border-radius:6px;overflow:hidden}.wkb i{display:block;width:100%}.wkb .a,.lg.a{background:#2c6fd6}.wkb .m,.lg.m{background:#f0a531}.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:middle}
+.tmsticky{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;background:var(--card,#fff);border:1.5px solid var(--line,#c9d3e3);border-radius:14px;padding:8px 10px;margin:8px 0;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.tmsticky .tml{font-weight:700;display:flex;flex-direction:column;line-height:1.2;white-space:nowrap;min-width:0}.tmsticky .chip,.tmsticky .btn{white-space:nowrap;flex:none}.tmsticky .tml small{font-weight:400;font-size:11px;opacity:.75;max-width:120px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tmsticky .tmc{display:flex;gap:4px;flex:1}.chip.sm{padding:5px 9px;font-size:13px}.btn.sm{padding:6px 10px;font-size:13px;min-height:0}
+.tmsticky.run{background:#1b2742;color:#fff;border-color:#1b2742}.tmsticky.run b{font-size:22px;font-variant-numeric:tabular-nums}.tmsticky.run .btn{background:#fff;color:#1b2742}
+.tmbar{flex:1 1 20px;height:6px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden;min-width:40px}.tmbar i{display:block;height:100%;background:#f0a531}
+.camw{background:#000;border-radius:12px;overflow:hidden;margin:8px 0}.camw video,.camw img{display:block;width:100%;max-height:60vh;object-fit:contain}
+.lvg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}.lvg div{background:#f5f7fb;border-radius:10px;padding:6px;text-align:center}.lvg b{display:block;font-size:20px}.lvg .lbl{display:block;font-size:11px;color:#5b6782}.lvg b.ng{color:#c62828}
+header.top:not(.home-top),header.qtop{position:sticky;top:0;z-index:40;background:var(--paper);margin:-8px -6px 0;padding:8px 6px;border-bottom:1px solid var(--line,#c9d3e3);box-shadow:0 4px 10px rgba(0,0,0,.06)}
 </style>
 </head><body><div id="app"></div><script>
 // ===== 問題データ =====
@@ -1560,11 +1572,11 @@ GENS.push(
 // ===== 3学期中間テスト（2027年2月中旬・仮に2/16）の範囲 =====
 // 形式は DATA と同じ: [章, 問題, 答え(別解は／), よみ(任意), 種類(任意), まちがい選択肢(任意), 解説(任意)]
 // pts: 単元ごとの「ポイント」（教科書を読んだあとに見る短いまとめ）
-// 範囲は出版社の年間指導計画からの推定（数学・英語＝東京書籍、社会＝帝国書院、理科は「大地の変化」と推定）
+// 範囲は出版社の年間指導計画からの推定（数学・英語＝東京書籍、社会＝帝国書院、理科は「大地の変化」と推定）。数学は11/28に p.169〜 と判明
 const T3='2027-02-16';
 const DATA3={
 s3_sugaku:{name:'数学',date:T3,color:'sugaku',book:'新しい数学1',
- ch:['p.209〜211 円錐の展開図・中心角','p.212〜214 投影図・回転体・体積のはじめ','p.215〜217 角柱・円柱・角錐・円錐の体積','p.218〜221 表面積・球','p.222〜223 6章の問題','p.225〜227 度数分布表','p.228〜230 ヒストグラム・相対度数','p.231〜233 累積度数・累積相対度数','p.234〜236 代表値（平均値・中央値・最頻値）','p.237〜240 データの活用','p.241〜243 ことがらの起こりやすさ','p.244〜247 7章のまとめ'],
+ ch:['p.207〜209 円錐の展開図・中心角','p.210〜214 投影図・回転体・角柱の体積','p.214〜216 角柱・円柱・角錐・円錐の体積','p.217〜221 表面積・球','p.222〜223 6章の問題','p.225〜233 度数分布表','p.228〜233 ヒストグラム・相対度数','p.228〜233 累積度数・累積相対度数','p.234〜235 代表値（平均値・中央値・最頻値）','p.237〜240 データの活用','p.241〜245 ことがらの起こりやすさ','p.246〜247 7章の問題'],
  pts:[
   ['円錐の展開図＝側面のおうぎ形＋底面の円','おうぎ形の半径＝円錐の母線','おうぎ形の弧の長さ＝底面の円周（2π×底面の半径）','中心角＝360°×底面の半径÷母線'],
   ['投影図：正面から見た図＝立面図、真上から見た図＝平面図','回転体：長方形→円柱、直角三角形→円錐、半円→球','角柱・円柱の体積＝底面積×高さ'],
@@ -1931,11 +1943,165 @@ s3_rekishi:{name:'歴史',date:T3,color:'shakai',book:'中学生の歴史（帝�
 [7,'応仁の乱のあと、各地でどんな変化が起きた？','下剋上の風潮が広がり、戦国大名が各地に現れた','','e',null,''],
 [7,'鎌倉時代と室町時代をまとめて何という？','中世','ちゅうせい','',null,'']]}
 };
+// ---- 11/28追加：数学の範囲は p.169（5章 基本の作図）から ----
+// 記録（単元番号）がずれないよう、新しい単元は後ろに足して、表示と計画の順番だけ前にする
+(function(){const S=DATA3.s3_sugaku,b=S.ch.length; // b=12
+S.ch.push('p.169〜178 作図のしかた・垂直二等分線','p.171〜178 角の二等分線・垂線','p.179〜182 いろいろな作図・円の接線','p.183〜185 おうぎ形の弧の長さと面積','p.188〜190 5章の問題','p.191〜196 いろいろな立体','p.198〜203 直線や平面の位置関係','p.204〜209 面の動き・回転体・展開図');
+S.pts.push(
+ ['作図で使う道具は定規とコンパスだけ（目もりや分度器は使わない）','線分ABの中点を通り、ABに垂直な直線＝垂直二等分線','垂直二等分線上の点は、AとBから等しい距離','作図：A・Bを中心に同じ半径の円をかき、2つの交点を結ぶ'],
+ ['角を2等分する半直線＝角の二等分線','角の二等分線上の点は、角の2辺から等しい距離','直線に垂直に交わる直線＝垂線。点と直線の距離＝垂線の長さ','AB⊥CD は「ABとCDは垂直」、AB∥CD は「平行」'],
+ ['円と1点だけで交わる直線＝接線、その点＝接点','接線は、接点を通る半径に垂直','45°＝90°の角の二等分線、30°＝正三角形（60°）の角の二等分線','2点から等しい距離→垂直二等分線、2辺から等しい距離→角の二等分線'],
+ ['おうぎ形の弧の長さ＝2πr×中心角/360','おうぎ形の面積＝πr²×中心角/360','円周＝2πr、円の面積＝πr²','中心角が大きくなると、弧も面積も同じ割合で大きくなる'],
+ ['作図の3つ（垂直二等分線・角の二等分線・垂線）の使い分け','おうぎ形の弧と面積の公式','接線と半径は垂直'],
+ ['平面だけで囲まれた立体＝多面体（面の数で○面体）','角柱・円柱：底面2つ、角錐・円錐：底面1つ','正多面体は5種類','角錐の側面は三角形、角柱の側面は長方形'],
+ ['空間の2直線：交わる・平行・ねじれの位置','直線と平面：交わる（垂直もふくむ）・平行・平面上にある','2平面：交わる・平行。交わってできる直線＝交線','立方体の辺で、平行・交わる・ねじれを数える問題がよく出る'],
+ ['平面図形を垂直に動かす→柱（円→円柱、三角形→三角柱）','直線を軸に1回転→回転体（側面をえがく線分＝母線）','展開図：立方体は面6つ、円柱の側面は長方形','正四角錐の展開図＝正方形1つ＋二等辺三角形4つ']);
+const I=(c,...r)=>S.items.push([b+c,...r]);
+I(0,'線分ABの中点を通り、ABに垂直な直線を何という？','垂直二等分線','すいちょくにとうぶんせん','',null,'');
+I(0,'垂直二等分線上の点Pと、線分の両端A・Bとの距離の関係は？','PA＝PB','','',['PA＞PB','PA＜PB','PA＝AB'],'垂直二等分線上の点はAとBから等しい距離にある。');
+I(0,'作図で使ってよい道具は？','定規とコンパス','','',['定規と分度器','コンパスと分度器','三角定規と分度器'],'目もりや分度器は使わない。');
+I(0,'2点A、Bから等しい距離にある点の集まりは？','線分ABの垂直二等分線','','',['線分ABの中点だけ','∠Aの二等分線','Aを中心とする円'],'');
+I(0,'線分ABの中点を作図で求めるには、何を作図する？','垂直二等分線','すいちょくにとうぶんせん','',null,'垂直二等分線とABの交点が中点。');
+I(0,'三角形の3つの頂点を通る円の中心は、何の交点？','各辺の垂直二等分線の交点','','',['各角の二等分線の交点','各辺の中点を結んだ線の交点','各頂点から引いた垂線の交点'],'3つの頂点から等しい距離の点＝垂直二等分線の交点。');
+I(1,'∠AOBを2等分する半直線を何という？','角の二等分線','かくのにとうぶんせん','',null,'');
+I(1,'角の二等分線上の点と、角の2辺との距離の関係は？','等しい','ひとしい','',null,'');
+I(1,'直線ℓに垂直に交わる直線を、ℓの何という？','垂線','すいせん','',null,'');
+I(1,'点Pから直線ℓに引いた垂線の長さを何という？','点Pと直線ℓとの距離','','',['点Pと直線ℓとの交点','直線ℓの長さ','点Pの垂直二等分線'],'');
+I(1,'「ABとCDは垂直」を記号で表すと？','AB⊥CD','','',['AB∥CD','AB＝CD','AB∠CD'],'⊥は垂直、∥は平行。');
+I(1,'「ABとCDは平行」を記号で表すと？','AB∥CD','','',['AB⊥CD','AB＝CD','AB∠CD'],'');
+I(2,'円と1点だけで交わる直線を何という？','接線','せっせん','',null,'');
+I(2,'円と接線が交わる点を何という？','接点','せってん','',null,'');
+I(2,'円の接線と、接点を通る半径は、どんな位置関係？','垂直','すいちょく','',null,'');
+I(2,'45°の角を作図するには、90°の角に何を作図する？','角の二等分線','かくのにとうぶんせん','',null,'90°の半分で45°。');
+I(2,'30°の角を作図するには、正三角形の1つの角（60°）に何を作図する？','角の二等分線','かくのにとうぶんせん','',null,'');
+I(2,'角の2辺から等しい距離にある点の集まりは？','角の二等分線','かくのにとうぶんせん','',null,'');
+I(3,'2つの半径と弧で囲まれた図形を何という？','おうぎ形','おうぎがた','',null,'');
+I(3,'おうぎ形で、2つの半径がつくる角を何という？','中心角','ちゅうしんかく','',null,'');
+I(3,'半径6cm、中心角60°のおうぎ形の弧の長さは？','2πcm','','',['6πcm','πcm','12πcm'],'2π×6×60/360＝2π');
+I(3,'半径6cm、中心角60°のおうぎ形の面積は？','6πcm²','','',['12πcm²','36πcm²','3πcm²'],'π×6²×60/360＝6π');
+I(3,'半径4cm、中心角90°のおうぎ形の面積は？','4πcm²','','',['8πcm²','16πcm²','2πcm²'],'π×4²×90/360＝4π');
+I(3,'半径5cm、弧の長さ2πcmのおうぎ形の中心角は何度？','72°／72／72度','','',null,'円周10πのうち2π → 360°×2π/10π＝72°');
+I(3,'半径3cmの円の周の長さは？','6πcm','','',['9πcm','3πcm','12πcm'],'2π×3');
+I(4,'半径8cm、中心角45°のおうぎ形の弧の長さは？','2πcm','','',['4πcm','8πcm','πcm'],'2π×8×45/360＝2π');
+I(4,'半径8cm、中心角45°のおうぎ形の面積は？','8πcm²','','',['16πcm²','4πcm²','64πcm²'],'π×64×45/360＝8π');
+I(4,'円の接線と、接点を通る半径がつくる角は何度？','90°／90／90度','','',null,'');
+I(4,'半径r、中心角a°のおうぎ形の面積を表す式は？','πr²×a/360','','',['2πr×a/360','πr×a/360','πr²×360/a'],'');
+I(4,'半径6cm、面積12πcm²のおうぎ形の中心角は何度？','120°／120／120度','','',null,'円の面積36πのうち12π → 360°×12/36＝120°');
+I(4,'点Pから直線ℓへの最短の道すじは何の上にある？','垂線','すいせん','',null,'点と直線の距離＝垂線の長さ。');
+I(5,'平面だけで囲まれた立体を何という？','多面体','ためんたい','',null,'');
+I(5,'三角柱は何面体？','五面体','ごめんたい','',null,'底面2＋側面3');
+I(5,'四角錐は何面体？','五面体','ごめんたい','',null,'底面1＋側面4');
+I(5,'角錐の側面はどんな形？','三角形','さんかくけい','',null,'');
+I(5,'正四面体の面はどんな形？','正三角形','せいさんかくけい','',null,'');
+I(5,'立方体の頂点の数は？','8／8個／8つ','','',null,'');
+I(6,'空間で、2直線の位置関係は「交わる」「平行」と、あと何？','ねじれの位置','ねじれのいち','',null,'');
+I(6,'立方体ABCD-EFGHで、辺ABと平行な辺は何本？','3本／3','','',null,'DC・EF・HG');
+I(6,'立方体ABCD-EFGHで、辺ABとねじれの位置にある辺は何本？','4本／4','','',null,'CG・DH・EH・FG');
+I(6,'2つの平面が交わってできる直線を何という？','交線','こうせん','',null,'');
+I(6,'交わらない2つの平面の位置関係は？','平行','へいこう','',null,'');
+I(6,'直線が平面と交わり、交点を通る平面上のすべての直線と垂直なとき、直線と平面は？','垂直','すいちょく','',null,'');
+I(7,'円を、その面に垂直な方向に動かしてできる立体は？','円柱','えんちゅう','',null,'');
+I(7,'三角形を、その面に垂直な方向に動かしてできる立体は？','三角柱','さんかくちゅう','',null,'');
+I(7,'平面図形を、ある直線を軸として1回転させてできる立体を何という？','回転体','かいてんたい','',null,'');
+I(7,'回転体で、側面をえがく線分を何という？','母線','ぼせん','',null,'');
+I(7,'円柱の展開図で、側面はどんな形？','長方形','ちょうほうけい','',null,'');
+I(7,'正四角錐の展開図は、正方形1つと何でできている？','二等辺三角形4つ','','',['正三角形3つ','二等辺三角形3つ','長方形4つ'],'');
+S.ord=[...Array(8)].map((_,i)=>b+i).concat([...Array(b)].map((_,i)=>i));
+})();
 const ORDER3=Object.keys(DATA3);
 Object.assign(DATA,DATA3);
 for(const s of ORDER3)EXPL[s]=DATA3[s].items.map(t=>t[6]||'');
+// ===== 英文法コース（中1の確認 → 中2 → 中3 → 準2級） =====
+// 形式は DATA と同じ: [単元, 問題, 答え(別解は／), よみ, 種類('en'=英語で書く / 'order'=並べかえ), まちがい選択肢(4択), 解説]
+const G_STAGE=[0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3];
+const G_STAGE_NAME=['中1の確認（5〜4級）','中2（4〜3級）','中3（3級〜準2級）','準2級の仕上げ'];
+const DATA_G={g_bunpo:{name:'英文法',date:'2027-03-31',color:'eigo',book:'準2級までの英文法',
+ch:['1 be動詞（am / is / are）','2 一般動詞と否定・疑問','3 三人称単数（-s）','4 can','5 命令文','6 疑問詞（what / who / where など）','7 現在進行形','8 過去形（一般動詞）','9 過去形（be動詞）・過去進行形',
+ '10 未来（will / be going to）','11 助動詞（must / have to / should / may）','12 不定詞①（名詞・副詞）','13 不定詞②（形容詞）・動名詞','14 接続詞（when / if / because / that）','15 There is / are','16 SVC・SVOO（look / give）','17 比較①（-er / -est）','18 比較②（more / most・as 〜 as）','19 受け身（be + 過去分詞）','20 中2のまとめ',
+ '21 現在完了①（継続）','22 現在完了②（経験）','23 現在完了③（完了）・現在完了進行形','24 分詞の後置修飾','25 関係代名詞①（who / which / that 主格）','26 関係代名詞②（目的格）','27 間接疑問','28 It is 〜 for … to ／ want 人 to','29 make / let / help 人 do・SVOC','30 仮定法過去（I wish / If I were）',
+ '31 過去完了','32 関係副詞（where / when）','33 関係代名詞 what','34 分詞構文の基本','35 助動詞 + have + 過去分詞','36 比較の応用（as 〜 as possible など）','37 so 〜 that / too 〜 to / enough to','38 準2級によく出る会話表現'],
+pts:[
+ ['I am / You are / He・She・It is','複数（we・they・2人以上）は are','否定：be動詞のあとに not（I am not）','疑問：be動詞を前に（Are you 〜?）'],
+ ['一般動詞＝be動詞以外の動詞（play, like など）','否定：do not（don\'t）＋動詞の原形','疑問：Do you 〜? → Yes, I do. / No, I don\'t.','be動詞と一般動詞はいっしょに使わない（×I am play）'],
+ ['主語が三人称単数（he, she, it, Ken など）で現在の文 → 動詞に -s','study→studies、go→goes、have→has','否定・疑問は does：He doesn\'t play. / Does he play?','does のあとの動詞は原形にもどす'],
+ ['can＋動詞の原形＝〜できる','主語が何でも can の形は変わらない、動詞も原形','否定：can\'t（cannot）、疑問：Can you 〜?','Can I 〜?＝〜してもいい？、Can you 〜?＝〜してくれる？'],
+ ['命令文：動詞の原形で始める（Open the door.）','否定の命令：Don\'t＋原形（〜するな）','Let\'s＋原形＝〜しよう','be動詞の命令：Be quiet.'],
+ ['what＝何、who＝だれ、where＝どこ、when＝いつ、why＝なぜ、how＝どう','疑問詞はいつも文の最初','What time 〜?＝何時、How many 〜?＝いくつ、How old 〜?＝何歳','Whose 〜?＝だれの、Which 〜?＝どちら'],
+ ['be動詞＋〜ing＝〜しているところ','run→running、swim→swimming、make→making','疑問：Are you 〜ing?、否定：be not 〜ing','like, know など状態の動詞はふつう進行形にしない'],
+ ['過去形：play→played、study→studied','不規則：go→went、see→saw、have→had、eat→ate、make→made','否定：didn\'t＋原形、疑問：Did you＋原形?','過去を表す語：yesterday, last 〜, 〜 ago'],
+ ['be動詞の過去：am・is→was、are→were','過去進行形：was/were＋〜ing＝〜していた','否定：wasn\'t / weren\'t','疑問：Were you 〜ing?'],
+ ['will＋原形＝〜するだろう・〜します（その場で決めた）','be going to＋原形＝〜するつもり（前から予定）','否定：won\'t（will not）、疑問：Will you 〜?','未来の語：tomorrow, next 〜'],
+ ['must＝〜しなければならない、mustn\'t＝〜してはいけない','have to＝〜しなければならない、don\'t have to＝〜しなくてよい','should＝〜すべき、may＝〜してもよい・〜かもしれない','助動詞のあとは必ず原形'],
+ ['to＋原形＝不定詞','名詞的：〜すること（I want to play.）','副詞的：〜するために（目的）、〜して（感情の原因）','want to / like to / try to / decide to'],
+ ['形容詞的：〜するための・〜すべき（something to eat）','動名詞：〜ing＝〜すること','enjoy・finish・stop のあとは 〜ing','前置詞のあとも 〜ing（good at swimming）'],
+ ['when＝〜するとき、if＝もし〜なら、because＝〜なので','that＝〜ということ（I think that 〜）','when・if の文では、未来のことも現在形','and / but / or / so もつなぐ言葉'],
+ ['There is＋単数、There are＋複数＝〜がある・いる','疑問：Is there 〜? → Yes, there is.','過去：There was / There were','場所の語句（in the room）がよくつく'],
+ ['look / become / sound / feel＋形容詞＝〜に見える・なる','give / show / tell / teach＋人＋物＝人に物を〜する','人と物を逆にすると to が入る：give 物 to 人','buy・make は for：buy 物 for 人'],
+ ['比較級：〜er than＝…より〜','最上級：the 〜est in/of＝…でいちばん〜','big→bigger、easy→easier','in＋場所・集団、of＋複数（of the three）'],
+ ['長い語：more 〜、the most 〜','good→better→best、much/many→more→most','as 〜 as＝同じくらい〜、not as 〜 as＝…ほど〜ない','Which do you like better, A or B?'],
+ ['受け身：be動詞＋過去分詞＝〜される','by 〜＝〜によって','過去：was/were＋過去分詞','不規則：write→written、speak→spoken、make→made'],
+ ['中2の文法の総まとめ（未来・助動詞・不定詞・比較・受け身）','動詞の形（原形・〜ing・to＋原形・過去分詞）を見分ける'],
+ ['have / has＋過去分詞','継続：ずっと〜している（for＋期間、since＋起点）','How long have you 〜?＝どのくらい〜','否定：haven\'t＋過去分詞'],
+ ['経験：〜したことがある','ever＝今までに（疑問）、never＝一度も〜ない','〜 times＝〜回、once＝1回、twice＝2回','have been to 〜＝〜に行ったことがある'],
+ ['完了：もう〜した・ちょうど〜したところ','just＝ちょうど、already＝もう（肯定）、yet＝もう（疑問）・まだ（否定）','現在完了進行形：have been 〜ing＝ずっと〜し続けている','yesterday など過去の時の語は現在完了と使わない'],
+ ['名詞＋〜ing＝〜している（名詞）：the boy running there','名詞＋過去分詞＝〜された（名詞）：a car made in Japan','語句が2語以上なら名詞のうしろに置く'],
+ ['人＋who＋動詞：a friend who lives in Osaka','物＋which＋動詞：a bus which goes to 〜','that は人にも物にも使える','関係代名詞のあとの動詞は、前の名詞に合わせる'],
+ ['物＋which/that＋主語＋動詞：the book which I read','人＋that＋主語＋動詞：the girl that I met','目的格の関係代名詞は省略できる（the book I read）'],
+ ['疑問詞のあとはふつうの文の順番：I know where he lives.','×where does he live → ○where he lives','Do you know 〜? / Tell me 〜. の中によく出る'],
+ ['It is 〜 for 人 to＋原形＝人にとって…することは〜だ','want 人 to＝人に〜してほしい','tell 人 to＝人に〜するように言う、ask 人 to＝人に〜するよう頼む'],
+ ['make 人＋原形＝人に〜させる、let 人＋原形＝人に〜させてやる','help 人＋原形＝人が〜するのを手伝う','make A B（AをBにする）、call A B（AをBと呼ぶ）'],
+ ['I wish I were 〜 / I wish I could 〜＝〜ならいいのに','If I were 〜, I would …＝もし〜なら…するのに','現実とちがうことは過去形で表す（be動詞は were）'],
+ ['had＋過去分詞＝（過去のある時より前に）もう〜していた','When I got there, the bus had left.','過去の2つのできごとの「古いほう」に使う'],
+ ['場所＋where＋文：the town where I was born','時＋when＋文：the day when we met','where＝in which、when＝on/in which'],
+ ['what＝〜すること・〜するもの（the thing which）','What I want is 〜.＝私がほしいものは〜','先行詞（前の名詞）がいらない'],
+ ['〜ing, 文.＝〜しながら・〜して・〜なので','Walking in the park, I met Ken.＝公園を歩いていて','主語は後ろの文と同じ'],
+ ['must have＋過去分詞＝〜したにちがいない','may have＋過去分詞＝〜したかもしれない','should have＋過去分詞＝〜すべきだったのに','can\'t have＋過去分詞＝〜したはずがない'],
+ ['as 〜 as possible＝できるだけ〜','比較級 and 比較級＝ますます〜','the 比較級, the 比較級＝〜すればするほど…','No other 〜 is as … as A＝Aがいちばん…'],
+ ['so 〜 that …＝とても〜なので…','too 〜 to＝〜すぎて…できない','〜 enough to＝…するのに十分〜'],
+ ['Why don\'t we 〜?＝〜しない？（さそう）','Would you like 〜?＝〜はいかがですか','Could you 〜?＝〜していただけますか','I\'m afraid 〜＝残念ながら〜']],
+items:[
+[0,'I (　) a student.','am','','en'],[0,'Ken (　) my friend.','is','','en'],[0,'They (　) from Canada.','are','','en'],[0,'You and I (　) classmates.','are','','en'],[0,'「私は眠くない」 I (　) not sleepy.','am','','en'],[0,'(　) you hungry? — Yes, I am.','Are','','en'],[0,'This bag (　) mine.','is','','en'],[0,'並べかえ：あれはあなたの自転車ですか。( your / that / is / bike )?','Is that your bike?','','order'],
+[1,'I (　) tennis every day.（する）','play','','en'],[1,'「私は犬が好きではない」 I (　) like dogs.','don\'t／do not','','en'],[1,'(　) you speak English? — Yes, I do.','Do','','en'],[1,'まちがいはどれ？','I am play soccer.','','',['I play soccer.','I don\'t play soccer.','Do you play soccer?'],'be動詞と一般動詞はいっしょに使わない。'],[1,'Do you have a pen? — No, I (　).','don\'t','','en'],[1,'並べかえ：あなたは毎朝牛乳を飲みますか。( you / milk / do / drink ) every morning?','Do you drink milk every morning?','','order'],[1,'They (　) live in Tokyo.（住んでいない）','don\'t／do not','','en'],[1,'We (　) English every day.（勉強する）','study','','en'],
+[2,'He (　) soccer.（play）','plays','','en'],[2,'She (　) English.（study）','studies','','en'],[2,'My father (　) to work by car.（go）','goes','','en'],[2,'Ken (　) two cats.（have）','has','','en'],[2,'「彼女はピアノをひかない」 She (　) play the piano.','doesn\'t／does not','','en'],[2,'(　) he like music? — Yes, he does.','Does','','en'],[2,'正しいのはどれ？','Does she play tennis?','','',['Does she plays tennis?','Do she play tennis?','Is she play tennis?'],'does のあとは原形。'],[2,'並べかえ：私の兄は毎日走ります。My brother ( every / runs / day ).','My brother runs every day.','','order'],
+[3,'I (　) swim.（泳げる）','can','','en'],[3,'She can (　) the guitar.（play）','play','','en'],[3,'「私は速く走れない」 I (　) run fast.','can\'t／cannot','','en'],[3,'(　) you cook? — Yes, I can.','Can','','en'],[3,'正しいのはどれ？','He can speak English.','','',['He cans speak English.','He can speaks English.','He can to speak English.'],'can のあとは原形、can の形も変わらない。'],[3,'「窓を開けてもいい？」 (　) I open the window?','Can／May','','en'],[3,'並べかえ：あなたは泳げますか。( swim / you / can )?','Can you swim?','','order'],[3,'Can you help me? — Sure. の意味は？','手伝ってくれる？—いいよ。','','',['手伝えますか？—できません。','手伝ってもいい？—だめ。','手伝った？—うん。'],''],
+[4,'「ドアを開けなさい」 (　) the door.','Open','','en'],[4,'「ここで走らないで」 (　) run here.','Don\'t','','en'],[4,'「テニスをしよう」 (　) play tennis.','Let\'s','','en'],[4,'「静かにしなさい」 (　) quiet.','Be','','en'],[4,'正しいのはどれ？','Please sit down.','','',['Please sits down.','Please to sit down.','Please sitting down.'],'命令文は原形で始める。'],[4,'並べかえ：この本を読みなさい。( this / read / book ).','Read this book.','','order'],[4,'「心配しないで」 Don\'t (　).','worry','','en'],[4,'「いっしょに行こう」 Let\'s (　) together.','go','','en'],
+[5,'(　) is this? — It\'s a pen.（何）','What','','en'],[5,'(　) is that girl? — She\'s Mika.（だれ）','Who','','en'],[5,'(　) do you live? — In Osaka.（どこ）','Where','','en'],[5,'(　) is your birthday? — May 5.（いつ）','When','','en'],[5,'(　) many books do you have?','How','','en'],[5,'What (　) is it? — It\'s seven.','time','','en'],[5,'(　) bag is this? — It\'s mine.（だれの）','Whose','','en'],[5,'並べかえ：あなたは何のスポーツが好きですか。( sport / do / what / you ) like?','What sport do you like?','','order'],
+[6,'I am (　) TV now.（watch）','watching','','en'],[6,'He is (　) in the pool.（swim）','swimming','','en'],[6,'They are (　) lunch.（make）','making','','en'],[6,'(　) you studying now? — Yes, I am.','Are','','en'],[6,'正しいのはどれ？','She is reading a book.','','',['She reading a book.','She is read a book.','She is reads a book.'],'be動詞＋〜ing。'],[6,'「彼は今走っていない」 He (　) running now.','isn\'t／is not','','en'],[6,'並べかえ：あなたは何をしていますか。( are / doing / what / you )?','What are you doing?','','order'],[6,'run の ing形は？','running','','en'],
+[7,'I (　) tennis yesterday.（play）','played','','en'],[7,'We (　) to Kyoto last week.（go）','went','','en'],[7,'She (　) a movie last night.（see）','saw','','en'],[7,'I (　) my homework yesterday.（〜しなかった）','didn\'t／did not','','en'],[7,'(　) you eat breakfast? — Yes, I did.','Did','','en'],[7,'正しいのはどれ？','Did he come here?','','',['Did he came here?','Does he came here?','Was he come here?'],'did のあとは原形。'],[7,'study の過去形は？','studied','','en'],[7,'並べかえ：あなたは昨日何をしましたか。( you / what / do / did ) yesterday?','What did you do yesterday?','','order'],
+[8,'I (　) tired yesterday.','was','','en'],[8,'They (　) in the park then.','were','','en'],[8,'I was (　) a book at that time.（read）','reading','','en'],[8,'(　) you busy last night? — No, I wasn\'t.','Were','','en'],[8,'「私たちは疲れていなかった」 We (　) tired.','weren\'t／were not','','en'],[8,'正しいのはどれ？','What were you doing at nine?','','',['What did you doing at nine?','What was you doing at nine?','What were you do at nine?'],''],[8,'並べかえ：彼はそのとき勉強していました。He ( studying / was ) then.','He was studying then.','','order'],[8,'Ken and I (　) at school yesterday.','were','','en'],
+[9,'It (　) rain tomorrow.（だろう）','will','','en'],[9,'I am (　) to visit Nara next week.','going','','en'],[9,'「私は行かないつもりだ」 I (　) go.（will の否定）','won\'t／will not','','en'],[9,'Will you (　) busy tomorrow?','be','','en'],[9,'正しいのはどれ？','She is going to study tonight.','','',['She going to study tonight.','She is going to studies tonight.','She will studies tonight.'],''],[9,'(　) are you going to do tomorrow?','What','','en'],[9,'並べかえ：私は明日彼に電話します。( call / will / I ) him tomorrow.','I will call him tomorrow.','','order'],[9,'Are you going to play tennis? — Yes, I (　).','am','','en'],
+[10,'You (　) finish your homework.（しなければならない・m）','must','','en'],[10,'I have (　) get up early.','to','','en'],[10,'「あなたは行く必要はない」 You (　) have to go.','don\'t','','en'],[10,'You (　) eat here.（食べてはいけない）','mustn\'t／must not','','en'],[10,'You (　) see a doctor.（〜すべき）','should','','en'],[10,'(　) I use this pen? — Sure.（〜してもいい？）','May／Can','','en'],[10,'She has to (　) her mother.（help）','help','','en'],[10,'正しいのはどれ？','He has to go now.','','',['He have to go now.','He has to goes now.','He must goes now.'],'have to は三単現で has to。助動詞のあとは原形。'],
+[11,'I want (　) be a teacher.','to','','en'],[11,'I went to the library (　) study.','to','','en'],[11,'She likes to (　) pictures.（draw）','draw','','en'],[11,'I was happy (　) see you.','to','','en'],[11,'「私は英語を話そうとした」 I tried to (　) English.','speak','','en'],[11,'並べかえ：私は野球をするために公園へ行った。I went to the park ( baseball / play / to ).','I went to the park to play baseball.','','order'],[11,'He decided (　) study abroad.','to','','en'],[11,'I went to the store to buy milk. の to buy は？','〜するために','','',['〜すること','〜するための','〜して'],'目的を表す副詞的用法。'],
+[12,'I want something (　) drink.','to','','en'],[12,'I have a lot of homework (　) do.','to','','en'],[12,'I enjoy (　) soccer.（play）','playing','','en'],[12,'She finished (　) the letter.（write）','writing','','en'],[12,'He is good at (　).（swim）','swimming','','en'],[12,'正しいのはどれ？','Stop talking, please.','','',['Stop to talk, please.','Stop talk, please.','Stop talked, please.'],'stop 〜ing＝〜するのをやめる。'],[12,'並べかえ：私は読む本がほしい。I want ( read / a book / to ).','I want a book to read.','','order'],[12,'(　) books is fun.（読むこと・ingで）','Reading','','en'],
+[13,'I was watching TV (　) he called me.（〜とき）','when','','en'],[13,'(　) it rains tomorrow, I will stay home.','If','','en'],[13,'I like summer (　) I can swim.（〜なので）','because','','en'],[13,'I think (　) he is kind.','that','','en'],[13,'If it (　) sunny tomorrow, let\'s go out.（be）','is','','en'],[13,'正しいのはどれ？','When I get home, I will call you.','','',['When I will get home, I will call you.','When I got home, I will call you.','When I getting home, I will call you.'],'when・if の文では未来も現在形。'],[13,'並べかえ：私は彼が正しいと思う。I ( that / think / he ) is right.','I think that he is right.','','order'],[13,'I was tired, (　) I went to bed early.（だから）','so','','en'],
+[14,'There (　) a cat under the table.','is','','en'],[14,'There (　) three books on the desk.','are','','en'],[14,'(　) there a park near here? — Yes, there is.','Is','','en'],[14,'There (　) many people there yesterday.','were','','en'],[14,'「部屋にはだれもいなかった」 There (　) nobody in the room.','was','','en'],[14,'並べかえ：この町には病院が2つあります。( are / two hospitals / there ) in this town.','There are two hospitals in this town.','','order'],[14,'How many students are there? — There (　) thirty.','are','','en'],[14,'正しいのはどれ？','There is a pen in the box.','','',['There are a pen in the box.','There is pens in the box.','There be a pen in the box.'],''],
+[15,'You look (　).（うれしそう）','happy','','en'],[15,'That (　) good.（よさそうに聞こえる）','sounds','','en'],[15,'He became a (　).（医者）','doctor','','en'],[15,'I gave (　) a present.（彼に）','him','','en'],[15,'She showed me her pictures. ＝ She showed her pictures (　) me.','to','','en'],[15,'My father bought a bike (　) me.','for','','en'],[15,'並べかえ：私に駅への道を教えてくれますか。Can you ( me / tell / the way ) to the station?','Can you tell me the way to the station?','','order'],[15,'正しいのはどれ？','You look tired.','','',['You look tiredly.','You look like tired.','You are look tired.'],'look＋形容詞。'],
+[16,'Ken is (　) than Taro.（tall）','taller','','en'],[16,'This is the (　) river in Japan.（long）','longest','','en'],[16,'My bag is (　) than yours.（big）','bigger','','en'],[16,'This question is (　) than that one.（easy）','easier','','en'],[16,'He is the tallest (　) the three.','of','','en'],[16,'She is the fastest runner (　) our class.','in','','en'],[16,'並べかえ：私の犬はあなたの犬より小さい。My dog ( smaller / is / than ) yours.','My dog is smaller than yours.','','order'],[16,'正しいのはどれ？','Mt. Fuji is the highest mountain in Japan.','','',['Mt. Fuji is highest mountain in Japan.','Mt. Fuji is the higher mountain in Japan.','Mt. Fuji is the highest mountain of Japan.'],''],
+[17,'This book is (　) interesting than that one.','more','','en'],[17,'This is the (　) beautiful picture of all.','most','','en'],[17,'I like dogs (　) than cats.（good の比較級）','better','','en'],[17,'He is the (　) player in the team.（good の最上級）','best','','en'],[17,'I am as tall (　) my father.','as','','en'],[17,'This bag is not as (　) as that one.（高価な）','expensive','','en'],[17,'(　) do you like better, tea or coffee?','Which','','en'],[17,'並べかえ：この花はあの花と同じくらい美しい。This flower is ( beautiful / as / as ) that one.','This flower is as beautiful as that one.','','order'],
+[18,'English (　) spoken in many countries.','is','','en'],[18,'This house was (　) in 1990.（build）','built','','en'],[18,'This book was written (　) Soseki.','by','','en'],[18,'The letter was (　) by Mika.（write）','written','','en'],[18,'Many stars (　) seen last night.','were','','en'],[18,'(　) this room cleaned every day? — Yes, it is.','Is','','en'],[18,'正しいのはどれ？','The window was broken by Ken.','','',['The window was broke by Ken.','The window broken by Ken.','The window is break by Ken.'],'be動詞＋過去分詞。'],[18,'並べかえ：この歌は多くの人に愛されている。This song ( loved / is / by ) many people.','This song is loved by many people.','','order'],
+[19,'I (　) visit my aunt next Sunday.（つもり・be going to の be）','am','','en'],[19,'You (　) not run in the hallway.（してはいけない）','must','','en'],[19,'I need something (　) write with.','to','','en'],[19,'He is (　) than his brother.（young）','younger','','en'],[19,'This temple (　) built 500 years ago.','was','','en'],[19,'If you (　) free tomorrow, please call me.','are','','en'],[19,'I finished (　) the room.（clean）','cleaning','','en'],[19,'There (　) a lot of snow last winter.','was','','en'],
+[20,'I have (　) in Osaka for three years.（live）','lived','','en'],[20,'She has been sick (　) last week.','since','','en'],[20,'We have known each other (　) ten years.','for','','en'],[20,'How (　) have you lived here?','long','','en'],[20,'正しいのはどれ？','I have been busy since yesterday.','','',['I am busy since yesterday.','I have busy since yesterday.','I have been busy for yesterday.'],''],[20,'He (　) lived here for two years.（has / have）','has','','en'],[20,'並べかえ：私は5歳のときからピアノをひいている。I ( played / have / the piano ) since I was five.','I have played the piano since I was five.','','order'],[20,'know の過去分詞は？','known','','en'],
+[21,'I have (　) been to Hokkaido.（一度もない）','never','','en'],[21,'Have you (　) seen a panda?（今までに）','ever','','en'],[21,'I have read this book three (　).','times','','en'],[21,'I have (　) to Kyoto twice.','been','','en'],[21,'How many (　) have you visited Tokyo?','times','','en'],[21,'正しいのはどれ？','Have you ever eaten sushi?','','',['Did you ever eaten sushi?','Have you ever ate sushi?','Have you ever eat sushi?'],''],[21,'並べかえ：私は一度もその映画を見たことがない。I ( never / have / seen ) the movie.','I have never seen the movie.','','order'],[21,'「1回」を英語で（1語）','once','','en'],
+[22,'I have (　) finished my homework.（ちょうど）','just','','en'],[22,'She has (　) left home.（もう・肯定）','already','','en'],[22,'Have you cleaned your room (　)?（もう・疑問）','yet','','en'],[22,'I haven\'t eaten lunch (　).（まだ）','yet','','en'],[22,'I have been (　) for two hours.（study）','studying','','en'],[22,'正しいのはどれ？','I saw him yesterday.','','',['I have seen him yesterday.','I have saw him yesterday.','I seen him yesterday.'],'yesterday など過去の語は現在完了と使わない。'],[22,'並べかえ：電車はもう出てしまった。The train ( left / has / already ).','The train has already left.','','order'],[22,'It has been (　) since this morning.（rain）','raining','','en'],
+[23,'The boy (　) over there is Ken.（run）','running','','en'],[23,'This is a car (　) in Japan.（make）','made','','en'],[23,'Look at the girl (　) the piano.（play）','playing','','en'],[23,'I have a letter (　) in English.（write）','written','','en'],[23,'並べかえ：ベンチにすわっている男の人は私の父です。The man ( on / sitting / the bench ) is my father.','The man sitting on the bench is my father.','','order'],[23,'正しいのはどれ？','English is a language spoken all over the world.','','',['English is a language speaking all over the world.','English is a spoken language all over the world by.','English is a language speak all over the world.'],''],[23,'The language (　) in Brazil is Portuguese.（speak）','spoken','','en'],[23,'Who is the woman (　) to Mika?（talk）','talking','','en'],
+[24,'I have a friend (　) lives in Canada.（人）','who／that','','en'],[24,'This is the bus (　) goes to the station.（物）','which／that','','en'],[24,'The girl who (　) tennis well is Aya.（play）','plays','','en'],[24,'I know a boy (　) can speak three languages.','who／that','','en'],[24,'並べかえ：私は大きな庭のある家に住みたい。I want to live in a house ( has / which / a big garden ).','I want to live in a house which has a big garden.','','order'],[24,'正しいのはどれ？','The man who is standing there is my uncle.','','',['The man which is standing there is my uncle.','The man who are standing there is my uncle.','The man who standing there is my uncle.'],''],[24,'This is a dog (　) runs very fast.','which／that','','en'],[24,'Do you know the boy who (　) next to Ken?（sit・現在進行形の be）','is','','en'],
+[25,'This is the book (　) I bought yesterday.','which／that','','en'],[25,'The movie (　) we saw was exciting.','which／that','','en'],[25,'She is the girl (　) I met in Kyoto.','that／who','','en'],[25,'並べかえ：これは私が撮った写真です。This is the picture ( took / I / that ).','This is the picture that I took.','','order'],[25,'省略できる語はどれ？ The cake that my mother made was good.','that','','',['The','made','was'],'目的格の関係代名詞は省略できる。'],[25,'正しいのはどれ？','The book I read was interesting.','','',['The book I read it was interesting.','The book which I read it was interesting.','The book who I read was interesting.'],''],[25,'Is this the pen (　) you lost?','which／that','','en'],[25,'All the people (　) I met were kind.','that／who','','en'],
+[26,'I know where he (　).（live）','lives','','en'],[26,'Do you know what this (　)?（be）','is','','en'],[26,'Tell me when you (　) come.（will）','will','','en'],[26,'並べかえ：彼女が何を好きか知っていますか。Do you know ( she / what / likes )?','Do you know what she likes?','','order'],[26,'正しいのはどれ？','I don\'t know why he was late.','','',['I don\'t know why was he late.','I don\'t know why did he late.','I don\'t know why he late was.'],'疑問詞のあとはふつうの文の順番。'],[26,'Can you tell me how old your sister (　)?','is','','en'],[26,'I wonder who (　) this letter.（write の過去形）','wrote','','en'],[26,'Do you know where the station (　)?','is','','en'],
+[27,'It is important (　) us to study English.','for','','en'],[27,'It is easy for me (　) swim.','to','','en'],[27,'I want you (　) help me.','to','','en'],[27,'My mother told me (　) clean my room.','to','','en'],[27,'並べかえ：英語を話すことは私にとって難しい。It is difficult ( me / for / to ) speak English.','It is difficult for me to speak English.','','order'],[27,'I asked him (　) open the window.','to','','en'],[27,'正しいのはどれ？','I want him to come.','','',['I want he to come.','I want him come.','I want to him come.'],''],[27,'(　) is fun to play games.','It','','en'],
+[28,'My mother made me (　) my room.（clean）','clean','','en'],[28,'Let me (　) your name.（know）','know','','en'],[28,'I helped my father (　) the car.（wash）','wash','','en'],[28,'The news made us (　).（悲しい）','sad','','en'],[28,'We call him (　).（ケン）','Ken','','en'],[28,'並べかえ：その歌は私を幸せにする。The song ( happy / makes / me ).','The song makes me happy.','','order'],[28,'正しいのはどれ？','Let me try.','','',['Let me to try.','Let me trying.','Let I try.'],'let 人＋原形。'],[28,'Please let me (　) your phone.（use）','use','','en'],
+[29,'I wish I (　) a bird.（be）','were','','en'],[29,'If I (　) rich, I would buy a big house.（be）','were','','en'],[29,'I wish I (　) speak French.（できたら）','could','','en'],[29,'If I had time, I (　) help you.','would','','en'],[29,'正しいのはどれ？','If I knew his address, I would write to him.','','',['If I know his address, I would write to him.','If I knew his address, I will write to him.','If I known his address, I would write to him.'],'現実とちがう仮定は過去形。'],[29,'並べかえ：もっと時間があればいいのに。I ( had / wish / I ) more time.','I wish I had more time.','','order'],[29,'If it (　) sunny, we could go out.（be・仮定法）','were','','en'],[29,'I wish you (　) here.（be）','were','','en'],
+[30,'When I arrived, the movie (　) already started.','had','','en'],[30,'I had never (　) snow before I came here.（see）','seen','','en'],[30,'並べかえ：私が駅に着いたとき、電車はもう出ていた。When I got to the station, the train ( left / already / had ).','When I got to the station, the train had already left.','','order'],[30,'He said that he (　) lost his key.','had','','en'],[30,'正しいのはどれ？','I had finished my homework before dinner.','','',['I have finished my homework before dinner.','I had finish my homework before dinner.','I finished had my homework before dinner.'],''],[30,'She (　) lived in London before she moved to Tokyo.','had','','en'],
+[31,'This is the town (　) I was born.','where','','en'],[31,'I remember the day (　) we first met.','when','','en'],[31,'Do you know a place (　) we can play soccer?','where','','en'],[31,'並べかえ：ここは私の父が働いている店です。This is the shop ( my father / where / works ).','This is the shop where my father works.','','order'],[31,'This is the house in (　) he lives.','which','','en'],[31,'Monday is the day (　) I am the busiest.','when','','en'],
+[32,'(　) I want is a new bike.','What','','en'],[32,'Tell me (　) you bought.','what','','en'],[32,'This is (　) I wanted.','what','','en'],[32,'並べかえ：あなたが言ったことは本当だ。( said / you / what ) is true.','What you said is true.','','order'],[32,'正しいのはどれ？','I can\'t understand what he says.','','',['I can\'t understand that he says.','I can\'t understand which he says.','I can\'t understand what does he say.'],''],[32,'Show me (　) you have in your bag.','what','','en'],
+[33,'(　) in the park, I met Ken.（walk）','Walking','','en'],[33,'(　) tired, I went to bed early.（be）','Being','','en'],[33,'She came home, (　) a song.（sing）','singing','','en'],[33,'Walking along the river, I saw a big fish. の意味は？','川にそって歩いていたら大きな魚を見た','','',['大きな魚が川を歩いていた','川にそって歩くために魚を見た','魚を見ながら川を泳いだ'],''],[33,'(　) the window, he looked outside.（open）','Opening','','en'],[33,'正しいのはどれ？','Seeing me, the dog ran away.','','',['Saw me, the dog ran away.','Seen me, the dog ran away.','See me, the dog ran away.'],''],
+[34,'He must (　) been tired.','have','','en'],[34,'She may have (　) the train.（miss）','missed','','en'],[34,'You should have (　) harder.（study）','studied','','en'],[34,'He can\'t have (　) that.（say）','said','','en'],[34,'You should have told me. の意味は？','言ってくれればよかったのに','','',['言うべきだ','言ったにちがいない','言ったかもしれない'],''],[34,'The ground is wet. It must have (　) last night.（rain）','rained','','en'],
+[35,'Please come as soon as (　).','possible','','en'],[35,'It is getting (　) and colder.（cold）','colder','','en'],[35,'The (　) you study, the better you will do.','more','','en'],[35,'No other mountain in Japan is as (　) as Mt. Fuji.（high）','high','','en'],[35,'並べかえ：できるだけ速く走りなさい。Run ( as / as / fast ) you can.','Run as fast as you can.','','order'],[35,'正しいのはどれ？','The older he got, the wiser he became.','','',['Older he got, wiser he became.','The old he got, the wise he became.','The older he got, the wise he became.'],''],
+[36,'I was (　) tired that I couldn\'t walk.','so','','en'],[36,'This tea is (　) hot to drink.','too','','en'],[36,'He is old (　) to drive a car.','enough','','en'],[36,'並べかえ：この箱は重すぎて運べない。This box is ( to / heavy / too ) carry.','This box is too heavy to carry.','','order'],[36,'The book was so interesting (　) I read it twice.','that','','en'],[36,'too 〜 to … の意味は？','〜すぎて…できない','','',['とても〜なので…する','…するのに十分〜','…するために〜'],''],
+[37,'(　) don\'t we go to the movies?（さそう）','Why','','en'],[37,'(　) you like some tea?（いかがですか）','Would','','en'],[37,'(　) you open the door?（ていねいに頼む）','Could','','en'],[37,'I\'m (　) I can\'t come.（残念ながら）','afraid','','en'],[37,'How about (　) tennis?（play）','playing','','en'],[37,'May I help you? への返事として自然なのは？','I\'m looking for a sweater.','','',['Yes, you may.','No, I may not.','I help you.'],'店員の「いらっしゃいませ（何かお探しですか）」。'],[37,'Would you mind (　) the window?（open）','opening','','en'],[37,'「どういたしまして」 You\'re (　).','welcome','','en']]}};
+Object.assign(DATA,DATA_G);
+EXPL.g_bunpo=DATA_G.g_bunpo.items.map(t=>t[6]||'');
 // 3学期中間までの毎日の計画（plan3.pyで生成）
-const PLAN3=[{"d":"2026-11-26","m":85,"k":[{"t":"new","s":"s3_sugaku","c":0},{"t":"new","s":"s3_rekishi","c":0},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-11-27","m":85,"k":[{"t":"new","s":"s3_eigo","c":0},{"t":"new","s":"s3_chiri","c":0},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-11-28","m":135,"k":[{"t":"new","s":"s3_sugaku","c":1},{"t":"new","s":"s3_rika","c":0},{"t":"new","s":"s3_rekishi","c":1},{"t":"w1"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-11-29","m":135,"k":[{"t":"new","s":"s3_eigo","c":1},{"t":"new","s":"s3_chiri","c":1},{"t":"new","s":"s3_rika","c":1},{"t":"w1"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-11-30","m":85,"k":[{"t":"new","s":"s3_sugaku","c":2},{"t":"new","s":"s3_rekishi","c":2},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-01","m":85,"k":[{"t":"new","s":"s3_eigo","c":2},{"t":"new","s":"s3_chiri","c":2},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-02","m":85,"k":[{"t":"new","s":"s3_sugaku","c":3},{"t":"new","s":"s3_rika","c":2},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-03","m":85,"k":[{"t":"new","s":"s3_eigo","c":3},{"t":"new","s":"s3_rekishi","c":3},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-04","m":85,"k":[{"t":"new","s":"s3_sugaku","c":4},{"t":"new","s":"s3_chiri","c":3},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-05","m":135,"k":[{"t":"new","s":"s3_eigo","c":4},{"t":"new","s":"s3_rika","c":3},{"t":"new","s":"s3_rekishi","c":4},{"t":"w1"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-06","m":135,"k":[{"t":"new","s":"s3_sugaku","c":5},{"t":"new","s":"s3_chiri","c":4},{"t":"new","s":"s3_rika","c":4},{"t":"w1"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-07","m":85,"k":[{"t":"new","s":"s3_eigo","c":5},{"t":"new","s":"s3_rekishi","c":5},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-08","m":85,"k":[{"t":"new","s":"s3_sugaku","c":6},{"t":"new","s":"s3_chiri","c":5},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-09","m":85,"k":[{"t":"new","s":"s3_eigo","c":6},{"t":"new","s":"s3_rika","c":5},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-10","m":85,"k":[{"t":"new","s":"s3_sugaku","c":7},{"t":"new","s":"s3_rekishi","c":6},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-11","m":85,"k":[{"t":"new","s":"s3_eigo","c":7},{"t":"new","s":"s3_chiri","c":6},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-12","m":135,"k":[{"t":"new","s":"s3_sugaku","c":8},{"t":"new","s":"s3_rika","c":6},{"t":"new","s":"s3_rekishi","c":7},{"t":"w1"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-13","m":135,"k":[{"t":"new","s":"s3_eigo","c":8},{"t":"new","s":"s3_chiri","c":7},{"t":"new","s":"s3_rika","c":7},{"t":"w1"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-14","m":85,"k":[{"t":"new","s":"s3_sugaku","c":9},{"t":"new","s":"s3_rika","c":8},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-15","m":85,"k":[{"t":"new","s":"s3_eigo","c":9},{"t":"new","s":"s3_rika","c":9},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-16","m":85,"k":[{"t":"new","s":"s3_sugaku","c":10},{"t":"new","s":"s3_rika","c":10},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-17","m":85,"k":[{"t":"new","s":"s3_sugaku","c":11},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-18","m":85,"k":[{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-19","m":135,"k":[{"t":"test","r":1,"x":"数学・英語"},{"t":"fix"},{"t":"rev"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-20","m":135,"k":[{"t":"test","r":1,"x":"理科・社会"},{"t":"fix"},{"t":"rev"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-21","m":85,"k":[{"t":"w2","s":"s3_rika","u":"火山・地震"},{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-22","m":85,"k":[{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-23","m":85,"k":[{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"w2","s":"s3_rika","u":"地層・化石"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-24","m":85,"k":[{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-25","m":165,"k":[{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"w2","s":"s3_rika","u":"火山・地震"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-26","m":165,"k":[{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-27","m":165,"k":[{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"w2","s":"s3_rika","u":"地層・化石"},{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-28","m":165,"k":[{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-29","m":165,"k":[{"t":"w2","s":"s3_rika","u":"火山・地震"},{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-30","m":165,"k":[{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"w2","s":"s3_rika","u":"地層・化石"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-31","m":165,"k":[{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-01","m":30,"k":[{"t":"rev"}]},{"d":"2027-01-02","m":30,"k":[{"t":"rev"}]},{"d":"2027-01-03","m":30,"k":[{"t":"rev"}]},{"d":"2027-01-04","m":165,"k":[{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"w2","s":"s3_rika","u":"火山・地震"},{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-05","m":165,"k":[{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-06","m":165,"k":[{"t":"w2","s":"s3_rika","u":"地層・化石"},{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-07","m":165,"k":[{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"w2","s":"s3_rika","u":"火山・地震"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-08","m":85,"k":[{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-09","m":135,"k":[{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"w2","s":"s3_rika","u":"地層・化石"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-10","m":135,"k":[{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-11","m":85,"k":[{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"w2","s":"s3_rika","u":"火山・地震"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-12","m":85,"k":[{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-13","m":85,"k":[{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-14","m":85,"k":[{"t":"w2","s":"s3_rika","u":"地層・化石"},{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-15","m":85,"k":[{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-16","m":135,"k":[{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"w2","s":"s3_rika","u":"火山・地震"},{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-17","m":135,"k":[{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-18","m":85,"k":[{"t":"w2","s":"s3_rika","u":"地層・化石"},{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-19","m":85,"k":[{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-20","m":85,"k":[{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"w2","s":"s3_rika","u":"火山・地震"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-21","m":85,"k":[{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-22","m":85,"k":[{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-23","m":135,"k":[{"t":"w2","s":"s3_rika","u":"地層・化石"},{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-24","m":135,"k":[{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"w2","s":"s3_rika","u":"火山・地震"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-25","m":85,"k":[{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-26","m":85,"k":[{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-27","m":85,"k":[{"t":"w2","s":"s3_rika","u":"地層・化石"},{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-28","m":85,"k":[{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-29","m":85,"k":[{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"w2","s":"s3_rika","u":"火山・地震"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-30","m":135,"k":[{"t":"test","r":2,"x":"数学・英語"},{"t":"fix"},{"t":"rev"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-31","m":135,"k":[{"t":"test","r":2,"x":"理科・社会"},{"t":"fix"},{"t":"rev"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-02-01","m":85,"k":[{"t":"w3","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w3","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-02-02","m":80,"k":[{"t":"w3","s":"s3_sugaku","u":"データの活用"},{"t":"w3","s":"s3_eigo","u":"次のUnit"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-03","m":80,"k":[{"t":"w3","s":"s3_rika","u":"地層・化石"},{"t":"w3","s":"s3_rekishi","u":"南北朝・室町"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-04","m":80,"k":[{"t":"w3","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"w3","s":"s3_sugaku","u":"空間図形"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-05","m":80,"k":[{"t":"w3","s":"s3_eigo","u":"Unit 9"},{"t":"w3","s":"s3_rika","u":"火山・地震"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-06","m":130,"k":[{"t":"w3","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w3","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w3","s":"s3_sugaku","u":"データの活用"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-07","m":130,"k":[{"t":"w3","s":"s3_eigo","u":"次のUnit"},{"t":"w3","s":"s3_rika","u":"地層・化石"},{"t":"w3","s":"s3_rekishi","u":"南北朝・室町"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-08","m":80,"k":[{"t":"w3","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"w3","s":"s3_sugaku","u":"空間図形"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-09","m":80,"k":[{"t":"w3","s":"s3_eigo","u":"Unit 9"},{"t":"w3","s":"s3_rika","u":"火山・地震"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-10","m":80,"k":[{"t":"w3","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w3","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-11","m":80,"k":[{"t":"w3","s":"s3_sugaku","u":"データの活用"},{"t":"w3","s":"s3_eigo","u":"次のUnit"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-12","m":80,"k":[{"t":"w3","s":"s3_rika","u":"地層・化石"},{"t":"w3","s":"s3_rekishi","u":"南北朝・室町"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-13","m":130,"k":[{"t":"w3","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"w3","s":"s3_sugaku","u":"空間図形"},{"t":"w3","s":"s3_eigo","u":"Unit 9"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-14","m":130,"k":[{"t":"w3","s":"s3_rika","u":"火山・地震"},{"t":"w3","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w3","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-15","m":60,"k":[{"t":"final"}]}];
+const PLAN3=[{"d":"2026-11-29","m":150,"k":[{"t":"new","s":"s3_sugaku","c":12},{"t":"new","s":"s3_rekishi","c":0},{"t":"new","s":"s3_chiri","c":0},{"t":"w1"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-11-30","m":85,"k":[{"t":"new","s":"s3_eigo","c":0},{"t":"new","s":"s3_rika","c":0},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-01","m":85,"k":[{"t":"new","s":"s3_sugaku","c":13},{"t":"new","s":"s3_rekishi","c":1},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-02","m":0,"k":[],"rest":1},{"d":"2026-12-03","m":85,"k":[{"t":"new","s":"s3_eigo","c":1},{"t":"new","s":"s3_chiri","c":1},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-04","m":85,"k":[{"t":"new","s":"s3_sugaku","c":14},{"t":"new","s":"s3_rika","c":1},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-05","m":150,"k":[{"t":"new","s":"s3_eigo","c":2},{"t":"new","s":"s3_rekishi","c":2},{"t":"new","s":"s3_chiri","c":2},{"t":"w1"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-06","m":150,"k":[{"t":"new","s":"s3_sugaku","c":15},{"t":"new","s":"s3_rika","c":2},{"t":"new","s":"s3_rekishi","c":3},{"t":"w1"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-07","m":85,"k":[{"t":"new","s":"s3_eigo","c":3},{"t":"new","s":"s3_chiri","c":3},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-08","m":85,"k":[{"t":"new","s":"s3_sugaku","c":16},{"t":"new","s":"s3_rika","c":3},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-09","m":0,"k":[],"rest":1},{"d":"2026-12-10","m":85,"k":[{"t":"new","s":"s3_eigo","c":4},{"t":"new","s":"s3_rekishi","c":4},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-11","m":85,"k":[{"t":"new","s":"s3_sugaku","c":17},{"t":"new","s":"s3_chiri","c":4},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-12","m":150,"k":[{"t":"new","s":"s3_eigo","c":5},{"t":"new","s":"s3_rika","c":4},{"t":"new","s":"s3_rekishi","c":5},{"t":"w1"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-13","m":150,"k":[{"t":"new","s":"s3_sugaku","c":18},{"t":"new","s":"s3_chiri","c":5},{"t":"new","s":"s3_rika","c":5},{"t":"w1"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-14","m":85,"k":[{"t":"new","s":"s3_eigo","c":6},{"t":"new","s":"s3_rekishi","c":6},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-15","m":85,"k":[{"t":"new","s":"s3_sugaku","c":19},{"t":"new","s":"s3_chiri","c":6},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-16","m":0,"k":[],"rest":1},{"d":"2026-12-17","m":85,"k":[{"t":"new","s":"s3_eigo","c":7},{"t":"new","s":"s3_rika","c":6},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-18","m":85,"k":[{"t":"new","s":"s3_sugaku","c":0},{"t":"new","s":"s3_rekishi","c":7},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-19","m":150,"k":[{"t":"test","r":1,"x":"数学・英語"},{"t":"fix"},{"t":"rev"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-20","m":150,"k":[{"t":"test","r":1,"x":"理科・社会"},{"t":"fix"},{"t":"rev"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-21","m":85,"k":[{"t":"new","s":"s3_eigo","c":8},{"t":"new","s":"s3_chiri","c":7},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-22","m":85,"k":[{"t":"new","s":"s3_sugaku","c":1},{"t":"new","s":"s3_rika","c":7},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-23","m":0,"k":[],"rest":1},{"d":"2026-12-24","m":85,"k":[{"t":"new","s":"s3_eigo","c":9},{"t":"new","s":"s3_rika","c":8},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-25","m":180,"k":[{"t":"new","s":"s3_sugaku","c":2},{"t":"new","s":"s3_rika","c":9},{"t":"new","s":"s3_rika","c":10},{"t":"new","s":"s3_sugaku","c":3},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-26","m":180,"k":[{"t":"new","s":"s3_sugaku","c":4},{"t":"new","s":"s3_sugaku","c":5},{"t":"new","s":"s3_sugaku","c":6},{"t":"new","s":"s3_sugaku","c":7},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-27","m":180,"k":[{"t":"new","s":"s3_sugaku","c":8},{"t":"new","s":"s3_sugaku","c":9},{"t":"new","s":"s3_sugaku","c":10},{"t":"new","s":"s3_sugaku","c":11},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-28","m":180,"k":[{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"w2","s":"s3_rika","u":"火山・地震"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-29","m":180,"k":[{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-30","m":0,"k":[],"rest":1},{"d":"2026-12-31","m":180,"k":[{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"w2","s":"s3_rika","u":"地層・化石"},{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-01","m":30,"k":[{"t":"rev"}]},{"d":"2027-01-02","m":30,"k":[{"t":"rev"}]},{"d":"2027-01-03","m":30,"k":[{"t":"rev"}]},{"d":"2027-01-04","m":180,"k":[{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-05","m":180,"k":[{"t":"w2","s":"s3_rika","u":"火山・地震"},{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-06","m":0,"k":[],"rest":1},{"d":"2027-01-07","m":180,"k":[{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"w2","s":"s3_rika","u":"地層・化石"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-08","m":85,"k":[{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-09","m":150,"k":[{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"w2","s":"s3_rika","u":"火山・地震"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-10","m":150,"k":[{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-11","m":85,"k":[{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"w2","s":"s3_rika","u":"地層・化石"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-12","m":85,"k":[{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-13","m":0,"k":[],"rest":1},{"d":"2027-01-14","m":85,"k":[{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-15","m":85,"k":[{"t":"w2","s":"s3_rika","u":"火山・地震"},{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-16","m":150,"k":[{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-17","m":150,"k":[{"t":"w2","s":"s3_rika","u":"地層・化石"},{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-18","m":85,"k":[{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-19","m":85,"k":[{"t":"w2","s":"s3_rika","u":"火山・地震"},{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-20","m":0,"k":[],"rest":1},{"d":"2027-01-21","m":85,"k":[{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-22","m":85,"k":[{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"w2","s":"s3_rika","u":"地層・化石"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-23","m":150,"k":[{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-24","m":150,"k":[{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"w2","s":"s3_rika","u":"火山・地震"},{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-25","m":85,"k":[{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-26","m":85,"k":[{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"w2","s":"s3_rika","u":"地層・化石"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-27","m":0,"k":[],"rest":1},{"d":"2027-01-28","m":85,"k":[{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-29","m":85,"k":[{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-30","m":150,"k":[{"t":"test","r":2,"x":"数学・英語"},{"t":"fix"},{"t":"rev"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-31","m":150,"k":[{"t":"test","r":2,"x":"理科・社会"},{"t":"fix"},{"t":"rev"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-02-01","m":85,"k":[{"t":"w3","s":"s3_rika","u":"火山・地震"},{"t":"w3","s":"s3_rekishi","u":"鎌倉時代"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-02-02","m":80,"k":[{"t":"w3","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w3","s":"s3_sugaku","u":"データの活用"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-03","m":80,"k":[{"t":"w3","s":"s3_eigo","u":"次のUnit"},{"t":"w3","s":"s3_rika","u":"地層・化石"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-04","m":80,"k":[{"t":"w3","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w3","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-05","m":80,"k":[{"t":"w3","s":"s3_sugaku","u":"空間図形"},{"t":"w3","s":"s3_eigo","u":"Unit 9"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-06","m":130,"k":[{"t":"w3","s":"s3_rika","u":"火山・地震"},{"t":"w3","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w3","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-07","m":130,"k":[{"t":"w3","s":"s3_sugaku","u":"データの活用"},{"t":"w3","s":"s3_eigo","u":"次のUnit"},{"t":"w3","s":"s3_rika","u":"地層・化石"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-08","m":80,"k":[{"t":"w3","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w3","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-09","m":80,"k":[{"t":"w3","s":"s3_sugaku","u":"空間図形"},{"t":"w3","s":"s3_eigo","u":"Unit 9"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-10","m":80,"k":[{"t":"w3","s":"s3_rika","u":"火山・地震"},{"t":"w3","s":"s3_rekishi","u":"鎌倉時代"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-11","m":80,"k":[{"t":"w3","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w3","s":"s3_sugaku","u":"データの活用"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-12","m":80,"k":[{"t":"w3","s":"s3_eigo","u":"次のUnit"},{"t":"w3","s":"s3_rika","u":"地層・化石"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-13","m":130,"k":[{"t":"w3","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w3","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"w3","s":"s3_sugaku","u":"空間図形"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-14","m":130,"k":[{"t":"w3","s":"s3_eigo","u":"Unit 9"},{"t":"w3","s":"s3_rika","u":"火山・地震"},{"t":"w3","s":"s3_rekishi","u":"鎌倉時代"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-15","m":60,"k":[{"t":"final"}]}];
 // 中学校で習う漢字（常用漢字のうち小学校で習わない1110字）。よく使う順。各行：漢字、例の言葉1、例の言葉2、同じ読み・形が似たまぎらわしい字
 // 例の言葉は JMdict / JmdictFurigana（EDRDG, CC BY-SA）、似た字は Lars Yencken の kanji confusion（CC BY 3.0）より
 const KJ_ROWS=`歳	歳[さい]出[しゅつ]	歳[さい]	宰斎采最西
@@ -3193,6 +3359,32 @@ function tangoView(){
   if(u.ok)$('#tgt').onclick=()=>examIntro('tango',null,cur);
   document.querySelectorAll('[data-tu]').forEach(b=>b.onclick=()=>startPractice('tango',+b.dataset.tu));
 }
+// ===== 英文法コース（中1の確認 → 中2 → 中3 → 準2級の仕上げ） =====
+// 1単元＝ルール1つ。ポイントを読む → 練習（答えを見る→◯△✖）→ 単元テスト（自動採点・8割で合格）で次へ。知っている単元はいきなりテストに合格して先へ進んでOK。
+function gCur(){const S=SUBJ.g_bunpo;if(!S)return 0;for(let u=0;u<S.ch.length;u++)if(!utPassed('g_bunpo',u))return u;return S.ch.length-1}
+const gPassedN=()=>SUBJ.g_bunpo?SUBJ.g_bunpo.ch.filter((_,u)=>utPassed('g_bunpo',u)).length:0;
+function gStageInfo(){const S=SUBJ.g_bunpo;if(!S)return[];return G_STAGE_NAME.map((n,st)=>{const us=G_STAGE.map((x,i)=>x===st?i:-1).filter(i=>i>=0);return{n,us,done:us.filter(u=>utPassed('g_bunpo',u)).length}})}
+function grammarView(){
+  studySubj=null;const S=SUBJ.g_bunpo;if(!S)return home();
+  const cur=gCur(),u=utState('g_bunpo',cur),pts=(S.pts&&S.pts[cur])||[],st=stats('g_bunpo',cur),passToday=(ST.utests||[]).some(e=>e.s==='g_bunpo'&&e.pass&&dkey(new Date(e.t))===dkey());
+  setView(`<header class="top"><button class="ghost" id="back">← もどる</button><div class="ttl c-eigo-t">英文法コース</div><span></span></header>
+  <section class="panel"><p><b>準2級までの英文法 全${S.ch.length}単元</b>（合格 ${gPassedN()}単元）</p>
+   <div class="smeta">${gStageInfo().map(x=>`<span>${esc(x.n.replace(/（.*$/,''))} <b>${x.done}/${x.us.length}</b></span>`).join('')}</div>
+   <p style="margin-top:8px"><span class="hint">${esc(G_STAGE_NAME[G_STAGE[cur]])}</span><br><b class="ctitle">${esc(S.ch[cur])}</b></p>
+   <ol class="steps">
+    <li><span class="sn">1</span><div><b>ルールを読む</b><ul class="ptl">${pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></li>
+    <li><span class="sn">2</span><div><b>練習</b><p class="hint">答えを思い出してから「答えを見る」→ 自分で◯△✖。マスター ${st.mastered}/${st.total}</p><button class="btn" id="gp">練習する</button></div></li>
+    <li class="${passToday?'done':''}"><span class="sn">3</span><div><b>単元テスト（自動採点・8割で合格）</b><p class="hint">合格すると次の単元へ。知っている単元は練習なしでテストに合格して先へ進んでもOK。</p>
+      <button class="btn exam-btn" id="gt" ${u.ok?'':'disabled'}>${u.ok?'テストを受ける':'🔒 '+esc(u.why)}</button></div></li>
+   </ol></section>
+  <details class="panel"><summary><b>単元の一覧</b>（${S.ch.length}単元）</summary>
+   ${gStageInfo().map(x=>`<p class="hint" style="margin:8px 0 4px"><b>${esc(x.n)}</b></p><div class="tgl">${x.us.map(i=>`<button class="btn sm ${utPassed('g_bunpo',i)?'done':''} ${i===cur?'primary':''}" data-gu="${i}">${utPassed('g_bunpo',i)?'✓':''}${esc(S.ch[i])}</button>`).join('')}</div>`).join('')}
+   <p class="hint">押すとその単元の練習。前の単元の復習にも使えます。</p></details>`);
+  $('#back').onclick=home;
+  $('#gp').onclick=()=>startPractice('g_bunpo',cur);
+  if(u.ok)$('#gt').onclick=()=>examIntro('g_bunpo',null,cur);
+  document.querySelectorAll('[data-gu]').forEach(b=>b.onclick=()=>startPractice('g_bunpo',+b.dataset.gu));
+}
 // ===== 3学期中間：今日のメニュー（毎日の計画とチェック） =====
 // 記録は ST.p3 に追加するだけ（ほかの記録・ポイントの形は変えない）
 // chk: 自分でチェックする項目 {日付:{番号:時刻}} / read: 教科書を読んだ {教科:単元:時刻} / ses: 終わった練習の回数 {日付:{auto,old,mistakes}} / scores: 確認テストの点
@@ -3221,12 +3413,14 @@ function tDone(t,k,i){
     case'old':return sesN(k,'old')>=1;
     case'miss':return sesN(k,'mistakes')>=1||(k===dkey()&&!mistakeItems(ORDER3).length&&!!studied3().length);
     case'kanji':return sesN(k,'kanji')>=1;
-    case'tango':{const ps=tgPassDays();return ps.some(e=>dkey(new Date(e.t))===k)&&(sesN(k,'tango')>=1||!ps.some(e=>dkey(new Date(e.t))<k))}
+    case'tango':{const ps=tgPassDays();return new Set(ps.filter(e=>dkey(new Date(e.t))===k).map(e=>e.ch)).size>=(t.n||1)&&(sesN(k,'tango')>=1||!ps.some(e=>dkey(new Date(e.t))<k))}
+    case'gram':return(ST.utests||[]).some(e=>e.s==='g_bunpo'&&e.pass&&dkey(new Date(e.t))===k)||gPassedN()===(SUBJ.g_bunpo?SUBJ.g_bunpo.ch.length:0);
     case'tango5':return sesN(k,'tango')>=1||!tgPassDays().some(e=>dkey(new Date(e.t))<=k);
     case'mock':return(ST.utests||[]).concat(ST.exams).some(e=>e.pass&&ORDER3.includes(e.s)&&dkey(new Date(e.t))===k);
     default:return!!(P.chk[k]||{})[i];
   }
 }
+const TMT=new Set(['w1','w2','w3','fix','koku','test']);
 const SELF=new Set(['w1','w2','w3','test','fix','koku','final']);
 function tInfo(t,k){
   const pl=plan3(k)||{m:70,k:[]};const wd=parseD(k).getDay(),we=wd===0||wd===6,win=k>='2026-12-25'&&k<='2027-01-07';
@@ -3243,7 +3437,8 @@ function tInfo(t,k){
     case'mock':return{sub:'テスト',title:'アプリの単元テストか模擬試験に合格',how:'合格すると✓（9割をめざす）',min:20};
     case'koku':return{sub:'国語',title:'範囲表が出たら、その範囲を1ページずつ',how:'自分で✓',min:15};
     case'kanji':{const u=kjCur(),w=kjMode(k);return{sub:'漢字',color:'kokugo',title:`第${u+1}回の${w==='kw'?'書き':'読み'}（10問）`,how:'1回終えると✓。30字おぼえたら漢字コーナーで単元テスト',min:5}}
-    case'tango':{const S=SUBJ.tango;return{sub:'英単語',color:'eigo',title:`出し直し → 次の15語（${S?S.ch[tgCur()].replace(/（.*$/,''):''}）`,how:'出し直し15語 → 15語を覚える → テスト合格で✓',min:10}}
+    case'tango':{const S=SUBJ.tango;return{sub:'英単語',color:'eigo',title:`出し直し → 次の${(t.n||1)*15}語（${S?S.ch[tgCur()].replace(/（.*$/,''):''}${t.n>1?'から2回分':''}）`,how:t.n>1?'出し直し15語 → 15語を覚えてテスト合格 → もう15語も同じように。2回合格で✓':'出し直し15語 → 15語を覚える → テスト合格で✓',min:t.n>1?20:10}}
+    case'gram':{const S=SUBJ.g_bunpo;return{sub:'英文法',color:'eigo',title:S?S.ch[gCur()]:'英文法',how:'ルールを読む → 練習 → 単元テスト合格で✓',min:15}}
     case'tango5':return{sub:'英単語',color:'eigo',title:'覚えた単語の出し直し（15語）',how:'テスト前は復習だけ。1回終えると✓',min:5};
     case'final':return{sub:'前日',title:'印のついた問題だけ全教科さっと見直し → 早く寝る',how:'自分で✓',min:60};
   }
@@ -3256,13 +3451,14 @@ function nextTest3(){const t=dkey();for(const x of T3TEST){if(x.d[1]>=t)return x
 function taskRow(t,k,i,od,cat){
   const f=tInfo(t,k),done=tDone(t,k,i),self=SELF.has(t.t);
   return`<li class="mt ${done?'done':''} ${f.color?'c-'+f.color:''}"><button class="mtb" data-mk="${k}" data-mi="${i}">
-    <span class="mck">${done?'✓':self?'□':'○'}</span><span class="mbody"><span class="msub">${esc(f.sub)}${od?` <em>${mdj(od)}の分</em>`:''}${cat?' <em>取り戻し</em>':''}<small>${f.min?`約${f.min}分`:''}</small></span><b class="mtt">${esc(f.title)}</b><span class="mhow">${esc(f.how)}</span></span></button></li>`;
+    <span class="mck">${done?'✓':self?'□':'○'}</span><span class="mbody"><span class="msub">${esc(f.sub)}${od?` <em>${mdj(od)}の分</em>`:''}${cat?' <em>取り戻し</em>':''}<small>${f.min?`約${f.min}分`:''}</small></span><b class="mtt">${esc(f.title)}</b><span class="mhow">${esc(f.how)}</span></span></button>${TMT.has(t.t)&&k===dkey()&&!done&&!(ST.p3&&ST.p3.run)?`<button class="tmb" data-tk="${k}|${i}" >⏱ タイマーで始める</button>`:''}</li>`;
 }
 function menuPanel(){
   const today=dkey();let pl=plan3(today),pre='';
   if(!pl){const f=PLAN3.find(x=>x.d>today);if(!f)return`<section class="panel menu3"><div class="srow"><b>今日のメニュー</b></div><p class="hint">3学期中間テストの計画は終わりました。おつかれさま！</p></section>`;
     pl=f;pre=`<p class="hint">計画は${mdj(f.d)}からスタート。下は${mdj(f.d)}のメニューです。</p>`}
   const k=pl.d,L=dayTasks(k);
+  if(pl.rest&&!L.length)return`<section class="panel menu3"><div class="srow"><b>${k===today?'今日':mdj(k)}のメニュー</b><span class="sdate">お休み</span></div>${pre}<p class="mall">今日はお休みの日！</p><p class="hint">毎週水曜はメニューなし。やりたくなったら教科のボタンや英単語から自由にどうぞ。</p><button class="ghost link" id="toPlan3">これからの予定を見る →</button></section>`;
   const done=L.filter(x=>tDone(x.t,k,x.i)).length;const nt=nextTest3();
   return`<section class="panel menu3"><div class="srow"><b>${k===today?'今日':mdj(k)}のメニュー</b><span class="sdate">目安 ${dayMin(k)}分 ・ ${done}/${L.length} できた</span></div>${pre}
     <div class="bar"><i style="width:${Math.round(done/Math.max(1,L.length)*100)}%"></i></div>
@@ -3276,9 +3472,11 @@ function menuPanel(){
 function bindMenu(){
   document.querySelectorAll('.menu3 [data-mk]').forEach(b=>b.onclick=()=>taskTap(b.dataset.mk,b.dataset.mi));
   const tp=$('#toPlan3');if(tp)tp.onclick=planView3;
+  document.querySelectorAll('.menu3 [data-tk]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.tk.split('|');const x=dayTasks(k).find(x=>String(x.i)===i);if(!x)return;tmStart({...tmPre(x.t),title:tInfo(x.t,k).title,task:k+'|'+x.i,tt:x.t.t})});
+  tmBarBind();
   const ob=$('#old5');if(ob)ob.onclick=()=>startPractice('old',null,'old');
 }
-function taskTap(k,i){
+function taskTap(k,i,back){back=back||home;
   const x=dayTasks(k).find(x=>String(x.i)===String(i));if(!x)return;const t=x.t,today=dkey(),P=P3();i=x.i;
   if(t.t==='new')return chunkView(t.s,t.c,'home');
   if(t.t==='rev'){if(!studied3().length)return tip3('まだ出し直す問題がありません。教科書の単元を1つ終えると、ここから復習できるようになります（今日は✓あつかい）。');return startPractice('all',null,'rev3')}
@@ -3286,13 +3484,16 @@ function taskTap(k,i){
   if(t.t==='miss'){if(!mistakeItems(ORDER3).length)return tip3('まちがえた問題はまだありません。');return startPractice('all',null,'mistakes')}
   if(t.t==='kanji')return startPractice('kanji',kjCur(),kjMode(today));
   if(t.t==='tango')return tangoView();
+  if(t.t==='gram')return grammarView();
   if(t.t==='tango5'){if(!tgLearned().length)return tip3('まだ覚えた単語がありません。');return startPractice('tango',null,'tr')}
   if(t.t==='mock'){const s=ORDER3.find(s=>examState(s).ok)||ORDER3[0];return subject(s)}
   if(SELF.has(t.t)){
-    if(k>today)return; // 先の日はチェックできない
+    if(k>today&&t.t==='test')return; // 確認テストは当日だけ
     const c=P.chk[k]||(P.chk[k]={});
-    if(c[i]){if(k!==today)return;delete c[i]}else c[i]=Date.now();
-    save();home();
+    if(c[i]){if(k<today)return;delete c[i]} // 今日と先取りした分はチェックを外せる
+    else if(PHW.has(t.t))return camView({title:tInfo(t,k).title,k,i,req:1},()=>{const c2=P.chk[k]||(P.chk[k]={});if(!c2[i])c2[i]=Date.now()}); // ワークは写真を提出すると✓
+    else c[i]=Date.now();
+    save();back();
   }
 }
 // 単元ページ：教科書 → ポイント → 類似問題 → 単元テスト
@@ -3318,12 +3519,13 @@ function planView3(){
   const today=dkey();const P=P3();
   const days=PLAN3.filter(x=>x.d>=tminus(today,7));
   setView(`<header class="top"><button class="ghost" id="back">← もどる</button><div class="ttl">3学期中間までの予定</div><span></span></header>
-  <section class="card"><p class="hint">冬休みが終わるまでに範囲を一通り終わらせます（予定どおりなら12/17ごろに終わります）。そのあとはワーク2周目、2/1からは3周目（印の問題だけ）と模擬試験で仕上げます。テストは2月中旬（仮に2/16）。範囲表が出たら直します。</p>
+  <section class="card"><p class="hint"><b>先取り：</b>先の日の単元やワークを先にやったら、その日の「先取り」ボタンで✓できます（ワークは写真）。教科書の単元は先にやると、あとの予定が自動で前につまります。</p><p class="hint">冬休みが終わるまでに範囲を一通り終わらせます（予定どおりなら12/23ごろに終わります）。そのあとはワーク2周目、2/1からは3周目（印の問題だけ）と模擬試験で仕上げます。テストは2月中旬（仮に2/16）。範囲表が出たら直します。</p>
   ${T3TEST.map(x=>`<p class="hint"><b>確認テスト第${x.r}回</b> ${mdj(x.d[0])}・${mdj(x.d[1])}　${['数学','英語','理科','社会'].map(n=>P.scores[x.r+':'+n]!=null?`${n}${P.scores[x.r+':'+n]}点`:'').filter(Boolean).join('・')}</p>`).join('')}</section>
   ${lagHTML(false)}
   ${days.map(x=>{const L=dayTasks(x.d);const n=L.filter(y=>tDone(y.t,x.d,y.i)).length;return`<section class="panel plday ${x.d===today?'today':''}"><div class="srow"><b>${x.d===today?'今日 ':''}${mdj(x.d)}</b><span class="sdate">${dayMin(x.d)}分${x.d<=today?` ・ ${n}/${L.length}`:''}</span></div>
-    <ul class="pl3">${L.map(y=>{const f=tInfo(y.t,x.d),d=tDone(y.t,x.d,y.i);return`<li class="${d?'done':''}"><span>${d?'✓':'・'}</span><span><b>${esc(f.sub)}</b> ${esc(f.title)}${y.from?`<em>（${mdj(y.from)}の分）</em>`:''}${y.catch?'<em>（取り戻し）</em>':''}</span></li>`}).join('')}</ul></section>`}).join('')}`);
+    <ul class="pl3">${x.rest&&!L.length?'<li><span>・</span><span>お休み</span></li>':''}${L.map(y=>{const f=tInfo(y.t,x.d),d=tDone(y.t,x.d,y.i);const ah=x.d>today&&(y.t.t==='new'||(SELF.has(y.t.t)&&y.t.t!=='test'));return`<li class="${d?'done':''}"><span>${d?'✓':'・'}</span><span><b>${esc(f.sub)}</b> ${esc(f.title)}${y.from?`<em>（${mdj(y.from)}の分）</em>`:''}${y.catch?'<em>（取り戻し）</em>':''}${ah?`<br><button class="btn sm" data-pk="${x.d}" data-pi="${y.i}">${d?'✓ 先取りずみ（外す）':y.t.t==='new'?'先取りする':PHW.has(y.t.t)?'📷 先取りした（写真）':'先取りした'}</button>`:''}</span></li>`}).join('')}</ul></section>`}).join('')}`);
   $('#back').onclick=home;
+  document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const y=window.scrollY;taskTap(b.dataset.pk,b.dataset.pi,()=>{planView3();window.scrollTo(0,y)})});
 }
 function oldPanel(){
   return`<section class="panel oldp"><div class="srow"><b>前の範囲（2学期期末）</b><span class="sdate">受験に向けて少しずつ</span></div>
@@ -3337,14 +3539,15 @@ function p3Session(s){
 // ---------- 保護者向け ----------
 function p3Days(n){const t=dkey();return PLAN3.filter(x=>x.d<=t).slice(-n).reverse()}
 function p3Report(){
-  const P=P3(),S=sched3();return{days:p3Days(21).map(x=>{const L=dayTasks(x.d);const self=L.filter(y=>SELF.has(y.t.t)&&tDone(y.t,x.d,y.i)).length;return[x.d,L.filter(y=>tDone(y.t,x.d,y.i)).length,L.length,self]}),scores:P.scores,
-    lag:{behind:S.behind,behindP:S.behindP,late:S.late,lateP:S.lateP,remain:S.remain,last:S.last},tg:{learned:tgLearned().length,cur:SUBJ.tango?SUBJ.tango.ch[tgCur()]:''},kj:{cur:kjCur()+1}};
+  const P=P3(),S=sched3();return{days:p3Days(21).map(x=>{const L=dayTasks(x.d);const self=L.filter(y=>SELF.has(y.t.t)&&tDone(y.t,x.d,y.i)).length;return[x.d,L.filter(y=>tDone(y.t,x.d,y.i)).length,L.length,self,daySec(x.d),tmDaySec(x.d)]}),scores:P.scores,tm:tmReport(),
+    lag:{behind:S.behind,behindP:S.behindP,late:S.late,lateP:S.lateP,remain:S.remain,last:S.last},tg:{learned:tgLearned().length,cur:SUBJ.tango?SUBJ.tango.ch[tgCur()]:''},kj:{cur:kjCur()+1},lv:levelReport(),g:{n:gPassedN(),all:SUBJ.g_bunpo?SUBJ.g_bunpo.ch.length:0,cur:SUBJ.g_bunpo?SUBJ.g_bunpo.ch[gCur()]:''}};
 }
 function p3ReportHTML(R){
   if(!R||!R.days)return'';
   const G=R.lag;const lag=G?(G.late?`<p class="warn">⚠ このままだと1/7までに教科書の範囲が終わりません。あと${G.late}単元${G.lateP?`（約${G.lateP}ページ）`:''}おくれ。週末に時間を足すか、ワーク2周目を減らして教科書を先に進めてください。</p>`:G.behind?`<p class="hint">予定より${G.behind}単元${G.behindP?`（約${G.behindP}ページ）`:''}おくれ。あとの日と日曜の取り戻し枠に入れ直し済み（1/7までに終わる計算）。</p>`:'')+(G.remain?`<p class="hint">教科書の残り ${G.remain}単元・終わる見込み ${G.last?mdj(G.last):'—'}（期限 1/7）</p>`:''):'';
-  return`${lag}${R.tg?`<p class="hint">英単語：覚えた ${R.tg.learned}語・いま「${esc(R.tg.cur)}」／漢字：第${R.kj.cur}回</p>`:''}<p><b>今日のメニューの達成</b></p>${R.days.length?`<div class="tablewrap"><table class="tbl"><thead><tr><th>日付</th><th>できた</th><th>うち自分でチェック</th></tr></thead><tbody>${R.days.map(([k,d,n,s])=>`<tr><td>${mdj(k)}</td><td class="${d<n?'ngc':''}">${d}/${n}</td><td>${s}</td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">まだ記録はありません（11/26から）。</p>'}
-  <p class="hint">確認テスト：${T3TEST.map(x=>`第${x.r}回 `+(['数学','英語','理科','社会'].map(n=>R.scores&&R.scores[x.r+':'+n]!=null?`${n}${R.scores[x.r+':'+n]}`:'').filter(Boolean).join('・')||'未入力')).join('　')}</p>`;
+  const LV=R.lv?`<p><b>今の実力（きびしめ・スマホのテストから）</b><br>英単語 ${R.lv.v?R.lv.v.n+'語 → '+(R.lv.v.lv||'5級より前')+(R.lv.v.next?`（${R.lv.v.next}まであと${R.lv.v.need}語）`:''):'—'}<br>中間テスト予想：${R.lv.p.map(x=>`${x.name} <b class="${x.pt<90?'ng':''}">${x.pt}点</b>（${x.tested}/${x.units}単元）`).join('・')}</p>`:'';
+  return`${lag}${LV}${R.tg?`<p class="hint">英単語：覚えた ${R.tg.learned}語・いま「${esc(R.tg.cur)}」／漢字：第${R.kj.cur}回${R.g?`／英文法：合格${R.g.n}/${R.g.all}単元・いま「${esc(R.g.cur)}」`:''}</p>`:''}<p><b>今日のメニューの達成</b></p>${R.days.length?`<div class="tablewrap"><table class="tbl"><thead><tr><th>日付</th><th>できた</th><th>うち自分でチェック</th><th>アプリ</th><th>タイマー</th></tr></thead><tbody>${R.days.map(([k,d,n,s,a,m])=>`<tr><td>${mdj(k)}</td><td class="${d<n?'ngc':''}">${d}/${n}</td><td>${s}</td><td>${a!=null?Math.floor(a/60)+'分':''}</td><td>${m!=null?Math.floor(m/60)+'分':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">まだ記録はありません（11/26から）。</p>'}
+  <p class="hint">確認テスト：${T3TEST.map(x=>`第${x.r}回 `+(['数学','英語','理科','社会'].map(n=>R.scores&&R.scores[x.r+':'+n]!=null?`${n}${R.scores[x.r+':'+n]}`:'').filter(Boolean).join('・')||'未入力')).join('　')}</p><p><b>集中タイマー（紙の勉強）</b></p>${tmReportHTML(R.tm)}`;
 }
 function p3ParentHTML(){
   const P=P3();
@@ -3367,15 +3570,15 @@ const kjMode=k=>Math.round(parseD(k).getTime()/864e5)%2?'kr':'kw';
 
 // ---------- できなかった分の振り分け直し ----------
 // 教科書の単元（new）は、まだ終わっていないものを予定の順に「今日以降の空き枠」へ詰め直す。
-// 日曜日は取り戻し枠（遅れている分だけ最大+2単元）。12/18以降はワーク2周目の枠を使う。1/7をこえたら警告。
+// 日曜日は取り戻し枠（遅れている分だけ最大+2単元）。範囲が終わったあとはワーク2周目の枠を使う。1/7をこえたら警告。
 const NEWEND='2027-01-07';
 function chunkDoneAt(s,c){const r=P3().read[s+':'+c];if(!r)return 0;const u=(ST.utests||[]).filter(e=>e.s===s&&e.ch===c&&e.pass).map(e=>e.t);return u.length?Math.max(r,Math.min(...u)):0}
 function pagesOf(s,c){const m=String(SUBJ[s].ch[c]).match(/p\.(\d+)〜(\d+)/);return m?(+m[2])-(+m[1])+1:0}
 let SC3=null;
 function sched3(){
-  const today=dkey(),sig=today+':'+(ST.utests||[]).length+':'+Object.keys(P3().read).length+':'+JSON.stringify(P3().chk[today]||{});
+  const today=dkey(),sig=today+':'+(ST.utests||[]).length+':'+Object.keys(P3().read).length+':'+JSON.stringify(Object.entries(P3().chk).filter(([d])=>d>=today));
   if(SC3&&SC3.sig===sig)return SC3;
-  const all=[];PLAN3.forEach(x=>x.k.forEach(t=>{if(t.t==='new')all.push({s:t.s,c:t.c,d:x.d})}));
+  const all=[];PLAN3.forEach(x=>x.k.forEach(t=>{if(t.t==='new'&&!(SUBJ[t.s].hide||[]).includes(t.c))all.push({s:t.s,c:t.c,d:x.d})}));
   const doneT=[],rest=[];
   all.forEach(ch=>{const a=chunkDoneAt(ch.s,ch.c);if(!a)rest.push(ch);else if(dkey(new Date(a))===today)doneT.push(ch)});
   const behindL=rest.filter(ch=>ch.d<today);let budget=behindL.length;
@@ -3426,12 +3629,228 @@ function lagHTML(forParent){
 }
 
 function tip3(m){const o=document.querySelector('.tip3');if(o)o.remove();const d=document.createElement('div');d.className='tip3';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+
+const chOrd=S=>S.ord||S.ch.map((_,i)=>i);
+// ===== 集中タイマー（紙の勉強：ワーク・教科書など） =====
+// 記録は ST.p3.tm に足すだけ：{t0,t1,sec,len,s,w,pg,away,task}
+// ズル防止：アプリが見えている間だけ1秒ずつ数える（ほかのアプリ・画面オフ・時計の変更では増えない）、1回最大50分、1日最大4時間、ポイントなし
+const TM_SUBJ=['数学','英語','理科','地理','歴史','国語','その他'];
+const TM_WHAT=['教科書','ワーク1周目','ワーク2周目','ワーク3周目','確認テスト','解き直し','プリント','その他'];
+const TM_PG=[1,2,3,4,5,6,8,10,12,15,20];
+const TM_DAYMAX=4*3600;
+function tmList(){const P=P3();if(!P.tm)P.tm=[];return P.tm}
+const tmDaySec=k=>tmList().filter(x=>dkey(new Date(x.t0))===k).reduce((a,x)=>a+x.sec,0);
+let TM=null;
+function keepOn(on){try{if(window.RyotaApp&&RyotaApp.keepOn)RyotaApp.keepOn(!!on)}catch(e){}
+  try{if(on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{TM&&(TM.lock=l)}).catch(()=>{});if(!on&&TM&&TM.lock)TM.lock.release()}catch(e){}}
+function tmPre(t){ // 今日のメニューの項目から、教科と内容を前もって選んでおく
+  if(!t)return{};const nm=t.s&&SUBJ[t.s]?SUBJ[t.s].name:'';
+  const w={w1:'ワーク1周目',w2:'ワーク2周目',w3:'ワーク3周目',test:'確認テスト',fix:'解き直し',koku:'教科書',new:'教科書'}[t.t]||'';
+  return{s:t.t==='koku'?'国語':nm,w};
+}
+// タイマーの帯（ホームの「今日のメニュー」の上。スクロールしても画面の上についてくる）
+const tmLenSel=()=>[15,25,50].includes(+(ST.settings.tmLen))?+ST.settings.tmLen:25;
+function tmStart(pre){
+  if(P3().run)return;
+  if(tmDaySec(dkey())>=TM_DAYMAX){alert0('今日のタイマーは4時間の上限に達しました。');return}
+  P3().run={t0:Date.now(),sec:0,len:tmLenSel()*60,away:0,pre:pre||{}};save();keepOn(true);TM={last:Date.now()};home();
+}
+function alert0(m){if(typeof tip3==='function')tip3(m)}
+function timerView(pre){if(P3().run)return tmRun();tmStart(pre)}
+function tmBarHTML(){
+  const R=ST.p3&&ST.p3.run;
+  if(!R)return`<div class="tmsticky"><span class="tml">⏱ タイマー</span><span class="tmc">${[15,25,50].map(m=>`<button class="chip sm ${m===tmLenSel()?'on':''}" data-tl="${m}">${m}分</button>`).join('')}</span><button class="btn primary sm" id="tmGo">スタート</button></div>`;
+  return`<div class="tmsticky run"><span class="tml"><b>⏱ <span id="tmLeftS">${fmtClock(Math.max(0,R.len-R.sec))}</span></b>${R.pre&&R.pre.title?`<small>${esc(R.pre.title)}</small>`:''}</span><span class="tmbar"><i id="tmBarS" style="width:${R.sec/R.len*100}%"></i></span><button class="btn sm" id="tmBig">大きく</button><button class="btn sm" id="tmEndS">終わる</button></div>`;
+}
+function tmBarBind(){
+  document.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{ST.settings.tmLen=+b.dataset.tl;save();document.querySelectorAll('[data-tl]').forEach(x=>x.classList.toggle('on',x===b))});
+  const g=$('#tmGo');if(g)g.onclick=()=>tmStart({});
+  const bg=$('#tmBig');if(bg)bg.onclick=tmRun;const e=$('#tmEndS');if(e)e.onclick=()=>tmFinish(false);
+}
+// 大きい表示（画面いっぱい）
+function tmRun(){
+  const R=P3().run;if(!R)return home();
+  studySubj=null;keepOn(true);
+  setView(`<section class="card tmrun"><p class="lbl">集中タイマー${R.pre&&R.pre.title?`：${esc(R.pre.title)}`:''}</p>
+   <div class="tmbig" id="tmLeft">${fmtClock(Math.max(0,R.len-R.sec))}</div>
+   <div class="bar"><i id="tmBar" style="width:${R.sec/R.len*100}%"></i></div>
+   <p class="hint" id="tmNote">${R.away?`とちゅうでアプリを離れた回数：${R.away}回（その間は止まっていました）`:'がんばれ！ スマホはさわらずに、目の前の勉強だけ。'}</p>
+   <div class="row"><button class="btn" id="tmHome">小さくする</button><button class="btn" id="tmEnd">終わる</button></div></section>`);
+  $('#tmHome').onclick=home;$('#tmEnd').onclick=()=>tmFinish(false);
+}
+// 1秒ごとに数える：アプリが見えていて、アプリの問題をといていない時だけ（アプリの時間と二重にならない）
+setInterval(()=>{
+  const R=ST&&ST.p3&&ST.p3.run;if(!R)return;
+  const now=Date.now(),dt=now-(TM?TM.last:now);TM={last:now};
+  if(document.hidden||studySubj||EX)return;
+  if(dt>0&&dt<2500)R.sec+=1; // 時計を進めても1秒ずつしか増えない
+  const left=fmtClock(Math.max(0,R.len-R.sec)),w=Math.min(100,R.sec/R.len*100)+'%';
+  ['#tmLeft','#tmLeftS'].forEach(q=>{const l=$(q);if(l)l.textContent=left});['#tmBar','#tmBarS'].forEach(q=>{const b=$(q);if(b)b.style.width=w});
+  if(R.sec%15===0)save();
+  if(R.sec>=R.len||tmDaySec(dkey())+R.sec>=TM_DAYMAX){try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}tmFinish(true)}
+},1000);
+document.addEventListener('visibilitychange',()=>{const R=ST&&ST.p3&&ST.p3.run;if(!R)return;if(document.hidden){R.away=(R.away||0)+1;save()}else{TM={last:Date.now()};const n=$('#tmNote');if(n)n.textContent=`とちゅうでアプリを離れた回数：${R.away}回（その間は止まっていました）`;keepOn(true)}});
+function tmFinish(full){
+  keepOn(false);const R=P3().run;if(!R)return home();
+  const pre=R.pre||{};let s=pre.s||'',w=pre.w||'',pg=null;
+  if(R.sec<60){delete P3().run;save();return setView(`<section class="card"><p>1分未満だったので記録しませんでした。</p><button class="btn primary" id="h">ホームへ</button></section>`),$('#h').onclick=home}
+  setView(`<header class="top"><span></span><div class="ttl">${full?'時間になりました！':'おつかれさま'}</div><span></span></header>
+  <section class="card"><div class="score"><b>${Math.floor(R.sec/60)}</b>分<span> 集中できた</span></div>
+   ${full&&R.len>=25*60?'<p class="hint">5分休けいしてから次へ。</p>':''}
+   <p class="lbl">教科</p><div class="chips" id="cS">${TM_SUBJ.map(x=>`<button class="chip ${x===s?'on':''}" data-v="${x}">${x}</button>`).join('')}</div>
+   <p class="lbl">やったこと</p><div class="chips" id="cW">${TM_WHAT.map(x=>`<button class="chip ${x===w?'on':''}" data-v="${x}">${x}</button>`).join('')}</div>
+   <p class="lbl">ページ数</p><div class="chips" id="cP">${TM_PG.map(x=>`<button class="chip" data-v="${x}">${x}${x===20?'+':''}</button>`).join('')}</div>
+   <button class="btn primary big" id="tmSave" disabled>記録する</button><p class="hint">3つとも選ぶと記録できます（ポイントはつきません。保護者が見られます）。</p></section>`);
+  const ok=()=>{$('#tmSave').disabled=!(s&&w&&pg)};
+  const pick=(id,set)=>document.querySelectorAll(`#${id} .chip`).forEach(b=>b.onclick=()=>{set(b.dataset.v);document.querySelectorAll(`#${id} .chip`).forEach(x=>x.classList.toggle('on',x===b));ok()});
+  pick('cS',v=>s=v);pick('cW',v=>w=v);pick('cP',v=>pg=+v);ok();
+  $('#tmSave').onclick=()=>{
+    const P=P3();tmList().push({t0:R.t0,t1:Date.now(),sec:R.sec,len:R.len,s,w,pg,away:R.away||0,task:pre.task||null});
+    if(tmList().length>3000)P.tm=P.tm.slice(-3000);
+    // 今日のメニューの□（ワークなど）から始めて10分以上なら、その項目に✓
+    const mark=()=>{if(pre.task&&R.sec>=600){const [k,i]=pre.task.split('|');if(k===dkey()){const c=P.chk[k]||(P.chk[k]={});if(!c[i])c[i]=Date.now()}}};
+    delete P.run;
+    if(PHW.has(pre.tt)){save();pushReport&&pushReport(true);return camView({title:pre.title,k:(pre.task||'').split('|')[0],i:(pre.task||'').split('|')[1],req:1},mark)} // ワークは写真を出すと✓
+    mark();save();pushReport&&pushReport(true);
+    setView(`<section class="card"><p><b>記録しました。</b>やったページを写真でお父さんに見せる？</p><div class="row"><button class="btn primary" id="ph1">📷 撮る</button><button class="btn" id="ph0">今日はいい</button></div></section>`);
+    $('#ph1').onclick=()=>camView({title:`${s} ${w} ${pg}ページ`});$('#ph0').onclick=home;
+  };
+}
+// ホームの「今日の勉強時間」と1週間のグラフ
+function studyPanel(){
+  const t=dkey(),days=[...Array(7)].map((_,i)=>tminus(t,6-i));
+  const v=days.map(k=>({k,a:daySec(k),m:tmDaySec(k)}));const mx=Math.max(3600,...v.map(x=>x.a+x.m));const td=v[6];
+  return`<section class="panel stp"><div class="srow"><b>今日の勉強時間 ${fmtMin(td.a+td.m)}</b><span class="sdate">アプリ ${fmtMin(td.a)}＋タイマー ${fmtMin(td.m)}</span></div>
+   <div class="wk">${v.map(x=>`<div class="wkd"><div class="wkb"><i class="m" style="height:${x.m/mx*100}%"></i><i class="a" style="height:${x.a/mx*100}%"></i></div><span>${x.k===t?'今日':parseD(x.k).getDate()}</span></div>`).join('')}</div>
+   <p class="hint"><span class="lg a"></span>アプリで解いた時間　<span class="lg m"></span>集中タイマー（紙の勉強）</p>
+</section>`;
+}
+// 保護者向け：日ごとのタイマー記録
+function tmReport(){return tmList().filter(x=>x.t0>Date.now()-21*864e5).map(x=>[x.t0,x.t1,x.sec,x.s,x.w,x.pg,x.away])}
+function tmReportHTML(L){
+  if(!L||!L.length)return'<p class="hint">集中タイマーの記録はまだありません。</p>';
+  const hm=t=>{const d=new Date(t);return`${d.getHours()}:${pad(d.getMinutes())}`};
+  return`<div class="tablewrap"><table class="tbl"><thead><tr><th>日</th><th>時間</th><th>分</th><th>内容</th><th>離れた</th></tr></thead><tbody>${L.slice().reverse().map(([t0,t1,sec,s,w,pg,aw])=>`<tr><td>${mdj(dkey(new Date(t0)))}</td><td>${hm(t0)}〜${hm(t1)}</td><td>${Math.floor(sec/60)}</td><td>${esc(s)} ${esc(w)} ${pg}${pg>=20?'+':''}ページ</td><td class="${aw?'ngc':''}">${aw}回</td></tr>`).join('')}</tbody></table></div>
+   <p class="hint">「分」はアプリが見えていた時間だけ。「離れた」はタイマー中にほかのアプリを開いたり画面を消したりした回数（その間は数えていません）。</p>`;
+}
+// ===== 保護者のGoogleシートへ自動で記録を送る =====
+// 送り先（Apps ScriptのウェブアプリURL）は ST.settings.sheet に保存。中身は「保護者に記録を送る」と同じ署名つきの記録
+let sheetLast=0,sheetInfo='';
+const sheetURL=()=>String(ST.settings.sheet||'').trim();
+function pushSheet(force){
+  const u=sheetURL();if(!u||ST.settings.parentDevice)return;
+  phSend();
+  if(!force&&Date.now()-sheetLast<120000)return;
+  sheetLast=Date.now();
+  try{const r=report(),j=JSON.stringify(r);
+    fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({r,s:hash(j+SALT+'rep')})})
+      .then(()=>{sheetInfo='送信 '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})})
+      .catch(()=>{sheetInfo='送れませんでした（ネットにつながっていない？）'});
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pushSheet(true)});
+function sheetParentHTML(){
+  const u=sheetURL();
+  return`<section class="card"><div class="srow"><b>保護者のGoogleシートに自動で送る</b></div>
+   <p class="hint">設定すると、勉強のたびに記録が保護者のGoogleシートへ自動で届きます（お子さんの操作は不要）。送り先のアドレスは保護者が設定のときにコピーしたものを貼りつけてください。</p>
+   <input class="tin" id="shu" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(u)}">
+   <div class="row"><button class="btn" id="shs">保存して送ってみる</button>${u?'<button class="btn ghost" id="shx">送るのをやめる</button>':''}</div>
+   <p class="hint" id="shm">${u?(sheetInfo||'設定ずみ'):'まだ設定されていません'}</p></section>`;
+}
+function sheetParentBind(){
+  const b=$('#shs');if(!b)return;
+  b.onclick=()=>{const v=$('#shu').value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\/macros\/s\/[\w-]+\/exec/.test(v)){$('#shm').textContent='アドレスの形がちがいます（https://script.google.com/macros/s/…/exec）';return}
+    ST.settings.sheet=v;save();pushSheet(true);$('#shm').textContent='保存しました。保護者のページで届いたか確かめてください。'};
+  const x=$('#shx');if(x)x.onclick=()=>{delete ST.settings.sheet;save();parent()};
+}
+// ===== やったページを写真で提出（アプリの中のカメラで、その場で撮った写真だけ） =====
+// 写真そのものは送るまで別の保存場所（PHK）に置く。記録（ST.p3.ph）には「いつ・何を撮ったか」だけ足す
+const PHK='ryota-photos-v1',PH_MAX=15;
+const PHW=new Set(['w1','w2','w3']); // 撮らないと✓がつかない項目（ワーク）
+function phQ(){try{return JSON.parse(localStorage.getItem(PHK)||'[]')}catch(e){return[]}}
+function phSet(a){try{localStorage.setItem(PHK,JSON.stringify(a));return true}catch(e){return false}}
+let CAM=null;
+function camStop(){try{CAM&&CAM.getTracks().forEach(t=>t.stop())}catch(e){}CAM=null}
+function camView(meta,done){
+  meta=meta||{};studySubj=null;
+  setView(`<header class="top"><button class="ghost" id="back">← もどる</button><div class="ttl">やったページを撮る</div><span></span></header>
+  <section class="card"><p><b>${esc(meta.title||'やったページ')}</b></p>
+   <div class="camw"><video id="cv" playsinline autoplay muted></video><img id="cimg" alt="" hidden></div>
+   <p class="hint" id="cmsg">ワークのページ全体がうつるように、まっすぐ上から撮ろう。</p>
+   <div class="row" id="cbefore"><button class="btn primary big" id="cshot" disabled>📷 撮る</button></div>
+   <div class="row" id="cafter" hidden><button class="btn" id="cre">撮り直す</button><button class="btn primary" id="cok">これで提出</button></div>
+   ${meta.req?'<p class="hint">ワークは写真を提出すると✓がつきます。</p>':''}</section>`);
+  const v=$('#cv'),img=$('#cimg'),msg=$('#cmsg');let data='';const show=(el,on)=>{el.hidden=!on;el.style.display=on?'':'none'};show(img,0);show($('#cafter'),0);
+  $('#back').onclick=()=>{camStop();home()};
+  const start=()=>{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='この画面ではカメラが使えません。アプリ（Android）で撮ってください。';return}
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})
+      .then(st=>{CAM=st;v.srcObject=st;$('#cshot').disabled=false})
+      .catch(()=>{msg.textContent='カメラが使えません。カメラの使用を「許可」してください（スマホの設定 → アプリ → ドリル → 権限 → カメラ）。'})};
+  start();
+  $('#cshot').onclick=()=>{
+    const W=v.videoWidth,H=v.videoHeight;if(!W)return;const k=Math.min(1,1280/Math.max(W,H));
+    const c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);const g=c.getContext('2d');g.drawImage(v,0,0,c.width,c.height);
+    const d=new Date(),stamp=`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}  ${meta.title||''}`;const fs=Math.max(16,Math.round(c.width/40));
+    g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,c.height-fs*1.8,c.width,fs*1.8);g.fillStyle='#fff';g.font=`bold ${fs}px sans-serif`;g.fillText(stamp,fs*.6,c.height-fs*.6);
+    data=c.toDataURL('image/jpeg',.7);img.src=data;show(img,1);show(v,0);camStop();show($('#cbefore'),0);show($('#cafter'),1);
+  };
+  $('#cre').onclick=()=>{data='';show(img,0);show(v,1);show($('#cbefore'),1);show($('#cafter'),0);$('#cshot').disabled=true;start()};
+  $('#cok').onclick=()=>{if(!data)return;
+    const id='p'+Date.now().toString(36),t=Date.now();let q=phQ();q.push({id,t,title:meta.title||'',img:data});
+    while(q.length>PH_MAX)q.shift(); // 送れないまま15枚をこえたら古い写真から消す（記録は残る）
+    if(!phSet(q)){q=q.slice(-3);phSet(q)}
+    const P=P3();if(!P.ph)P.ph=[];P.ph.push({id,t,title:meta.title||'',k:meta.k||null,i:meta.i!=null?String(meta.i):null});if(P.ph.length>2000)P.ph=P.ph.slice(-2000);
+    if(done)done();save();phSend();
+    setView(`<section class="card"><div class="stamp big pass">提出</div><p>写真を提出しました。${sheetURL()?'お父さんに届きます。':'（送り先が設定されると、お父さんに届きます）'}</p><button class="btn primary" id="h">ホームへ</button></section>`);$('#h').onclick=home;
+  };
+}
+let phBusy=false;
+function phSend(){
+  const u=sheetURL();if(!u||phBusy)return;const q=phQ();if(!q.length)return;const x=q[0];phBusy=true;
+  fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({type:'photo',id:x.id,t:x.t,title:x.title,img:x.img,s:hash(x.id+'|'+x.t+'|'+x.img.length+SALT+'ph')})})
+    .then(()=>{phBusy=false;phSet(phQ().filter(y=>y.id!==x.id));const m=(P3().ph||[]).find(y=>y.id===x.id);if(m){m.sent=Date.now();save()}setTimeout(phSend,800)})
+    .catch(()=>{phBusy=false});
+}
+// ===== 今の実力（きびしめ）：アプリの自動採点テストの結果だけで計算 =====
+// ・英単語：最新の単元テストに合格した回の語だけ数える（その後の練習で✖をつけた語は引く）
+// ・予想点：範囲の各単元の「いちばん新しい単元テストの点」（いちばん良い点ではない）。まだテストしていない単元は0点。
+//   最後のテストから日がたち、問題の多くが出し直し待ちなら1割引き。
+const EIKEN=[[600,'5級'],[1300,'4級'],[2100,'3級'],[3600,'準2級'],[5000,'2級']];
+function utLatest(sid,ch){const L=(ST.utests||[]).filter(e=>e.s===sid&&e.ch===ch&&!e.abandoned&&e.total>0);return L.length?L[L.length-1]:null}
+function vocabLevel(){
+  const S=SUBJ.tango;if(!S)return null;let n=0;
+  for(let u=0;u<S.ch.length;u++){const e=utLatest('tango',u);if(!e||!e.pass)continue;
+    n+=S.items.filter(i=>i.ch===u&&!(ST.items[i.id]&&ST.items[i.id].weak)).length}
+  let lv=null,next=EIKEN[0];for(const g of EIKEN){if(n>=g[0])lv=g[1];else{next=g;break}}
+  if(n>=EIKEN[EIKEN.length-1][0])next=null;
+  return{n,lv,next:next?next[1]:null,need:next?next[0]-n:0,needAt:next?next[0]:0};
+}
+const PRED_S=[['数学',['s3_sugaku']],['英語',['s3_eigo']],['理科',['s3_rika']],['社会',['s3_chiri','s3_rekishi']]];
+function predScores(){
+  const now=Date.now();
+  return PRED_S.map(([name,ss])=>{let w=0,sc=0,units=0,tested=0;
+    ss.forEach(s=>{const S=SUBJ[s];if(!S)return;const chs=[...new Set(S.items.map(i=>i.ch))];
+      chs.forEach(c=>{const its=S.items.filter(i=>i.ch===c),n=its.length;units++;w+=n;const e=utLatest(s,c);if(!e)return;tested++;
+        let p=e.score/e.total;const due=its.filter(i=>isDue(ST.items[i.id],now)).length;
+        if(now-e.t>7*864e5&&due>n/2)p*=.9;sc+=p*n})});
+    return{name,pt:w?Math.round(sc/w*100):0,units,tested}});
+}
+function levelPanel(){
+  const v=vocabLevel(),P=predScores();
+  return`<section class="panel lvp"><div class="srow"><b>今の実力（きびしめ）</b><span class="sdate">スマホのテストの結果から</span></div>
+   ${v?`<p><b>英単語 ${v.n.toLocaleString()}語</b> → 単語の量は <b>${v.lv||'5級より前'}</b>${v.lv?'レベル':''}${v.next?`（${v.next}まであと${v.need.toLocaleString()}語）`:''}</p>
+   <div style="height:8px;background:#e3e8f0;border-radius:4px;overflow:hidden;margin-top:4px"><i style="display:block;height:100%;background:#2e7d32;width:${v.next?Math.round(v.n/v.needAt*100):100}%"></i></div>`:''}
+   <p style="margin-top:8px"><b>中間テストを今受けたら（予想）</b></p>
+   <div class="lvg">${P.map(x=>`<div><span class="lbl">${x.name}</span><b class="${x.pt<90?'ng':''}">${x.pt}点</b><span class="lbl">テスト済み ${x.tested}/${x.units}単元</span></div>`).join('')}</div>
+   <p class="hint">各単元の「いちばん新しい単元テスト」の点で計算。まだテストしていない単元は0点、時間がたって忘れかけの単元は1割引き。英単語は最新のテストに合格した回の語だけ数えて、あとで✖をつけた語は引いています。英検の級は単語の量だけの目安です（5級600・4級1300・3級2100・準2級3600語）。</p></section>`;
+}
+function levelReport(){const v=vocabLevel();return{v,p:predScores()}}
 // ===== アプリ本体 =====
 const KEY='ryota-kimatsu-v1', SALT='rk26-hanko', IDLE=45000;
 const DAYNAMES=['日','月','火','水','木','金','土'];
 const ORDER_OLD=['kokugo','shakai','bijutsu','ongaku','eigo','rika','gijutsu','sugaku','hotai']; // 2学期期末（前の範囲）
 const ORDER=ORDER3; // いまの目標：3学期中間
-const ALLS=[...ORDER_OLD,...ORDER3];
+const ALLS=[...ORDER_OLD,...ORDER3,'g_bunpo'];
 const EXTRA=[];
 
 // ---------- 小道具 ----------
@@ -3453,6 +3872,7 @@ const isKanaLatin=s=>/^[ぁ-んァ-ヶーa-zA-Z0-9０-９ 　・]+$/.test(s);
 for(const sid of ALLS){
   const D=DATA[sid]; const S={id:sid,...D,items:[]};
   D.items.forEach((t,ix)=>{
+    if(D.hide&&D.hide.includes(t[0]))return; // 範囲から外した単元（記録は消さずに残す）
     const [ch,q,a,r,k,o]=t; const alts=a.split('／'); const rd=r?r.split('／'):[];
     let fam='jp'; if(k==='en'||k==='pron'||k==='wh')fam='en'; if(k==='sent')fam='sent'; if(k==='order')fam='order';
     const it={id:sid+'-'+hash(q+'|'+alts[0]),s:sid,ch,q,a:alts,r:rd,k:k||'',o:o||null,fam,ex:((typeof EXPL!=='undefined'&&EXPL[sid])||[])[ix]||'',imp:(typeof IMP!=='undefined'&&IMP[sid]?(IMP[sid][3].includes(ix)?3:IMP[sid][1].includes(ix)?1:2):2)};
@@ -3713,7 +4133,7 @@ function makeInst(it,exam=false){
   if(mode==='tiles'){
     let words,pre='',suf='';
     const m=it.q.match(/\(\s*([^)]+?)\s*\)\s*(.*)$/);
-    if(it.fam==='order'&&m){words=m[1].split('/').map(w=>w.trim());suf=/[a-z]/i.test(m[2])?m[2]:'';}
+    if(it.fam==='order'&&m){words=m[1].split('/').map(w=>w.trim());suf=/[a-z]/i.test(m[2])?m[2]:'';pre=(it.q.slice(0,it.q.lastIndexOf(m[0])).split(/[。：:]/).pop()||'').trim();if(!/[a-z]/i.test(pre))pre='';}
     else{const keep=new Set(['I','Ken','Yumi','Mai','Tom','Emi','Mika','Osaka','Sunday','Sundays','May']);
       words=it.a[0].replace(/[.?!,]/g,'').split(/\s+/).map((w,i)=>i===0&&!keep.has(w)?w.toLowerCase():w);}
     inst.words=shuffle(words);inst.pre=pre;inst.suf=suf;
@@ -3723,7 +4143,7 @@ function makeInst(it,exam=false){
 function judge(it,inst,val){
   if(inst.mode==='choice')return val===(inst.key!==undefined?inst.key:it.a[0]);
   if(inst.mode==='num')return inst.ans.every((a,i)=>{const v=parseNum(val[i]);return!isNaN(v)&&Math.abs(v-a)<1e-9});
-  if(inst.mode==='tiles'){const s=val.join(' ')+(inst.suf?' '+inst.suf:'');return it.a.some(x=>nENs(x)===nENs(s))}
+  if(inst.mode==='tiles'){const s=(inst.pre?inst.pre+' ':'')+val.join(' ')+(inst.suf?' '+inst.suf:'');return it.a.some(x=>nENs(x)===nENs(s))}
   return checkText(it,val);
 }
 
@@ -3756,7 +4176,7 @@ function home(){
   const rec=ORDER.filter(s=>daysUntil(SUBJ[s].date)>=0).map(s=>{const p=stats(s).pct;return{s,score:(100-p)/(1+Math.max(0,daysUntil(SUBJ[s].date)-1)*.6),p}}).filter(x=>x.p<100).sort((a,b)=>b.score-a.score).slice(0,3);
   const R=2*Math.PI*34;
   setView(`
-  <header class="top">
+  <header class="top home-top">
     <div class="brand"><span class="hanko">中間</span><div><div class="ttl">ドリル</div><div class="sub">${mdj(today)}</div></div></div>
     <div class="hbtns"><button class="ptchip" id="toPts" aria-label="ポイント">★ ${ST.points.bal}pt</button><button class="ghost" id="toParent" aria-label="保護者メニュー">保護者</button></div>
   </header>
@@ -3774,7 +4194,10 @@ function home(){
   </section>
   ${!Object.values(ST.days).some(x=>x.q>0)&&!ST.points.earned?'<section class="card"><p><b>前の版で勉強していた場合</b>：記録とポイントは、保護者メニューの「バックアップ・引っ越し」から引きつげます（前の版で作ったコードを貼りつけるだけ）。</p></section>':''}
   ${!saveOK?'<p class="warn">この画面では記録を保存できません。プライベートブラウズをやめて開き直してください。</p>':''}
+  ${tmBarHTML()}
   ${menuPanel()}
+  ${levelPanel()}
+  ${studyPanel()}
   ${(()=>{const due=ORDER.reduce((a,x)=>a+dueCount(x),0),miss=mistakeItems(ORDER).length;return`<section class="panel revp"><div class="srow"><b>復習</b><span class="sdate">今日の復習 ${due}問</span></div><button class="btn primary" id="missAll" ${miss?'':'disabled'}>全教科のまちがえた問題を復習（${miss}問）</button></section>`})()}
   <section class="subjects">
     ${ORDER.map(sid=>{const S=SUBJ[sid],st=stats(sid),d=daysUntil(S.date),pass=examPassed(sid);
@@ -3790,6 +4213,8 @@ function home(){
     <p class="hint">読みを見て指で書く→答えを見て◯△✖。テストに合格するとポイント。</p><button class="btn" id="toKanji">漢字の練習をする</button></section>`:''}
   ${SUBJ.tango?`<section class="panel kjp"><div class="srow"><b>英単語コーナー</b><span class="sdate">中学・3級→準2級 ${SUBJ.tango.items.length}語</span></div>
     <p class="hint">15語ずつ覚えてテストに合格すると次へ。覚えた単語は忘れかけたころに出し直し。</p><button class="btn" id="toTango">英単語をする</button></section>`:''}
+  ${SUBJ.g_bunpo?`<section class="panel kjp"><div class="srow"><b>英文法コース</b><span class="sdate">準2級まで 全${SUBJ.g_bunpo.ch.length}単元・合格${gPassedN()}</span></div>
+    <p class="hint">いま：${esc(SUBJ.g_bunpo.ch[gCur()])}。ルールを読む → 練習 → テスト合格で次へ。</p><button class="btn" id="toGram">英文法をする</button></section>`:''}
   <section class="panel mixp"><div class="srow"><b>総合模試（テスト前日の総仕上げ）</b>${ST.exams.some(e=>e.s==='mix'&&e.pass)?'<span class="stamp">合格</span>':''}</div>
     <p class="hint">いくつかの教科をまぜて30問。合格は85%。ルールは模擬試験と同じです。</p>
     ${(()=>{const a=mixSubs('next'),b=mixSubs('all'),sa=mixState(a),sb=mixState(b);
@@ -3803,7 +4228,7 @@ function home(){
     <ol><li>答えは、自分で答えるまで見られません。</li><li>まちがえた問題は、正解するまで何回も出てきます。正解しないと終われません。</li><li>答えを頭の中で思い出してから「答えを見る」を押し、自分で ◯（思い出せた）・△（あやしい）・✖（わからなかった）を決めます。△と✖は少しあとでもう一度出ます。</li><li>練習ではポイントはつきません。単元ごとの「単元テスト」（自動採点）に合格すると1pt、模擬試験に合格すると5pt（満点なら10pt）。</li><li>正解した問題は 10分後 → 3時間後 → 次の日 → 3日後… と、忘れかけたころにまた出ます。10分後と3時間後の2回正解で「マスター」。1時間以上あけて正解するたびに「復習1回」と数え、最低3回の復習を目指します。</li><li>ヒントを使って正解したら、10分後にもう一度出ます。</li><li>マスターした問題も、テスト前日の夕方には全部もう一度出ます（前日の総復習）。</li><li>手を止めている時間やアプリを閉じている時間は、学習時間に入りません。</li><li>模擬試験は50%マスターで解禁。合格ラインは9割（数学は8割、総合模試は85%）。試験中にアプリを離れると、その問題は×です。</li></ol>
   </details>`);
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>subject(b.dataset.go));
-  $('#toParent').onclick=parentGate;$('#toPts').onclick=pointsView;const tk=$('#toKanji');if(tk)tk.onclick=kanjiView;const tg=$('#toTango');if(tg)tg.onclick=tangoView;$('#sendRep').onclick=()=>sendReport($('#srmsg'));bindMenu();
+  $('#toParent').onclick=parentGate;$('#toPts').onclick=pointsView;const tk=$('#toKanji');if(tk)tk.onclick=kanjiView;const tg=$('#toTango');if(tg)tg.onclick=tangoView;const tgm=$('#toGram');if(tgm)tgm.onclick=grammarView;$('#sendRep').onclick=()=>sendReport($('#srmsg'));bindMenu();
   const mA=$('#missAll');if(mA&&!mA.disabled)mA.onclick=()=>startPractice('all',null,'mistakes');
   const mn=$('#mixNext'),ma=$('#mixAll');if(mn&&!mn.disabled)mn.onclick=()=>examIntro('mix',mixSubs('next'));if(ma&&!ma.disabled)ma.onclick=()=>examIntro('mix',mixSubs('all'));
   checkBadges();
@@ -3831,7 +4256,7 @@ function subject(sid){
   </section>
   <h3 class="h3">単元ごとに練習</h3>
   <section class="chapters">
-    ${S.ch.map((c,i)=>{const t=stats(sid,i),u=utState(sid,i),done=utPassed(sid,i);return`<div class="chrow"><button class="chap" data-ch="${i}"><span class="cn">${esc(c)}</span><span class="cbar"><i style="width:${t.pct}%"></i></span><span class="cm">${t.mastered}/${t.total}${t.weak?` <em>苦手${t.weak}</em>`:''}</span></button><button class="utb ${done?'done':''}" data-ut="${i}" ${u.ok?'':'disabled'} title="${esc(u.ok?'単元テスト':u.why)}">${u.ok?(done?'テスト✓':'テスト'):'🔒'+esc(u.short)}</button></div>`}).join('')}
+    ${chOrd(S).map(i=>{const c=S.ch[i];const t=stats(sid,i),u=utState(sid,i),done=utPassed(sid,i);return`<div class="chrow"><button class="chap" data-ch="${i}"><span class="cn">${esc(c)}</span><span class="cbar"><i style="width:${t.pct}%"></i></span><span class="cm">${t.mastered}/${t.total}${t.weak?` <em>苦手${t.weak}</em>`:''}</span></button><button class="utb ${done?'done':''}" data-ut="${i}" ${u.ok?'':'disabled'} title="${esc(u.ok?'単元テスト':u.why)}">${u.ok?(done?'テスト✓':'テスト'):'🔒'+esc(u.short)}</button></div>`}).join('')}
   </section>
   <p class="hint">練習は「答えを見る→自分で◯△✖」。ポイントは<b>単元テスト</b>（右のボタン・自動採点）に合格するともらえます。</p>
   ${sid==='sugaku'?'<p class="hint">数学の計算問題は毎回数字が変わります。2回続けて正解でマスター。「データと確率」は範囲に入っているか教科書で確認してください。</p>':''}
@@ -4199,9 +4624,10 @@ function report(){
   const days={};Object.keys(ST.days).sort().slice(-370).filter(k=>daySec(k)>0||ST.days[k].q>0).forEach(k=>{const x=ST.days[k];days[k]={sec:daySec(k),q:x.q,ok:x.ok,rush:x.rush,away:x.away,mastered:x.mastered,by:x.sec}});
   const subj={};ALLS.forEach(s=>{const st=stats(s);const ex=ST.exams.filter(e=>e.s===s);subj[s]={pct:st.pct,m:st.mastered,t:st.total,weak:st.weak,sec:Object.values(ST.days).reduce((a,x)=>a+(x.sec[s]||0),0),ex:ex.length,best:ex.reduce((m,e)=>Math.max(m,e.pct),-1),pass:examPassed(s)}});
   const worst=Object.entries(ST.items).filter(([id])=>ITEM[id]).sort((a,b)=>b[1].ng-a[1].ng).filter(x=>x[1].ng>0).slice(0,10).map(([id,r])=>({s:ITEM[id].s,q:ITEM[id].gen?'（計算）'+SUBJ[ITEM[id].s].ch[ITEM[id].ch]:ITEM[id].q,ng:r.ng,weak:r.weak}));
-  return{at:Date.now(),p3:p3Report(),goal:ST.settings.goal,streak:streak(),days,subj,exams:ST.exams.slice(-15),events:ST.events.slice(-15),badges:Object.keys(ST.badges).length,worst,tamper:ST.tamper,pinResets:ST.pinResets.length,pts:{bal:ST.points.bal,earned:ST.points.earned,yen:ST.settings.yen,log:ST.points.log.slice(-20)}};
+  return{at:Date.now(),p3:p3Report(),goal:ST.settings.goal,streak:streak(),days,subj,exams:ST.exams.slice(-15),events:ST.events.slice(-15),badges:Object.keys(ST.badges).length,worst,tamper:ST.tamper,pinResets:ST.pinResets.length,ut:(ST.utests||[]).filter(e=>!e.abandoned).slice(-20).map(e=>({t:e.t,score:e.score,total:e.total,pass:e.pass,away:e.away||0,n:SUBJ[e.s]?SUBJ[e.s].name+' '+String(SUBJ[e.s].ch[e.ch]||'').replace(/（.*$/,''):e.s})),pts:{bal:ST.points.bal,earned:ST.points.earned,yen:ST.settings.yen,log:ST.points.log.slice(-20)}};
 }
 async function pushReport(force){
+  pushSheet(force);
   const db=await dbReady;if(!db||pushBusy)return;
   const active=Object.values(ST.days).some(x=>x.q>0);if(!active||ST.settings.parentDevice)return;
   if(!force&&Date.now()-lastPush<60000)return;
@@ -4357,6 +4783,7 @@ function parent(){
    <p class="hint">お子さんが「保護者に記録を送る」で送ってきたメッセージを、全部ここに貼りつけてください。</p>
    <textarea id="rpin" class="bk" placeholder="ここに貼りつけ"></textarea><button class="btn" id="rpgo">記録を見る</button><div id="rpout"></div></section>
   ${p3ParentHTML()}
+  ${sheetParentHTML()}
   <h3 class="h3">この端末の記録</h3>
   <section class="card"><div class="rgrid"><div><span class="lbl">今日</span><b>${fmtMin(daySec(dkey()))}</b></div><div><span class="lbl">合計</span><b>${fmtMin(totalSec)}</b></div><div><span class="lbl">連続達成</span><b>${streak()}日</b></div></div>
   <p class="hint">学習時間は、画面を開いて手を動かしている時間だけです（45秒以上の放置や、アプリを閉じている時間は入りません）。</p></section>
@@ -4420,7 +4847,7 @@ function parent(){
     localStorage.setItem(KEY,JSON.stringify({d:o.d,s:hash(JSON.stringify(o.d)+SALT)}));load();migrate();if(!ST.points)ST.points={bal:0,earned:0,log:[],keys:{}};if(!ST.points.keys)ST.points.keys={};if(!ST.settings.yen)ST.settings.yen=10;if(ST.settings.rate===undefined)ST.settings.rate=10;save();$('#bkmsg').textContent='読みこみました（ポイント '+ST.points.bal+'pt）';}catch(e){$('#bkmsg').textContent='コードが正しくありません'}};
   $('#rf').onsubmit=e=>{e.preventDefault();if($('#ri').value.trim()==='けす'){const pin=ST.pin;ST=blank();ST.pin=pin;ST.events.push({t:Date.now(),e:'保護者が記録をすべて消した'});save();home()}};
   $('#chpin').onclick=()=>{ST.pin=null;save();parentGate()};
-  p3ParentBind();
+  p3ParentBind();sheetParentBind();
 }
 
 // ---------- 起動 ----------
