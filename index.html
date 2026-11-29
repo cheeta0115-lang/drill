@@ -3641,6 +3641,7 @@ function pickOld(n){
 }
 function tDone(t,k,i){
   const P=P3();
+  if(isSocW(t))return(((ST.days[k]||{}).sec||{})[t.s]||0)>=600; // 社会：その教科をアプリで10分以上
   switch(t.t){
     case'new':return!!P.read[t.s+':'+t.c]&&utPassed(t.s,t.c);
     case'rev':return sesN(k,'rev')>=2||(k===dkey()&&!studied3().length);
@@ -3657,20 +3658,23 @@ function tDone(t,k,i){
 const TMT=new Set(['w1','w2','w3','fix','koku','test']);
 const SELF=new Set(['w1','w2','w3','test','fix','koku','final']);
 // 学校のワーク（11/29 保護者から）。社会はまだ聞いていない
-const WORKN={s3_sugaku:'数学の学習ノート',s3_eigo:'ジョイフルワーク',s3_rika:'サイエンスワーク',s3_chiri:'社会のワーク（地理）',s3_rekishi:'社会のワーク（歴史）',kokugo:'よくわかる国語の学習'};
+const WORKN={s3_sugaku:'数学の学習ノート',s3_eigo:'ジョイフルワーク',s3_rika:'サイエンスワーク',kokugo:'よくわかる国語の学習'};
+const SOC=new Set(['s3_chiri','s3_rekishi']); // 社会は学校のワークなし（11/29）→ 教科書・地図帳＋アプリ
+const isSocW=t=>(t.t==='w2'||t.t==='w3')&&SOC.has(t.s);
 const workN=s=>WORKN[s]||(SUBJ[s]?SUBJ[s].name+'のワーク':'ワーク');
 function tInfo(t,k){
   const pl=plan3(k)||{m:70,k:[]};const wd=parseD(k).getDay(),we=wd===0||wd===6,win=k>='2026-12-25'&&k<='2027-01-07';
   switch(t.t){
     case'new':{const S=SUBJ[t.s];return{sub:S.name,color:S.color,title:S.ch[t.c],how:'教科書を読む → ポイント → 類似問題 → 単元テスト合格で✓',min:15}}
-    case'w1':{const ss=[...new Set(((k>=dkey()?dayTasks(k):(plan3(k)||{k:[]}).k.map(t=>({t})))).map(x=>x.t).filter(x=>x.t==='new').map(x=>x.s))];return{sub:'ワーク',title:`1周目：今日進めたページの問題${ss.length?'（'+ss.map(workN).join('・')+'）':''}`,how:'まちがえた問題には印をつける（自分で✓）',min:we||win?30:20}}
+    case'w1':{const ss=[...new Set(((k>=dkey()?dayTasks(k):(plan3(k)||{k:[]}).k.map(t=>({t})))).map(x=>x.t).filter(x=>x.t==='new'&&!SOC.has(x.s)).map(x=>x.s))];return{sub:'ワーク',title:`1周目：今日進めたページの問題${ss.length?'（'+ss.map(workN).join('・')+'）':''}`,how:'まちがえた問題には印をつける（自分で✓）',min:we||win?30:20}}
     case'miss':return{sub:'復習',title:'今週のまちがえた問題をもう一度',how:'アプリのまちがえた問題の復習を1回終えると✓',min:30};
     case'rev':return{sub:'出し直し',title:'忘れかけた問題（10問×2回）',how:'2回終えると✓',min:15};
     case'old':return{sub:'前の範囲',title:'2学期期末の問題 5問',how:'受験に向けて少しずつ。終えると✓',min:5};
     case'test':return{sub:'確認テスト',title:`第${t.r}回 ${t.x}（紙のテスト・各30分）`,how:'時間をはかって解く（自分で✓）。点数は保護者が入れます',min:60};
     case'fix':return{sub:'解き直し',title:'丸つけ → まちがえた問題を教科書で確認して解き直す',how:'自分で✓',min:30};
-    case'w2':{const S=SUBJ[t.s];return{sub:S.name,color:S.color,title:`${workN(t.s)} 2周目（${t.u}）`,how:'全部解く → まちがえた問題に印（自分で✓）',min:Math.round((pl.m-20)/pl.k.filter(x=>x.t==='w2').length/5)*5}}
-    case'w3':{const S=SUBJ[t.s];return{sub:S.name,color:S.color,title:`${workN(t.s)} 3周目（${t.u}）`,how:'印のついた問題だけ（自分で✓）',min:we?30:25}}
+    case'w2':case'w3':if(isSocW(t)){const S=SUBJ[t.s];return{sub:S.name,color:S.color,title:`アプリで復習（${t.u}）`,how:'練習・まちがえた問題をアプリで10分以上やると自動で✓（社会はワークなし）',min:15}}
+    if(t.t==='w3'){const S=SUBJ[t.s];return{sub:S.name,color:S.color,title:`${workN(t.s)} 3周目（${t.u}）`,how:'印のついた問題だけ（自分で✓）',min:we?30:25}}
+    {const S=SUBJ[t.s];return{sub:S.name,color:S.color,title:`${workN(t.s)} 2周目（${t.u}）`,how:'全部解く → まちがえた問題に印（自分で✓）',min:Math.round((pl.m-20)/pl.k.filter(x=>x.t==='w2').length/5)*5}}
     case'mock':return{sub:'テスト',title:'アプリの単元テストか模擬試験に合格',how:'合格すると✓（9割をめざす）',min:20};
     case'koku':return{sub:'国語',title:'範囲表が出たら、その範囲を1ページずつ（よくわかる国語の学習）',how:'自分で✓',min:15};
     case'kanji':{const u=kjCur(),w=kjMode(k);return{sub:'漢字',color:'kokugo',title:`第${u+1}回の${w==='kw'?'書き':'読み'}（10問）`,how:'1回終えると✓。30字おぼえたら漢字コーナーで単元テスト',min:5}}
@@ -3686,9 +3690,9 @@ function overdue3(today){
 }
 function nextTest3(){const t=dkey();for(const x of T3TEST){if(x.d[1]>=t)return x}return null}
 function taskRow(t,k,i,od,cat){
-  const f=tInfo(t,k),done=tDone(t,k,i),self=SELF.has(t.t);
+  const f=tInfo(t,k),done=tDone(t,k,i),self=SELF.has(t.t)&&!isSocW(t);
   return`<li class="mt ${done?'done':''} ${f.color?'c-'+f.color:''}"><button class="mtb" data-mk="${k}" data-mi="${i}">
-    <span class="mck">${done?'✓':self?'□':'○'}</span><span class="mbody"><span class="msub">${esc(f.sub)}${od?` <em>${mdj(od)}の分</em>`:''}${cat?' <em>取り戻し</em>':''}<small>${f.min?`約${f.min}分`:''}</small></span><b class="mtt">${esc(f.title)}</b><span class="mhow">${esc(f.how)}</span></span></button>${TMT.has(t.t)&&k===dkey()&&!done&&!(ST.p3&&ST.p3.run)?`<button class="tmb" data-tk="${k}|${i}" >⏱ タイマーで始める</button>`:''}</li>`;
+    <span class="mck">${done?'✓':self?'□':'○'}</span><span class="mbody"><span class="msub">${esc(f.sub)}${od?` <em>${mdj(od)}の分</em>`:''}${cat?' <em>取り戻し</em>':''}<small>${f.min?`約${f.min}分`:''}</small></span><b class="mtt">${esc(f.title)}</b><span class="mhow">${esc(f.how)}</span></span></button>${TMT.has(t.t)&&!isSocW(t)&&k===dkey()&&!done&&!(ST.p3&&ST.p3.run)?`<button class="tmb" data-tk="${k}|${i}" >⏱ タイマーで始める</button>`:''}</li>`;
 }
 function menuPanel(){
   const today=dkey();let pl=plan3(today),pre='';
@@ -3724,6 +3728,7 @@ function taskTap(k,i,back){back=back||home;
   if(t.t==='gram')return grammarView();
   if(t.t==='tango5'){if(!tgLearned().length)return tip3('まだ覚えた単語がありません。');return startPractice('tango',null,'tr')}
   if(t.t==='mock'){const s=ORDER3.find(s=>examState(s).ok)||ORDER3[0];return subject(s)}
+  if(isSocW(t))return startPractice(t.s,null);
   if(SELF.has(t.t)){
     if(k>today&&t.t==='test')return; // 確認テストは当日だけ
     const c=P.chk[k]||(P.chk[k]={});
@@ -3846,7 +3851,7 @@ function dayTasks(k){
   const m=sched3().map[k];if(!m)return base;
   const nw=m.got.map((ch,j)=>({t:{t:'new',s:ch.s,c:ch.c},i:'n'+j,from:ch.d<k?ch.d:null,catch:j>=m.got.length-m.extra&&m.extra>0}));
   const rest=base.filter(x=>x.t.t!=='new'&&!m.drop.includes(x.i));
-  const keepW1=nw.length||!!(P3().chk[k]||{})[base.findIndex(x=>x.t.t==='w1')];
+  const keepW1=nw.some(x=>!SOC.has(x.t.s))||!!(P3().chk[k]||{})[base.findIndex(x=>x.t.t==='w1')];
   return[...nw,...rest.filter(x=>x.t.t!=='w1'||keepW1)];
 }
 function dayMin(k){
@@ -3892,7 +3897,7 @@ function bagFor(k){ // k（登校日）に持って帰るもの
   const days=[k];let d=k;for(let n=0;n<20;n++){d=tminus(d,-1);if(isSchool(d)||!plan3(d))break;days.push(d)}
   const book=new Set(),work=new Set(),nm=s=>s==='s3_chiri'?'社会（地理）':s==='s3_rekishi'?'社会（歴史）':s==='kokugo'?'国語':SUBJ[s].name;
   days.forEach(x=>{const L=dayTasks(x).map(y=>y.t);const ss=L.filter(t=>t.t==='new').map(t=>t.s);
-    ss.forEach(s=>book.add(s));if(L.some(t=>t.t==='w1'))ss.forEach(s=>work.add(s));L.filter(t=>(t.t==='w2'||t.t==='w3')&&t.s).forEach(t=>work.add(t.s));if(L.some(t=>t.t==='koku')){book.add('kokugo');work.add('kokugo')}});
+    ss.forEach(s=>book.add(s));if(L.some(t=>t.t==='w1'))ss.filter(s=>!SOC.has(s)).forEach(s=>work.add(s));L.filter(t=>(t.t==='w2'||t.t==='w3')&&t.s&&!SOC.has(t.s)).forEach(t=>work.add(t.s));if(L.some(t=>t.t==='koku')){book.add('kokugo');work.add('kokugo')}});
   const out=[];book.forEach(s=>out.push(`${nm(s)}の教科書`));work.forEach(s=>out.push(workN(s)));if(book.has('s3_chiri'))out.push('地図帳');
   return{days,list:out};
 }
