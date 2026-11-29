@@ -3834,23 +3834,25 @@ setInterval(()=>{
 document.addEventListener('visibilitychange',()=>{const R=ST&&ST.p3&&ST.p3.run;if(!R)return;if(document.hidden){R.away=(R.away||0)+1;save()}else{TM={last:Date.now()};const n=$('#tmNote');if(n)n.textContent=`とちゅうでアプリを離れた回数：${R.away}回（その間は止まっていました）`;keepOn(true)}});
 function tmFinish(full){
   keepOn(false);const R=P3().run;if(!R)return home();
-  const pre=R.pre||{};let s=pre.s||'',w=pre.w||'',pg=null;
+  const pre=R.pre||{};let s=pre.s||'',w=pre.w||'',pg=null,off=0;
   if(R.sec<60){delete P3().run;save();return setView(`<section class="card"><p>1分未満だったので記録しませんでした。</p><button class="btn primary" id="h">ホームへ</button></section>`),$('#h').onclick=home}
   setView(`<header class="top"><span></span><div class="ttl">${full?'時間になりました！':'おつかれさま'}</div><span></span></header>
   <section class="card"><div class="score"><b>${Math.floor(R.sec/60)}</b>分<span> 集中できた</span></div>
    ${full&&R.len>=25*60?'<p class="hint">5分休けいしてから次へ。</p>':''}
    <p class="lbl">教科</p><div class="chips" id="cS">${TM_SUBJ.map(x=>`<button class="chip ${x===s?'on':''}" data-v="${x}">${x}</button>`).join('')}</div>
    <p class="lbl">やったこと</p><div class="chips" id="cW">${TM_WHAT.map(x=>`<button class="chip ${x===w?'on':''}" data-v="${x}">${x}</button>`).join('')}</div>
+   <p class="lbl">とちゅうで勉強していなかった時間（その分は引きます）</p><div class="chips" id="cO">${[0,5,10,15,20,30,45].filter(x=>x*60<R.sec).map(x=>`<button class="chip ${x?'':'on'}" data-v="${x}">${x?x+'分':'なし'}</button>`).join('')}</div>
    <p class="lbl">ページ数</p><div class="chips" id="cP">${TM_PG.map(x=>`<button class="chip" data-v="${x}">${x}${x===20?'+':''}</button>`).join('')}</div>
    <button class="btn primary big" id="tmSave" disabled>記録する</button><p class="hint">3つとも選ぶと記録できます（ポイントはつきません。保護者が見られます）。</p></section>`);
   const ok=()=>{$('#tmSave').disabled=!(s&&w&&pg)};
   const pick=(id,set)=>document.querySelectorAll(`#${id} .chip`).forEach(b=>b.onclick=()=>{set(b.dataset.v);document.querySelectorAll(`#${id} .chip`).forEach(x=>x.classList.toggle('on',x===b));ok()});
-  pick('cS',v=>s=v);pick('cW',v=>w=v);pick('cP',v=>pg=+v);ok();
+  pick('cS',v=>s=v);pick('cW',v=>w=v);pick('cP',v=>pg=+v);pick('cO',v=>{off=+v;$('.score b').textContent=Math.floor(Math.max(0,R.sec-off*60)/60)});ok();
   $('#tmSave').onclick=()=>{
-    const P=P3();tmList().push({t0:R.t0,t1:Date.now(),sec:R.sec,len:R.len,s,w,pg,away:R.away||0,task:pre.task||null});
+    const P=P3(),sec=Math.max(0,R.sec-off*60); // 引くだけ（増やすことはできない）
+    tmList().push({t0:R.t0,t1:Date.now(),sec,len:R.len,s,w,pg,away:R.away||0,task:pre.task||null,off:off*60,raw:R.sec});
     if(tmList().length>3000)P.tm=P.tm.slice(-3000);
     // 今日のメニューの□（ワークなど）から始めて10分以上なら、その項目に✓
-    const mark=()=>{if(pre.task&&R.sec>=600){const [k,i]=pre.task.split('|');if(k===dkey()){const c=P.chk[k]||(P.chk[k]={});if(!c[i])c[i]=Date.now()}}};
+    const mark=()=>{if(pre.task&&sec>=600){const [k,i]=pre.task.split('|');if(k===dkey()){const c=P.chk[k]||(P.chk[k]={});if(!c[i])c[i]=Date.now()}}};
     delete P.run;
     if(PHW.has(pre.tt)){save();pushReport&&pushReport(true);return camView({title:pre.title,k:(pre.task||'').split('|')[0],i:(pre.task||'').split('|')[1],req:1},mark)} // ワークは写真を出すと✓
     mark();save();pushReport&&pushReport(true);
@@ -3868,11 +3870,11 @@ function studyPanel(){
 </section>`;
 }
 // 保護者向け：日ごとのタイマー記録
-function tmReport(){return tmList().filter(x=>x.t0>Date.now()-21*864e5).map(x=>[x.t0,x.t1,x.sec,x.s,x.w,x.pg,x.away])}
+function tmReport(){return tmList().filter(x=>x.t0>Date.now()-21*864e5).map(x=>[x.t0,x.t1,x.sec,x.s,x.w,x.pg,x.away,x.off||0])}
 function tmReportHTML(L){
   if(!L||!L.length)return'<p class="hint">集中タイマーの記録はまだありません。</p>';
   const hm=t=>{const d=new Date(t);return`${d.getHours()}:${pad(d.getMinutes())}`};
-  return`<div class="tablewrap"><table class="tbl"><thead><tr><th>日</th><th>時間</th><th>分</th><th>内容</th><th>離れた</th></tr></thead><tbody>${L.slice().reverse().map(([t0,t1,sec,s,w,pg,aw])=>`<tr><td>${mdj(dkey(new Date(t0)))}</td><td>${hm(t0)}〜${hm(t1)}</td><td>${Math.floor(sec/60)}</td><td>${esc(s)} ${esc(w)} ${pg}${pg>=20?'+':''}ページ</td><td class="${aw?'ngc':''}">${aw}回</td></tr>`).join('')}</tbody></table></div>
+  return`<div class="tablewrap"><table class="tbl"><thead><tr><th>日</th><th>時間</th><th>分</th><th>内容</th><th>離れた</th></tr></thead><tbody>${L.slice().reverse().map(([t0,t1,sec,s,w,pg,aw,of])=>`<tr><td>${mdj(dkey(new Date(t0)))}</td><td>${hm(t0)}〜${hm(t1)}</td><td>${Math.floor(sec/60)}${of?`<br><span class="hint">（休み${Math.round(of/60)}分を引いた）</span>`:""}</td><td>${esc(s)} ${esc(w)} ${pg}${pg>=20?'+':''}ページ</td><td class="${aw?'ngc':''}">${aw}回</td></tr>`).join('')}</tbody></table></div>
    <p class="hint">「分」はアプリが見えていた時間だけ。「離れた」はタイマー中にほかのアプリを開いたり画面を消したりした回数（その間は数えていません）。</p>`;
 }
 // ===== 保護者のGoogleシートへ自動で記録を送る =====
