@@ -3656,20 +3656,23 @@ function tDone(t,k,i){
 }
 const TMT=new Set(['w1','w2','w3','fix','koku','test']);
 const SELF=new Set(['w1','w2','w3','test','fix','koku','final']);
+// 学校のワーク（11/29 保護者から）。社会はまだ聞いていない
+const WORKN={s3_sugaku:'数学の学習ノート',s3_eigo:'ジョイフルワーク',s3_rika:'サイエンスワーク',s3_chiri:'社会のワーク（地理）',s3_rekishi:'社会のワーク（歴史）',kokugo:'よくわかる国語の学習'};
+const workN=s=>WORKN[s]||(SUBJ[s]?SUBJ[s].name+'のワーク':'ワーク');
 function tInfo(t,k){
   const pl=plan3(k)||{m:70,k:[]};const wd=parseD(k).getDay(),we=wd===0||wd===6,win=k>='2026-12-25'&&k<='2027-01-07';
   switch(t.t){
     case'new':{const S=SUBJ[t.s];return{sub:S.name,color:S.color,title:S.ch[t.c],how:'教科書を読む → ポイント → 類似問題 → 単元テスト合格で✓',min:15}}
-    case'w1':return{sub:'ワーク',title:'1周目：今日進めたページの問題',how:'まちがえた問題には印をつける（自分で✓）',min:we||win?30:20};
+    case'w1':{const ss=[...new Set(((k>=dkey()?dayTasks(k):(plan3(k)||{k:[]}).k.map(t=>({t})))).map(x=>x.t).filter(x=>x.t==='new').map(x=>x.s))];return{sub:'ワーク',title:`1周目：今日進めたページの問題${ss.length?'（'+ss.map(workN).join('・')+'）':''}`,how:'まちがえた問題には印をつける（自分で✓）',min:we||win?30:20}}
     case'miss':return{sub:'復習',title:'今週のまちがえた問題をもう一度',how:'アプリのまちがえた問題の復習を1回終えると✓',min:30};
     case'rev':return{sub:'出し直し',title:'忘れかけた問題（10問×2回）',how:'2回終えると✓',min:15};
     case'old':return{sub:'前の範囲',title:'2学期期末の問題 5問',how:'受験に向けて少しずつ。終えると✓',min:5};
     case'test':return{sub:'確認テスト',title:`第${t.r}回 ${t.x}（紙のテスト・各30分）`,how:'時間をはかって解く（自分で✓）。点数は保護者が入れます',min:60};
     case'fix':return{sub:'解き直し',title:'丸つけ → まちがえた問題を教科書で確認して解き直す',how:'自分で✓',min:30};
-    case'w2':{const S=SUBJ[t.s];return{sub:S.name,color:S.color,title:`ワーク2周目（${t.u}）`,how:'全部解く → まちがえた問題に印（自分で✓）',min:Math.round((pl.m-20)/pl.k.filter(x=>x.t==='w2').length/5)*5}}
-    case'w3':{const S=SUBJ[t.s];return{sub:S.name,color:S.color,title:`ワーク3周目（${t.u}）`,how:'印のついた問題だけ（自分で✓）',min:we?30:25}}
+    case'w2':{const S=SUBJ[t.s];return{sub:S.name,color:S.color,title:`${workN(t.s)} 2周目（${t.u}）`,how:'全部解く → まちがえた問題に印（自分で✓）',min:Math.round((pl.m-20)/pl.k.filter(x=>x.t==='w2').length/5)*5}}
+    case'w3':{const S=SUBJ[t.s];return{sub:S.name,color:S.color,title:`${workN(t.s)} 3周目（${t.u}）`,how:'印のついた問題だけ（自分で✓）',min:we?30:25}}
     case'mock':return{sub:'テスト',title:'アプリの単元テストか模擬試験に合格',how:'合格すると✓（9割をめざす）',min:20};
-    case'koku':return{sub:'国語',title:'範囲表が出たら、その範囲を1ページずつ',how:'自分で✓',min:15};
+    case'koku':return{sub:'国語',title:'範囲表が出たら、その範囲を1ページずつ（よくわかる国語の学習）',how:'自分で✓',min:15};
     case'kanji':{const u=kjCur(),w=kjMode(k);return{sub:'漢字',color:'kokugo',title:`第${u+1}回の${w==='kw'?'書き':'読み'}（10問）`,how:'1回終えると✓。30字おぼえたら漢字コーナーで単元テスト',min:5}}
     case'tango':{const S=SUBJ.tango;return{sub:'英単語',color:'eigo',title:`出し直し → 次の${(t.n||1)*15}語（${S?S.ch[tgCur()].replace(/（.*$/,''):''}${t.n>1?'から2回分':''}）`,how:t.n>1?'出し直し15語 → 15語を覚えてテスト合格 → もう15語も同じように。2回合格で✓':'出し直し15語 → 15語を覚える → テスト合格で✓',min:t.n>1?20:10}}
     case'gram':{const S=SUBJ.g_bunpo;return{sub:'英文法',color:'eigo',title:S?S.ch[gCur()]:'英文法',how:'出し直し10問 → ルールを読む → 練習 → 単元テスト合格で✓',min:15}}
@@ -3887,10 +3890,10 @@ const SCH_OFF=['2027-01-11','2027-02-11']; // 祝日
 function isSchool(k){const d=parseD(k),w=d.getDay();return w>0&&w<6&&!(k>='2026-12-25'&&k<='2027-01-07')&&!SCH_OFF.includes(k)}
 function bagFor(k){ // k（登校日）に持って帰るもの
   const days=[k];let d=k;for(let n=0;n<20;n++){d=tminus(d,-1);if(isSchool(d)||!plan3(d))break;days.push(d)}
-  const book=new Set(),work=new Set(),nm=s=>s==='s3_chiri'?'社会（地理）':s==='s3_rekishi'?'社会（歴史）':SUBJ[s].name;
+  const book=new Set(),work=new Set(),nm=s=>s==='s3_chiri'?'社会（地理）':s==='s3_rekishi'?'社会（歴史）':s==='kokugo'?'国語':SUBJ[s].name;
   days.forEach(x=>{const L=dayTasks(x).map(y=>y.t);const ss=L.filter(t=>t.t==='new').map(t=>t.s);
-    ss.forEach(s=>book.add(s));if(L.some(t=>t.t==='w1'))ss.forEach(s=>work.add(s));L.filter(t=>(t.t==='w2'||t.t==='w3')&&t.s).forEach(t=>work.add(t.s))});
-  const out=[];book.forEach(s=>out.push(`${nm(s)}の教科書`));work.forEach(s=>out.push(`${nm(s)}のワーク`));if(book.has('s3_chiri'))out.push('地図帳');
+    ss.forEach(s=>book.add(s));if(L.some(t=>t.t==='w1'))ss.forEach(s=>work.add(s));L.filter(t=>(t.t==='w2'||t.t==='w3')&&t.s).forEach(t=>work.add(t.s));if(L.some(t=>t.t==='koku')){book.add('kokugo');work.add('kokugo')}});
+  const out=[];book.forEach(s=>out.push(`${nm(s)}の教科書`));work.forEach(s=>out.push(workN(s)));if(book.has('s3_chiri'))out.push('地図帳');
   return{days,list:out};
 }
 function bagPanel(){
