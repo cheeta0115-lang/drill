@@ -258,6 +258,8 @@ button{font:inherit;color:inherit}
 .camw{background:#000;border-radius:12px;overflow:hidden;margin:8px 0}.camw video,.camw img{display:block;width:100%;max-height:60vh;object-fit:contain}
 .lvg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}.lvg div{background:#f5f7fb;border-radius:10px;padding:6px;text-align:center}.lvg b{display:block;font-size:20px}.lvg .lbl{display:block;font-size:11px;color:#5b6782}.lvg b.ng{color:#c62828}
 header.top:not(.home-top),header.qtop{position:sticky;top:0;z-index:40;background:var(--paper);margin:-8px -6px 0;padding:8px 6px;border-bottom:1px solid var(--line,#c9d3e3);box-shadow:0 4px 10px rgba(0,0,0,.06)}
+.figw{display:flex;justify-content:center;margin:4px 0 8px}.figw svg{max-width:100%;height:auto;max-height:200px}
+.sumq{padding-left:1.4em;margin:8px 0}.sumq li{margin:0 0 10px}.suma{color:#2e7d32}.sump{background:#f5f7fb;border-radius:10px;padding:8px 10px;margin:8px 0}.sumu summary{cursor:pointer}.bagp p{margin:6px 0}
 </style>
 </head><body><div id="app"></div><script>
 // ===== 問題データ =====
@@ -2011,6 +2013,57 @@ S.ord=[...Array(8)].map((_,i)=>b+i).concat([...Array(b)].map((_,i)=>i));
 const ORDER3=Object.keys(DATA3);
 Object.assign(DATA,DATA3);
 for(const s of ORDER3)EXPL[s]=DATA3[s].items.map(t=>t[6]||'');
+// ===== 数学の図（作図・おうぎ形・空間図形・データ）。問題文の上に出す =====
+// 線は currentColor（暗い画面でも見える）。キーは「教科:問題の番号」（番号は data3.js の並び。問題は後ろに足すだけなので番号は変わらない）
+const FG=(()=>{
+  const W=(w,h,b)=>`<svg class="fig" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="図" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-size="14" font-family="sans-serif">${b}</svg>`;
+  const T=(x,y,s,a='middle',c='')=>`<text x="${x}" y="${y}" text-anchor="${a}" stroke="none" fill="${c||'currentColor'}">${s}</text>`;
+  const D='stroke-dasharray="5 4"',AC='#d84315';
+  const ell=(cx,cy,rx,ry,dashTop)=>dashTop?`<path d="M${cx-rx},${cy} A${rx},${ry} 0 0 0 ${cx+rx},${cy}"/><path d="M${cx-rx},${cy} A${rx},${ry} 0 0 1 ${cx+rx},${cy}" ${D}/>`:`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`;
+  const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="3" fill="currentColor" stroke="none"/>`;
+  const rad=a=>a*Math.PI/180,pt=(cx,cy,r,a)=>[cx+r*Math.cos(rad(a)),cy-r*Math.sin(rad(a))];
+  const sector=(ang,lr,lang,arcL)=>{const cx=110,cy=120,r=90,a0=90-ang/2,a1=90+ang/2,[x0,y0]=pt(cx,cy,r,a0),[x1,y1]=pt(cx,cy,r,a1),[m0,m1]=pt(cx,cy,r*.55,90+ang/2+8);
+    return W(220,140,`<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${ang>180?1:0} 0 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="rgba(46,125,50,.08)"/>${dot(cx,cy)}
+      <path d="M${pt(cx,cy,22,a0).map(v=>v.toFixed(1))} A22,22 0 0 0 ${pt(cx,cy,22,a1).map(v=>v.toFixed(1))}" stroke="${AC}"/>${T(cx,cy-28,lang||'',  'middle',AC)}
+      ${T(m0+(ang>150?0:-6),m1,lr||'','end')}${arcL?T(cx,cy-r-8,arcL):''}`)};
+  const cone=(rl,hl,ml)=>W(200,180,`${ell(100,140,60,16,1)}<path d="M40,140 L100,20 L160,140"/>${hl?`<path d="M100,20 L100,140" ${D}/>${T(106,90,hl,'start')}`:''}<path d="M100,140 L160,140" ${D}/>${T(130,174,rl)}${ml?T(138,72,ml,'start'):''}`);
+  const cyl=(rl,hl)=>W(200,170,`${ell(100,30,55,14)}${ell(100,140,55,14,1)}<path d="M45,30 L45,140 M155,30 L155,140"/><path d="M100,30 L155,30" ${D}/>${T(128,50,rl)}${T(162,90,hl,'start')}`);
+  const box=(a,b,c)=>W(240,160,`<path d="M30,60 L150,60 L150,140 L30,140 Z M30,60 L70,25 L190,25 L150,60 M190,25 L190,105 L150,140"/><path d="M30,140 L70,105 L190,105 M70,105 L70,25" ${D}/>${T(90,156,a)}${T(178,132,b,'start')}${T(200,68,c,'start')}`);
+  const sph=(rl,half)=>W(180,half?112:170,half?`<path d="M30,80 A60,60 0 0 1 150,80"/>${ell(90,80,60,14)}${dot(90,80)}<path d="M90,80 L150,80" ${D}/>${T(120,104,rl)}`:`<circle cx="90" cy="85" r="65"/>${ell(90,85,65,16,1)}${dot(90,85)}<path d="M90,85 L155,85" ${D}/>${T(122,108,rl)}`);
+  const pyr=(s,h)=>W(200,170,`<path d="M30,140 L140,140 L175,110 M30,140 L100,20 L140,140 M100,20 L175,110"/><path d="M30,140 L65,110 L175,110 M65,110 L100,20" ${D}/><path d="M100,20 L102,125" ${D}/>${T(85,158,s)}${T(108,80,h,'start')}`);
+  const cube=()=>{const P={A:[30,70],B:[130,70],C:[170,35],D:[70,35],E:[30,170],F:[130,170],G:[170,135],H:[70,135]};const L=(a,b,x='')=>`<path d="M${P[a]} L${P[b]}" ${x}/>`;
+    return W(210,200,L('A','B')+L('B','C')+L('C','D')+L('D','A')+L('A','E')+L('B','F')+L('C','G')+L('E','F')+L('F','G')+L('E','H',D)+L('H','G',D)+L('D','H',D)+L('A','B','stroke="'+AC+'" stroke-width="4"')
+      +Object.entries(P).map(([k,[x,y]])=>T(x+(x<100?-10:10),y+(y<100?-4:16),k)).join(''))};
+  const proj=(top)=>W(220,190,`<path d="M10,95 L210,95" ${D}/>${T(150,88,'立面図','start')}${T(150,112,'平面図','start')}${top==='cyl'?'<rect x="50" y="20" width="80" height="65"/>':'<path d="M50,85 L90,15 L130,85 Z"/>'}<circle cx="90" cy="145" r="40"/>${top==='cone'?dot(90,145):''}`);
+  const rot=(kind)=>W(200,170,`<path d="M60,10 L60,160" ${D} stroke="${AC}"/>${T(52,22,'軸','end',AC)}${kind==='tri'?'<path d="M60,30 L60,140 L140,140 Z" fill="rgba(46,125,50,.08)"/><path d="M60,128 L72,128 L72,140" stroke-width="1.5"/>':'<path d="M60,25 A60,60 0 0 1 60,145 Z" fill="rgba(46,125,50,.08)"/>'}<path d="M150,70 A25,10 0 1 1 150,90" stroke="${AC}"/><path d="M150,90 l6,-3 M150,90 l3,6" stroke="${AC}"/>`);
+  const perpB=()=>W(240,150,`<path d="M40,100 L200,100"/>${dot(40,100)}${dot(200,100)}${T(32,118,'A')}${T(208,118,'B')}<path d="M120,10 L120,145" stroke="${AC}"/><path d="M120,100 l0,-10 l10,0 l0,10" stroke-width="1.5"/><path d="M85,40 A110,110 0 0 1 85,160 M155,40 A110,110 0 0 0 155,160" stroke-width="1" ${D} opacity=".6"/>${dot(120,40)}${T(130,38,'P','start')}<path d="M120,40 L40,100 M120,40 L200,100" stroke-width="1.2"/>`);
+  const angB=()=>W(220,150,`<path d="M30,130 L210,130 M30,130 L170,20"/>${dot(30,130)}${T(22,142,'O')}${T(212,124,'B','start')}${T(176,20,'A','start')}<path d="M30,130 L215,58" stroke="${AC}"/><path d="M75,130 A45,45 0 0 0 66,102" stroke-width="1.2"/>${dot(150,83)}${T(150,74,'P')}<path d="M150,83 L150,130 M150,83 L127,53" stroke-width="1.2" ${D}/>`);
+  const perpL=()=>W(220,140,`<path d="M10,110 L210,110"/>${T(205,128,'ℓ')}${dot(110,25)}${T(120,22,'P','start')}<path d="M110,25 L110,110" stroke="${AC}"/><path d="M110,110 l0,-10 l10,0 l0,10" stroke-width="1.5"/>${dot(110,110)}${T(100,128,'H')}`);
+  const tang=()=>W(220,170,`<circle cx="90" cy="80" r="55"/>${dot(90,80)}${T(82,76,'O','end')}<path d="M90,80 L145,80"/>${dot(145,80)}${T(152,96,'A','start')}<path d="M145,5 L145,160" stroke="${AC}"/>${T(152,20,'ℓ','start',AC)}`); // 答えになる名前や直角の印はかかない
+  const hist=()=>{const f=[2,5,8,4,1],x0=30;let s='';f.forEach((v,i)=>{s+=`<rect x="${x0+i*34}" y="${140-v*14}" width="34" height="${v*14}" fill="rgba(46,125,50,.12)"/>`});
+    s+=`<path d="M${x0-17},140 ${f.map((v,i)=>`L${x0+17+i*34},${140-v*14}`).join(' ')} L${x0+17+5*34},140" stroke="${AC}"/>`;return W(230,160,`<path d="M20,140 L215,140 M20,140 L20,10" stroke-width="1.5"/>${s}${T(120,156,'階級')}${T(16,16,'度数','end')}`)};
+  const cylNet=()=>W(220,200,`<circle cx="110" cy="25" r="20"/><rect x="45" y="45" width="130" height="80"/><circle cx="110" cy="145" r="20"/>`);
+  const pyrNet=()=>W(200,200,`<rect x="70" y="70" width="60" height="60"/><path d="M70,70 L100,15 L130,70 M130,70 L185,100 L130,130 M130,130 L100,185 L70,130 M70,130 L15,100 L70,70"/>`);
+  const coneNet=(ang,ml,rl)=>{const cx=90,cy=95,r=75,a0=90-ang/2,a1=90+ang/2,[x0,y0]=pt(cx,cy,r,a0),[x1,y1]=pt(cx,cy,r,a1);
+    return W(230,200,`<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${ang>180?1:0} 0 ${x1.toFixed(1)},${y1.toFixed(1)} Z"/>${T(cx-r/2,cy+18,ml)}${T(cx,cy-r-6,'?°','middle',AC)}<circle cx="${(cx+r*0.15).toFixed(0)}" cy="${(cy+r*0.15+40).toFixed(0)}" r="${Math.max(12,Math.round(r*ang/360))}"/>${T(cx+r*0.15+Math.max(12,Math.round(r*ang/360))+6,cy+r*0.15+44,rl,'start')}`)};
+  return{
+   's3_sugaku:3':cone('4cm'),'s3_sugaku:4':cone('4cm','','8cm'),'s3_sugaku:5':cone('2cm','','10cm'),'s3_sugaku:6':cone('3cm','','9cm'),'s3_sugaku:31':cone('4cm','','12cm'),
+   's3_sugaku:9':proj('cyl'),'s3_sugaku:10':proj('cone'),
+   's3_sugaku:11':rot('tri'),'s3_sugaku:12':rot('semi'),'s3_sugaku:119':rot('tri'),'s3_sugaku:120':rot('tri'),
+   's3_sugaku:15':cyl('2cm','6cm'),'s3_sugaku:16':cone('3cm','4cm'),'s3_sugaku:17':pyr('6cm','5cm'),'s3_sugaku:19':box('4cm','3cm','5cm'),
+   's3_sugaku:21':cyl('3cm','5cm'),'s3_sugaku:22':cyl('3cm','5cm'),'s3_sugaku:23':cone('3cm','','5cm'),'s3_sugaku:24':cone('3cm','','5cm'),
+   's3_sugaku:25':sph('6cm'),'s3_sugaku:26':sph('6cm'),'s3_sugaku:32':sph('3cm',1),
+   's3_sugaku:39':hist(),'s3_sugaku:40':hist(),
+   's3_sugaku:74':perpB(),'s3_sugaku:75':perpB(),'s3_sugaku:77':perpB(),'s3_sugaku:78':perpB(),
+   's3_sugaku:80':angB(),'s3_sugaku:81':angB(),'s3_sugaku:91':angB(),
+   's3_sugaku:82':perpL(),'s3_sugaku:83':perpL(),'s3_sugaku:104':perpL(),
+   's3_sugaku:86':tang(),'s3_sugaku:87':tang(),'s3_sugaku:88':tang(),'s3_sugaku:101':tang(),
+   's3_sugaku:92':sector(100,'半径','中心角'),'s3_sugaku:93':sector(100,'半径','?'),
+   's3_sugaku:94':sector(60,'6cm','60°'),'s3_sugaku:95':sector(60,'6cm','60°'),'s3_sugaku:96':sector(90,'4cm','90°'),'s3_sugaku:97':sector(72,'5cm','?°','2πcm'),
+   's3_sugaku:99':sector(45,'8cm','45°'),'s3_sugaku:100':sector(45,'8cm','45°'),'s3_sugaku:103':sector(120,'6cm','?°'),
+   's3_sugaku:112':cube(),'s3_sugaku:113':cube(),
+   's3_sugaku:117':cyl('',''),'s3_sugaku:121':cylNet()};
+})();
 // ===== 英文法コース（中1の確認 → 中2 → 中3 → 準2級） =====
 // 形式は DATA と同じ: [単元, 問題, 答え(別解は／), よみ, 種類('en'=英語で書く / 'order'=並べかえ), まちがい選択肢(4択), 解説]
 const G_STAGE=[0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3];
@@ -3364,14 +3417,24 @@ function tangoView(){
 function gCur(){const S=SUBJ.g_bunpo;if(!S)return 0;for(let u=0;u<S.ch.length;u++)if(!utPassed('g_bunpo',u))return u;return S.ch.length-1}
 const gPassedN=()=>SUBJ.g_bunpo?SUBJ.g_bunpo.ch.filter((_,u)=>utPassed('g_bunpo',u)).length:0;
 function gStageInfo(){const S=SUBJ.g_bunpo;if(!S)return[];return G_STAGE_NAME.map((n,st)=>{const us=G_STAGE.map((x,i)=>x===st?i:-1).filter(i=>i>=0);return{n,us,done:us.filter(u=>utPassed('g_bunpo',u)).length}})}
+// 出し直し：合格した単元・練習した問題のうち、忘れかけ（復習期限が来た）ものから。英単語と同じ忘却曲線
+const gLearned=()=>SUBJ.g_bunpo?SUBJ.g_bunpo.items.filter(i=>utPassed('g_bunpo',i.ch)||(ST.items[i.id]&&ST.items[i.id].ok+ST.items[i.id].ng>0)):[];
+function gDue(){const now=Date.now();return gLearned().filter(i=>{const r=ST.items[i.id];return r&&isDue(r,now)||!r})}
+function pickGR(n){
+  const now=Date.now(),L=gLearned();
+  const due=L.filter(i=>{const r=ST.items[i.id];return!r||isDue(r,now)}).sort((a,b)=>(ST.items[b.id]?duePrio(b,now):-1)-(ST.items[a.id]?duePrio(a,now):-1));
+  const later=L.filter(i=>!due.includes(i)).sort((a,b)=>((ST.items[a.id]||{}).due||0)-((ST.items[b.id]||{}).due||0));
+  return[...due,...later].slice(0,n).map(i=>i.id);
+}
 function grammarView(){
   studySubj=null;const S=SUBJ.g_bunpo;if(!S)return home();
-  const cur=gCur(),u=utState('g_bunpo',cur),pts=(S.pts&&S.pts[cur])||[],st=stats('g_bunpo',cur),passToday=(ST.utests||[]).some(e=>e.s==='g_bunpo'&&e.pass&&dkey(new Date(e.t))===dkey());
+  const cur=gCur(),u=utState('g_bunpo',cur),pts=(S.pts&&S.pts[cur])||[],st=stats('g_bunpo',cur),passToday=(ST.utests||[]).some(e=>e.s==='g_bunpo'&&e.pass&&dkey(new Date(e.t))===dkey()),gL=gLearned().length,gD=gDue().length,revDone=sesN(dkey(),'gram')>0;
   setView(`<header class="top"><button class="ghost" id="back">← もどる</button><div class="ttl c-eigo-t">英文法コース</div><span></span></header>
   <section class="panel"><p><b>準2級までの英文法 全${S.ch.length}単元</b>（合格 ${gPassedN()}単元）</p>
    <div class="smeta">${gStageInfo().map(x=>`<span>${esc(x.n.replace(/（.*$/,''))} <b>${x.done}/${x.us.length}</b></span>`).join('')}</div>
    <p style="margin-top:8px"><span class="hint">${esc(G_STAGE_NAME[G_STAGE[cur]])}</span><br><b class="ctitle">${esc(S.ch[cur])}</b></p>
    <ol class="steps">
+    <li class="${revDone||!gL?'done':''}"><span class="sn">0</span><div><b>前の単元の出し直し（10問）</b><p class="hint">${gL?(gD?`忘れかけが${gD}問`:'忘れかけはまだなし（先に出し直してもOK）'):'合格した単元ができると、忘れかけたころにここで出し直します'}</p><button class="btn" id="gr" ${gL?'':'disabled'}>出し直し</button></div></li>
     <li><span class="sn">1</span><div><b>ルールを読む</b><ul class="ptl">${pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></li>
     <li><span class="sn">2</span><div><b>練習</b><p class="hint">答えを思い出してから「答えを見る」→ 自分で◯△✖。マスター ${st.mastered}/${st.total}</p><button class="btn" id="gp">練習する</button></div></li>
     <li class="${passToday?'done':''}"><span class="sn">3</span><div><b>単元テスト（自動採点・8割で合格）</b><p class="hint">合格すると次の単元へ。知っている単元は練習なしでテストに合格して先へ進んでもOK。</p>
@@ -3381,6 +3444,7 @@ function grammarView(){
    ${gStageInfo().map(x=>`<p class="hint" style="margin:8px 0 4px"><b>${esc(x.n)}</b></p><div class="tgl">${x.us.map(i=>`<button class="btn sm ${utPassed('g_bunpo',i)?'done':''} ${i===cur?'primary':''}" data-gu="${i}">${utPassed('g_bunpo',i)?'✓':''}${esc(S.ch[i])}</button>`).join('')}</div>`).join('')}
    <p class="hint">押すとその単元の練習。前の単元の復習にも使えます。</p></details>`);
   $('#back').onclick=home;
+  if(gL)$('#gr').onclick=()=>startPractice('g_bunpo',null,'gr');
   $('#gp').onclick=()=>startPractice('g_bunpo',cur);
   if(u.ok)$('#gt').onclick=()=>examIntro('g_bunpo',null,cur);
   document.querySelectorAll('[data-gu]').forEach(b=>b.onclick=()=>startPractice('g_bunpo',+b.dataset.gu));
@@ -3414,7 +3478,7 @@ function tDone(t,k,i){
     case'miss':return sesN(k,'mistakes')>=1||(k===dkey()&&!mistakeItems(ORDER3).length&&!!studied3().length);
     case'kanji':return sesN(k,'kanji')>=1;
     case'tango':{const ps=tgPassDays();return new Set(ps.filter(e=>dkey(new Date(e.t))===k).map(e=>e.ch)).size>=(t.n||1)&&(sesN(k,'tango')>=1||!ps.some(e=>dkey(new Date(e.t))<k))}
-    case'gram':return(ST.utests||[]).some(e=>e.s==='g_bunpo'&&e.pass&&dkey(new Date(e.t))===k)||gPassedN()===(SUBJ.g_bunpo?SUBJ.g_bunpo.ch.length:0);
+    case'gram':return(ST.utests||[]).some(e=>e.s==='g_bunpo'&&e.pass&&dkey(new Date(e.t))===k)&&(sesN(k,'gram')>=1||!(ST.utests||[]).some(e=>e.s==='g_bunpo'&&e.pass&&dkey(new Date(e.t))<k))||gPassedN()===(SUBJ.g_bunpo?SUBJ.g_bunpo.ch.length:0);
     case'tango5':return sesN(k,'tango')>=1||!tgPassDays().some(e=>dkey(new Date(e.t))<=k);
     case'mock':return(ST.utests||[]).concat(ST.exams).some(e=>e.pass&&ORDER3.includes(e.s)&&dkey(new Date(e.t))===k);
     default:return!!(P.chk[k]||{})[i];
@@ -3438,7 +3502,7 @@ function tInfo(t,k){
     case'koku':return{sub:'国語',title:'範囲表が出たら、その範囲を1ページずつ',how:'自分で✓',min:15};
     case'kanji':{const u=kjCur(),w=kjMode(k);return{sub:'漢字',color:'kokugo',title:`第${u+1}回の${w==='kw'?'書き':'読み'}（10問）`,how:'1回終えると✓。30字おぼえたら漢字コーナーで単元テスト',min:5}}
     case'tango':{const S=SUBJ.tango;return{sub:'英単語',color:'eigo',title:`出し直し → 次の${(t.n||1)*15}語（${S?S.ch[tgCur()].replace(/（.*$/,''):''}${t.n>1?'から2回分':''}）`,how:t.n>1?'出し直し15語 → 15語を覚えてテスト合格 → もう15語も同じように。2回合格で✓':'出し直し15語 → 15語を覚える → テスト合格で✓',min:t.n>1?20:10}}
-    case'gram':{const S=SUBJ.g_bunpo;return{sub:'英文法',color:'eigo',title:S?S.ch[gCur()]:'英文法',how:'ルールを読む → 練習 → 単元テスト合格で✓',min:15}}
+    case'gram':{const S=SUBJ.g_bunpo;return{sub:'英文法',color:'eigo',title:S?S.ch[gCur()]:'英文法',how:'出し直し10問 → ルールを読む → 練習 → 単元テスト合格で✓',min:15}}
     case'tango5':return{sub:'英単語',color:'eigo',title:'覚えた単語の出し直し（15語）',how:'テスト前は復習だけ。1回終えると✓',min:5};
     case'final':return{sub:'前日',title:'印のついた問題だけ全教科さっと見直し → 早く寝る',how:'自分で✓',min:60};
   }
@@ -3505,14 +3569,14 @@ function chunkView(s,c,from){
    <ol class="steps">
     <li class="${read?'done':''}"><span class="sn">1</span><div><b>教科書を読む</b><p class="hint">${esc(S.ch[c].split(' ')[0].startsWith('p.')?S.ch[c].split(' ')[0]+' を読んで、例題・問を解く':'教科書のこの単元を読んで、図や表を見る')}</p>
       <button class="btn ${read?'':'primary'}" id="rd">${read?'✓ 読んだ':'読んだ'}</button></div></li>
-    <li><span class="sn">2</span><div><b>ポイントを確認</b><ul class="ptl">${pts.map(x=>`<li>${qText(x)}</li>`).join('')}</ul></div></li>
+    <li><span class="sn">2</span><div><b>ポイントを確認</b><ul class="ptl">${pts.map(x=>`<li>${qText(x)}</li>`).join('')}</ul><button class="ghost link" id="toSumU">この単元の要点まとめ（答え・解説つき）→</button></div></li>
     <li><span class="sn">3</span><div><b>類似問題で練習</b><p class="hint">答えを思い出してから「答えを見る」→ 自分で◯△✖。マスター ${st.mastered}/${st.total}</p><button class="btn" id="pr">練習する</button></div></li>
     <li class="${ok?'done':''}"><span class="sn">4</span><div><b>単元テスト（8割で合格・自動採点）</b><p class="hint">合格するとメニューに✓、★+1pt（1日1回）</p>
       <button class="btn exam-btn" id="ut" ${u.ok?'':'disabled'}>${ok?'✓ 合格ずみ（もう一度受ける）':u.ok?'単元テストを受ける':'🔒 '+esc(u.why)}</button></div></li>
    </ol></section>`);
   $('#back').onclick=()=>from==='subj'?subject(s):home();
   $('#rd').onclick=()=>{if(P.read[key])return;P.read[key]=Date.now();save();chunkView(s,c,from)};
-  $('#pr').onclick=()=>startPractice(s,c);
+  $('#pr').onclick=()=>startPractice(s,c);$('#toSumU').onclick=()=>summaryView(s,c);
   const ub=$('#ut');if(u.ok)ub.onclick=()=>examIntro(s,null,c);
 }
 function planView3(){
@@ -3533,7 +3597,7 @@ function oldPanel(){
   <details><summary class="hint">教科を選んで復習する</summary><div class="oldg">${ORDER_OLD.map(s=>`<button class="btn sm" data-go="${s}">${SUBJ[s].name}</button>`).join('')}</div></details></section>`;
 }
 function p3Session(s){
-  const m=s.sid==='kanji'?'kanji':s.sid==='tango'?(s.mode==='tr'?'tango':null):s.mode==='rev3'?'rev':s.mode==='old'?'old':s.mode==='mistakes'?'mistakes':null;if(!m)return;
+  const m=s.sid==='kanji'?'kanji':s.sid==='tango'?(s.mode==='tr'?'tango':null):s.sid==='g_bunpo'?(s.mode==='gr'?'gram':null):s.mode==='rev3'?'rev':s.mode==='old'?'old':s.mode==='mistakes'?'mistakes':null;if(!m)return;
   const k=dkey(),P=P3();const o=P.ses[k]||(P.ses[k]={});o[m]=(o[m]||0)+1;
 }
 // ---------- 保護者向け ----------
@@ -3631,6 +3695,42 @@ function lagHTML(forParent){
 function tip3(m){const o=document.querySelector('.tip3');if(o)o.remove();const d=document.createElement('div');d.className='tip3';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 
 const chOrd=S=>S.ord||S.ch.map((_,i)=>i);
+// ===== 要点まとめ（教科書の文章ではなく、アプリの「ポイント」と問題・答え・解説を単元ごとに全部見られる） =====
+const SUM_S=()=>[...ORDER3,'g_bunpo'].filter(s=>SUBJ[s]);
+function summaryView(sid,open){
+  studySubj=null;sid=sid||SUM_S()[0];const S=SUBJ[sid];
+  const units=(sid==='g_bunpo'?S.ch.map((_,i)=>i):chOrd(S)).filter(c=>S.items.some(i=>i.ch===c));
+  setView(`<header class="top"><button class="ghost" id="back">← もどる</button><div class="ttl">要点まとめ</div><span></span></header>
+  <section class="panel"><div class="tgl">${SUM_S().map(s=>`<button class="btn sm ${s===sid?'primary':''}" data-ss="${s}">${esc(SUBJ[s].name)}</button>`).join('')}</div>
+   <p class="hint">単元ごとに「覚えること」と、問題・答え・解説を全部見られます。教科書の文そのものではなく、テストに出るところをまとめたものです。</p></section>
+  ${units.map(c=>{const its=S.items.filter(i=>i.ch===c&&i.fam!=='gen'),pts=(S.pts&&S.pts[c])||[];
+    return`<details class="panel sumu" ${open===c?'open':''}><summary><b>${esc(S.ch[c])}</b> <span class="hint">${its.length}問</span></summary>
+     ${pts.length?`<div class="sump"><b>覚えること</b><ul class="ptl">${pts.map(x=>`<li>${qText(x)}</li>`).join('')}</ul></div>`:''}
+     <ol class="sumq">${its.map(i=>`<li><div>${qText(i.q)}</div>${i.fig?`<div class="figw">${i.fig}</div>`:''}<div class="suma">答え：<b>${esc(i.a.join(' ／ '))}</b>${i.r&&i.r.length?`（${esc(i.r.join('・'))}）`:''}</div>${i.ex?`<div class="hint">${qText(i.ex)}</div>`:''}</li>`).join('')}</ol>
+     <button class="btn sm" data-sp="${c}">この単元を練習する</button></details>`}).join('')}`);
+  $('#back').onclick=home;
+  document.querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>{summaryView(b.dataset.ss);window.scrollTo(0,0)});
+  document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>startPractice(sid,+b.dataset.sp));
+}
+// ===== 持って帰るもの：その日の夜〜次の登校日の前日までの家庭学習に使う教科書・ワーク =====
+const SCH_OFF=['2027-01-11','2027-02-11']; // 祝日
+function isSchool(k){const d=parseD(k),w=d.getDay();return w>0&&w<6&&!(k>='2026-12-25'&&k<='2027-01-07')&&!SCH_OFF.includes(k)}
+function bagFor(k){ // k（登校日）に持って帰るもの
+  const days=[k];let d=k;for(let n=0;n<20;n++){d=tminus(d,-1);if(isSchool(d)||!plan3(d))break;days.push(d)}
+  const book=new Set(),work=new Set(),nm=s=>s==='s3_chiri'?'社会（地理）':s==='s3_rekishi'?'社会（歴史）':SUBJ[s].name;
+  days.forEach(x=>{const L=dayTasks(x).map(y=>y.t);const ss=L.filter(t=>t.t==='new').map(t=>t.s);
+    ss.forEach(s=>book.add(s));if(L.some(t=>t.t==='w1'))ss.forEach(s=>work.add(s));L.filter(t=>(t.t==='w2'||t.t==='w3')&&t.s).forEach(t=>work.add(t.s))});
+  const out=[];book.forEach(s=>out.push(`${nm(s)}の教科書`));work.forEach(s=>out.push(`${nm(s)}のワーク`));if(book.has('s3_chiri'))out.push('地図帳');
+  return{days,list:out};
+}
+function bagPanel(){
+  const today=dkey();if(!PLAN3.some(x=>x.d>=today))return'';
+  const row=(k,lbl)=>{const b=bagFor(k);return`<p><b>${lbl}（${mdj(k)}）</b>${b.days.length>1?`<span class="hint"> ${b.days.map(mdj).join('・')}の分</span>`:''}<br>${b.list.length?b.list.map(esc).join('、'):'なし'}</p>`};
+  const tm=tminus(today,-1);let h='';
+  if(isSchool(today))h+=row(today,'今日 持って帰るもの');
+  if(isSchool(tm))h+=row(tm,'明日 持って帰るもの');else h+=`<p><b>明日（${mdj(tm)}）</b>は学校がお休み。</p>`;
+  return`<section class="panel bagp"><div class="srow"><b>🎒 持って帰るもの</b><span class="sdate">家での勉強に使う分</span></div>${h}<p class="hint">今日のメニューの予定から出しています。予定がずれると変わります。</p></section>`;
+}
 // ===== 集中タイマー（紙の勉強：ワーク・教科書など） =====
 // 記録は ST.p3.tm に足すだけ：{t0,t1,sec,len,s,w,pg,away,task}
 // ズル防止：アプリが見えている間だけ1秒ずつ数える（ほかのアプリ・画面オフ・時計の変更では増えない）、1回最大50分、1日最大4時間、ポイントなし
@@ -3882,6 +3982,7 @@ for(const sid of ALLS){
       const kw=[...new Set((alts[0].replace(/[（(][^）)]*[）)]/g,'').match(/[一-龯々〆ヵヶ]{2,}|[ァ-ヶー]{2,}|[A-Za-z0-9]+/g)||[]))];
       if(kw.length)it.kw=kw;}
     if(k==='wh') it.o=['What','Where','When','Who','Whose','How','Which'].filter(w=>w!==alts[0]);
+    if(typeof FG!=='undefined'&&FG[sid+':'+ix])it.fig=FG[sid+':'+ix];
     S.items.push(it); ITEM[it.id]=it;
   });
   GENS.filter(g=>(g.s||'sugaku')===sid).forEach(g=>{const it={id:g.id,s:sid,ch:g.ch,gen:g,fam:'gen',a:[''],q:'',imp:(typeof GIMP!=='undefined'&&GIMP[g.id])||3};S.items.push(it);ITEM[it.id]=it});
@@ -4196,6 +4297,8 @@ function home(){
   ${!saveOK?'<p class="warn">この画面では記録を保存できません。プライベートブラウズをやめて開き直してください。</p>':''}
   ${tmBarHTML()}
   ${menuPanel()}
+  ${bagPanel()}
+  <section class="panel"><div class="srow"><b>📖 要点まとめ</b><span class="sdate">覚えること・答え・解説を全部</span></div><button class="btn" id="toSum">まとめを見る</button></section>
   ${levelPanel()}
   ${studyPanel()}
   ${(()=>{const due=ORDER.reduce((a,x)=>a+dueCount(x),0),miss=mistakeItems(ORDER).length;return`<section class="panel revp"><div class="srow"><b>復習</b><span class="sdate">今日の復習 ${due}問</span></div><button class="btn primary" id="missAll" ${miss?'':'disabled'}>全教科のまちがえた問題を復習（${miss}問）</button></section>`})()}
@@ -4228,7 +4331,7 @@ function home(){
     <ol><li>答えは、自分で答えるまで見られません。</li><li>まちがえた問題は、正解するまで何回も出てきます。正解しないと終われません。</li><li>答えを頭の中で思い出してから「答えを見る」を押し、自分で ◯（思い出せた）・△（あやしい）・✖（わからなかった）を決めます。△と✖は少しあとでもう一度出ます。</li><li>練習ではポイントはつきません。単元ごとの「単元テスト」（自動採点）に合格すると1pt、模擬試験に合格すると5pt（満点なら10pt）。</li><li>正解した問題は 10分後 → 3時間後 → 次の日 → 3日後… と、忘れかけたころにまた出ます。10分後と3時間後の2回正解で「マスター」。1時間以上あけて正解するたびに「復習1回」と数え、最低3回の復習を目指します。</li><li>ヒントを使って正解したら、10分後にもう一度出ます。</li><li>マスターした問題も、テスト前日の夕方には全部もう一度出ます（前日の総復習）。</li><li>手を止めている時間やアプリを閉じている時間は、学習時間に入りません。</li><li>模擬試験は50%マスターで解禁。合格ラインは9割（数学は8割、総合模試は85%）。試験中にアプリを離れると、その問題は×です。</li></ol>
   </details>`);
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>subject(b.dataset.go));
-  $('#toParent').onclick=parentGate;$('#toPts').onclick=pointsView;const tk=$('#toKanji');if(tk)tk.onclick=kanjiView;const tg=$('#toTango');if(tg)tg.onclick=tangoView;const tgm=$('#toGram');if(tgm)tgm.onclick=grammarView;$('#sendRep').onclick=()=>sendReport($('#srmsg'));bindMenu();
+  $('#toParent').onclick=parentGate;$('#toPts').onclick=pointsView;const tk=$('#toKanji');if(tk)tk.onclick=kanjiView;const tg=$('#toTango');if(tg)tg.onclick=tangoView;const tgm=$('#toGram');if(tgm)tgm.onclick=grammarView;const tsm=$('#toSum');if(tsm)tsm.onclick=()=>summaryView();$('#sendRep').onclick=()=>sendReport($('#srmsg'));bindMenu();
   const mA=$('#missAll');if(mA&&!mA.disabled)mA.onclick=()=>startPractice('all',null,'mistakes');
   const mn=$('#mixNext'),ma=$('#mixAll');if(mn&&!mn.disabled)mn.onclick=()=>examIntro('mix',mixSubs('next'));if(ma&&!ma.disabled)ma.onclick=()=>examIntro('mix',mixSubs('all'));
   checkBadges();
@@ -4293,6 +4396,7 @@ function pickSession(sid,ch,n=10,mode='normal'){
   if(mode==='old')return pickOld(n);
   if(mode==='rev3')return pickRev3(n);
   if(mode==='tr')return pickTR(n);
+  if(mode==='gr')return pickGR(n);
   if(mode==='mistakes'){const sids=sid==='all'?ORDER:[sid];const m=mistakeItems(sids);return shuffle(m.slice(0,Math.max(n,15))).slice(0,n).map(i=>i.id)}
   const now=Date.now();
   let its;
@@ -4341,7 +4445,7 @@ function renderQ(){
   const {it,inst}=CUR;
   setView(`${qHead()}<section class="card q">
     <div class="stage">${it.kk==='w'&&inst.mode==='card'?'指で書いてから答えを見る':stageLabel(inst.mode)}${it.imp===3?'<span class="imp">★よく出る</span>':''}</div>
-    <div class="qtext">${inst.qh||qText(inst.q)}</div>
+    ${CUR.it.fig?`<div class="figw">${CUR.it.fig}</div>`:''}<div class="qtext">${inst.qh||qText(inst.q)}</div>
     <div id="inp">${inputHTML(inst)}</div>
     <div id="fb"></div></section>`);
   $('#quit').onclick=quitSess;
@@ -4513,7 +4617,7 @@ function examQ(){
   const lim=qTime(CUR.inst);CUR.deadline=Date.now()+lim*1000;
   setView(`<header class="qtop exam"><span class="tag">${EX.unit!=null?'単元テスト':EX.sid==='mix'?SUBJ[it.s].name:'模試'}</span><div class="prog"><i style="width:${EX.i/EX.ids.length*100}%"></i></div><span class="clock">${EX.i+1}/${EX.ids.length}</span></header>
   <div class="timer"><i id="tbar"></i><span id="tsec">${lim}</span></div>
-  <section class="card q"><div class="stage">${stageLabel(CUR.inst.mode)}</div><div class="qtext">${CUR.inst.qh||qText(CUR.inst.q)}</div><div id="inp">${inputHTML(CUR.inst,'exam')}</div></section>`);
+  <section class="card q"><div class="stage">${stageLabel(CUR.inst.mode)}</div>${CUR.it.fig?`<div class="figw">${CUR.it.fig}</div>`:''}<div class="qtext">${CUR.inst.qh||qText(CUR.inst.q)}</div><div id="inp">${inputHTML(CUR.inst,'exam')}</div></section>`);
   bindInput((v)=>examAnswer(v,'ans'),true);
   clearInterval(EXT);const tb=$('#tbar');
   EXT=setInterval(()=>{const left=Math.max(0,CUR.deadline-Date.now());tb.style.width=(left/(lim*1000)*100)+'%';$('#tsec').textContent=Math.ceil(left/1000);if(left<=0)examAnswer(null,'time')},250);
