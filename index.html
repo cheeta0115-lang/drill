@@ -3938,16 +3938,18 @@ function timerView(pre){if(P3().run)return tmRun();tmStart(pre)}
 function tmBarHTML(){
   const R=ST.p3&&ST.p3.run;
   if(!R)return`<div class="tmsticky"><span class="tml">⏱ タイマー</span><span class="tmc">${[15,25,50].map(m=>`<button class="chip sm ${m===tmLenSel()?'on':''}" data-tl="${m}">${m}分</button>`).join('')}</span><button class="btn primary sm" id="tmGo">スタート</button></div>`;
+  if(R.done)return`<div class="tmsticky run"><span class="tml"><b>⏱ ${Math.floor(R.sec/60)}分</b><small>記録がまだです</small></span><button class="btn primary sm" id="tmRec">記録する</button></div>`;
   return`<div class="tmsticky run"><span class="tml"><b>⏱ <span id="tmLeftS">${fmtClock(Math.max(0,R.len-R.sec))}</span></b>${R.pre&&R.pre.title?`<small>${esc(R.pre.title)}</small>`:''}</span><span class="tmbar"><i id="tmBarS" style="width:${R.sec/R.len*100}%"></i></span><button class="btn sm" id="tmBig">大きく</button><button class="btn sm" id="tmEndS">終わる</button></div>`;
 }
 function tmBarBind(){
   document.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{ST.settings.tmLen=+b.dataset.tl;save();document.querySelectorAll('[data-tl]').forEach(x=>x.classList.toggle('on',x===b))});
   const g=$('#tmGo');if(g)g.onclick=()=>tmStart({});
+  const rc=$('#tmRec');if(rc)rc.onclick=()=>tmFinish(false);
   const bg=$('#tmBig');if(bg)bg.onclick=tmRun;const e=$('#tmEndS');if(e)e.onclick=()=>tmFinish(false);
 }
 // 大きい表示（画面いっぱい）
 function tmRun(){
-  const R=P3().run;if(!R)return home();
+  const R=P3().run;if(!R)return home();if(R.done)return tmFinish(false);
   studySubj=null;keepOn(true);
   setView(`<section class="card tmrun"><p class="lbl">集中タイマー${R.pre&&R.pre.title?`：${esc(R.pre.title)}`:''}</p>
    <div class="tmbig" id="tmLeft">${fmtClock(Math.max(0,R.len-R.sec))}</div>
@@ -3958,7 +3960,7 @@ function tmRun(){
 }
 // 1秒ごとに数える：アプリが見えていて、アプリの問題をといていない時だけ（アプリの時間と二重にならない）
 setInterval(()=>{
-  const R=ST&&ST.p3&&ST.p3.run;if(!R)return;
+  const R=ST&&ST.p3&&ST.p3.run;if(!R||R.done)return; // 終わったあとは数えない・画面を作り直さない（12/5 修正）
   const now=Date.now(),dt=now-(TM?TM.last:now);TM={last:now};
   if(document.hidden||studySubj||EX)return;
   if(dt>0&&dt<2500)R.sec+=1; // 時計を進めても1秒ずつしか増えない
@@ -3967,9 +3969,10 @@ setInterval(()=>{
   if(R.sec%15===0)save();
   if(R.sec>=R.len||tmDaySec(dkey())+R.sec>=TM_DAYMAX){try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}tmFinish(true)}
 },1000);
-document.addEventListener('visibilitychange',()=>{const R=ST&&ST.p3&&ST.p3.run;if(!R)return;if(document.hidden){R.away=(R.away||0)+1;save()}else{TM={last:Date.now()};const n=$('#tmNote');if(n)n.textContent=`とちゅうでアプリを離れた回数：${R.away}回（その間は止まっていました）`;keepOn(true)}});
+document.addEventListener('visibilitychange',()=>{const R=ST&&ST.p3&&ST.p3.run;if(!R||R.done)return;if(document.hidden){R.away=(R.away||0)+1;save()}else{TM={last:Date.now()};const n=$('#tmNote');if(n)n.textContent=`とちゅうでアプリを離れた回数：${R.away}回（その間は止まっていました）`;keepOn(true)}});
 function tmFinish(full){
   keepOn(false);const R=P3().run;if(!R)return home();
+  if(!R.done){R.done=1;R.full=full?1:0;save()}full=!!R.full;
   const pre=R.pre||{};let s=pre.s||'',w=pre.w||'',pg=null,off=0;
   if(R.sec<60){delete P3().run;save();return setView(`<section class="card"><p>1分未満だったので記録しませんでした。</p><button class="btn primary" id="h">ホームへ</button></section>`),$('#h').onclick=home}
   setView(`<header class="top"><span></span><div class="ttl">${full?'時間になりました！':'おつかれさま'}</div><span></span></header>
@@ -3979,7 +3982,9 @@ function tmFinish(full){
    <p class="lbl">やったこと</p><div class="chips" id="cW">${TM_WHAT.map(x=>`<button class="chip ${x===w?'on':''}" data-v="${x}">${x}</button>`).join('')}</div>
    <p class="lbl">とちゅうで勉強していなかった時間（その分は引きます）</p><div class="chips" id="cO">${[0,5,10,15,20,30,45].filter(x=>x*60<R.sec).map(x=>`<button class="chip ${x?'':'on'}" data-v="${x}">${x?x+'分':'なし'}</button>`).join('')}</div>
    <p class="lbl">ページ数</p><div class="chips" id="cP">${TM_PG.map(x=>`<button class="chip" data-v="${x}">${x}${x===20?'+':''}</button>`).join('')}</div>
-   <button class="btn primary big" id="tmSave" disabled>記録する</button><p class="hint">3つとも選ぶと記録できます（ポイントはつきません。保護者が見られます）。</p></section>`);
+   <button class="btn primary big" id="tmSave" disabled>記録する</button><p class="hint">3つとも選ぶと記録できます（ポイントはつきません。保護者が見られます）。</p>
+   <button class="btn" id="tmLater">あとで選ぶ（ホームへ）</button><p class="hint">あとで選んでも時間は消えません。ホームの上の「記録する」から続きができます。</p></section>`);
+  $('#tmLater').onclick=home;
   const ok=()=>{$('#tmSave').disabled=!(s&&w&&pg)};
   const pick=(id,set)=>document.querySelectorAll(`#${id} .chip`).forEach(b=>b.onclick=()=>{set(b.dataset.v);document.querySelectorAll(`#${id} .chip`).forEach(x=>x.classList.toggle('on',x===b));ok()});
   pick('cS',v=>s=v);pick('cW',v=>w=v);pick('cP',v=>pg=+v);pick('cO',v=>{off=+v;$('.score b').textContent=Math.floor(Math.max(0,R.sec-off*60)/60)});ok();
