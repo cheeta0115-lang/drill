@@ -3632,7 +3632,10 @@ function pickRev3(n){
   const due=pool.filter(i=>{const r=ST.items[i.id];return r&&isDue(r,now)}).sort((a,b)=>duePrio(b,now)-duePrio(a,now));
   const fresh=pool.filter(i=>isNew(ST.items[i.id]));
   const later=pool.filter(i=>{const r=ST.items[i.id];return r&&!isNew(r)&&!isDue(r,now)}).sort((a,b)=>ST.items[a.id].due-ST.items[b.id].due);
-  return[...due,...shuffle(fresh),...later].slice(0,n).map(i=>i.id);
+  // 教科ごとに1問ずつ順番に混ぜる（12/7：苦手の多い教科だけで10問が埋まり、理科・社会が出てこなかった）
+  const mix=list=>{const by={};list.forEach(i=>(by[i.s]=by[i.s]||[]).push(i));const q=Object.values(by),out=[];
+    for(let r=0;q.some(a=>a.length);r++)q.forEach(a=>{if(a.length)out.push(a.shift())});return out};
+  return[...mix(due),...mix(shuffle(fresh)),...later].slice(0,n).map(i=>i.id);
 }
 function pickOld(n){
   const now=Date.now(),its=ORDER_OLD.flatMap(s=>SUBJ[s].items);
@@ -4062,23 +4065,30 @@ function camView(meta,done){
   <section class="card"><p><b>${esc(meta.title||'やったページ')}</b></p>
    <div class="camw"><video id="cv" playsinline autoplay muted></video><img id="cimg" alt="" hidden></div>
    <p class="hint" id="cmsg">ワークのページ全体がうつるように、まっすぐ上から撮ろう。</p>
-   <div class="row" id="cbefore"><button class="btn primary big" id="cshot" disabled>📷 撮る</button></div>
-   <div class="row" id="cafter" hidden><button class="btn" id="cre">撮り直す</button><button class="btn primary" id="cok">これで提出</button></div>
+   <div class="row" id="cbefore"><button class="btn primary big" id="cshot" disabled>📷 撮る</button><button class="btn big" id="cpick">🖼 写真をえらぶ</button></div>
+   <input type="file" id="cfile" accept="image/*" hidden>
+   <div class="row" id="cafter" hidden><button class="btn" id="cre">やり直す</button><button class="btn primary" id="cok">これで提出</button></div>
    ${meta.req?'<p class="hint">ワークは写真を提出すると✓がつきます。</p>':''}</section>`);
   const v=$('#cv'),img=$('#cimg'),msg=$('#cmsg');let data='';const show=(el,on)=>{el.hidden=!on;el.style.display=on?'':'none'};show(img,0);show($('#cafter'),0);
   $('#back').onclick=()=>{camStop();home()};
-  const start=()=>{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='この画面ではカメラが使えません。アプリ（Android）で撮ってください。';return}
+  const start=()=>{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='この画面ではカメラが使えません。スマホのカメラで撮ってから「🖼 写真をえらぶ」で提出してね。';return}
     navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})
       .then(st=>{CAM=st;v.srcObject=st;$('#cshot').disabled=false})
-      .catch(()=>{msg.textContent='カメラが使えません。カメラの使用を「許可」してください（スマホの設定 → アプリ → ドリル → 権限 → カメラ）。'})};
+      .catch(()=>{msg.textContent='この画面のカメラが使えません。スマホのカメラで撮ってから「🖼 写真をえらぶ」で提出してね。'})};
   start();
-  $('#cshot').onclick=()=>{
-    const W=v.videoWidth,H=v.videoHeight;if(!W)return;const k=Math.min(1,1280/Math.max(W,H));
-    const c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);const g=c.getContext('2d');g.drawImage(v,0,0,c.width,c.height);
+  // 撮った写真・えらんだ写真を小さくして日時を入れる
+  const finish=(src,W,H)=>{if(!W)return;const k=Math.min(1,1280/Math.max(W,H));
+    const c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);const g=c.getContext('2d');g.drawImage(src,0,0,c.width,c.height);
     const d=new Date(),stamp=`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}  ${meta.title||''}`;const fs=Math.max(16,Math.round(c.width/40));
     g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,c.height-fs*1.8,c.width,fs*1.8);g.fillStyle='#fff';g.font=`bold ${fs}px sans-serif`;g.fillText(stamp,fs*.6,c.height-fs*.6);
     data=c.toDataURL('image/jpeg',.7);img.src=data;show(img,1);show(v,0);camStop();show($('#cbefore'),0);show($('#cafter'),1);
   };
+  $('#cshot').onclick=()=>finish(v,v.videoWidth,v.videoHeight);
+  // カメラが使えない端末のために、スマホのカメラで撮った写真をえらんでも提出できる（12/7 保護者OK）
+  const fi=$('#cfile');$('#cpick').onclick=()=>{fi.value='';fi.click()};
+  fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+    im.onload=()=>{finish(im,im.naturalWidth,im.naturalHeight);URL.revokeObjectURL(u)};
+    im.onerror=()=>{msg.textContent='この写真は読みこめませんでした。別の写真をえらんでね。';URL.revokeObjectURL(u)};im.src=u};
   $('#cre').onclick=()=>{data='';show(img,0);show(v,1);show($('#cbefore'),1);show($('#cafter'),0);$('#cshot').disabled=true;start()};
   $('#cok').onclick=()=>{if(!data)return;
     const id='p'+Date.now().toString(36),t=Date.now();let q=phQ();q.push({id,t,title:meta.title||'',img:data});
