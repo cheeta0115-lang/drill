@@ -3495,27 +3495,55 @@ function kjAssign(C){
     do{const j1=way[j0];p[j0]=p[j1];j0=j1}while(j0)}
   const a=new Array(n);for(let j=1;j<=n;j++)a[p[j]-1]=j-1;return a; // a[ユーザーの画]=正しい画
 }
-const KJ_TH={stroke:17,avg:10}; // 109マス中の距離（およそ14%・8%）
-// U: 書いた画（0〜109の座標）。返り値 ok / 理由 / 画ごとの判定
-function kjJudge(K,U){
-  const E=kjStrokes(K);if(!E)return{ok:false,why:'データなし',need:0,n:U.length};
-  const n=U.length,need=E.length;
-  if(!n)return{ok:false,why:'書いていない',need,n};
-  if(n!==need)return{ok:false,why:`画数がちがう（あなた${n}画・正しくは${need}画）`,need,n,cnt:1};
-  const bu=kjBox(U),be=kjBox(E);
+const KJ_TH={stroke:21,avg:12.5,join:30}; // 109マス中の距離。join＝つなげ書きとみなす画の間のすきま
+// 点の組 P→Q の最小二乗アフィン変換（字全体のかたむき・縦横比のずれを吸収）。ゆがめすぎないよう恒等と半々にまぜる
+function kjAffine(P,Q){
+  let n=P.length,sx=0,sy=0,qx=0,qy=0;P.forEach((p,i)=>{sx+=p[0];sy+=p[1];qx+=Q[i][0];qy+=Q[i][1]});sx/=n;sy/=n;qx/=n;qy/=n;
+  let a=0,b=0,c=0,d=0,e=0,f=0,g=0;P.forEach((p,i)=>{const x=p[0]-sx,y=p[1]-sy,u=Q[i][0]-qx,v=Q[i][1]-qy;a+=x*x;b+=x*y;c+=y*y;d+=x*u;e+=y*u;f+=x*v;g+=y*v});
+  const det=a*c-b*b;if(Math.abs(det)<1e-6)return p=>[p[0]-sx+qx,p[1]-sy+qy];
+  let m11=(d*c-e*b)/det,m12=(e*a-d*b)/det,m21=(f*c-g*b)/det,m22=(g*a-f*b)/det;
+  const w=.6;m11=w*m11+(1-w);m12*=w;m21*=w;m22=w*m22+(1-w);
+  return p=>{const x=p[0]-sx,y=p[1]-sy;return[m11*x+m12*y+qx,m21*x+m22*y+qy]};
+}
+function kjCostM(UN,EN,N){return UN.map(a=>EN.map(b=>{let f=0,r=0;for(let k=0;k<N;k++){f+=Math.hypot(a[k][0]-b[k][0],a[k][1]-b[k][1]);r+=Math.hypot(a[k][0]-b[N-1-k][0],a[k][1]-b[N-1-k][1])}
+  const ef=Math.max(Math.hypot(a[0][0]-b[0][0],a[0][1]-b[0][1]),Math.hypot(a[N-1][0]-b[N-1][0],a[N-1][1]-b[N-1][1])),er=Math.max(Math.hypot(a[0][0]-b[N-1][0],a[0][1]-b[N-1][1]),Math.hypot(a[N-1][0]-b[0][0],a[N-1][1]-b[0][1]));
+  const K=.7;return Math.min(Math.max(f/N,ef*K),Math.max(r/N,er*K)*1.35)}))}
+function kjMatch(U,E){ // 画数が同じ前提
+  const n=U.length,N=14,bu=kjBox(U),be=kjBox(E);
   let sx=be.w/Math.max(bu.w,1),sy=be.h/Math.max(bu.h,1);
   if(bu.w<18||be.w<18)sx=null;if(bu.h<18||be.h<18)sy=null;
   if(sx==null&&sy==null)sx=sy=Math.max(be.w,be.h)/Math.max(bu.w,bu.h,1);else if(sx==null)sx=sy;else if(sy==null)sy=sx;
-  const g=Math.sqrt(sx*sy),r=Math.min(1.5,Math.max(1/1.5,sx/sy));sx=g*Math.sqrt(r);sy=g/Math.sqrt(r);
-  const N=12;
-  const UN=U.map(s=>kjRes(s.map(([x,y])=>[(x-bu.cx)*sx+be.cx,(y-bu.cy)*sy+be.cy]),N)),EN=E.map(s=>kjRes(s,N));
-  const C=UN.map(a=>EN.map(b=>{let m=0;for(let k=0;k<N;k++)m+=Math.hypot(a[k][0]-b[k][0],a[k][1]-b[k][1]);
-    m/=N;const se=Math.max(Math.hypot(a[0][0]-b[0][0],a[0][1]-b[0][1]),Math.hypot(a[N-1][0]-b[N-1][0],a[N-1][1]-b[N-1][1]));return Math.max(m,se*.75)}));
-  const A=kjAssign(C),cost=A.map((e,i)=>C[i][e]);
-  const avg=cost.reduce((a,b)=>a+b,0)/n,bad=cost.map((c,i)=>c>KJ_TH.stroke?i:-1).filter(i=>i>=0);
-  const order=A.filter((e,i)=>e!==i).length; // 書き順がちがう画の数（参考）
+  const g=Math.sqrt(sx*sy),r=Math.min(1.6,Math.max(1/1.6,sx/sy));sx=g*Math.sqrt(r);sy=g/Math.sqrt(r);
+  const EN=E.map(s=>kjRes(s,N));
+  let UN=U.map(s=>kjRes(s.map(([x,y])=>[(x-bu.cx)*sx+be.cx,(y-bu.cy)*sy+be.cy]),N));
+  let C=kjCostM(UN,EN,N),A=kjAssign(C);
+  for(let it=0;it<2;it++){ // 組み合わせが決まったら全体のゆがみを直して、もう一度
+    const P=[],Q=[];UN.forEach((s,i)=>{const e=EN[A[i]];const fw=s.reduce((m,p,k)=>m+Math.hypot(p[0]-e[k][0],p[1]-e[k][1]),0),rv=s.reduce((m,p,k)=>m+Math.hypot(p[0]-e[N-1-k][0],p[1]-e[N-1-k][1]),0);
+      s.forEach((p,k)=>{P.push(p);Q.push(fw<=rv?e[k]:e[N-1-k])})});
+    const T=kjAffine(P,Q);UN=UN.map(s=>s.map(T));C=kjCostM(UN,EN,N);A=kjAssign(C)}
+  const cost=A.map((e,i)=>C[i][e]);return{A,cost,avg:cost.reduce((a,b)=>a+b,0)/n};
+}
+// つなげて書いた画（例：口の2画目と3画目を一筆）を許すため、続けて書ける画を1本にした候補を作る
+function kjMerges(E,k){
+  const can=[];for(let i=0;i+1<E.length;i++){const a=E[i][E[i].length-1],b=E[i+1][0];if(Math.hypot(a[0]-b[0],a[1]-b[1])<KJ_TH.join)can.push(i)}
+  const out=[];const rec=(start,left,set)=>{if(!left){out.push(set.slice());return}for(let j=start;j<can.length;j++){if(set.length&&can[j]===set[set.length-1]+1&&0)continue;set.push(can[j]);rec(j+1,left-1,set);set.pop();if(out.length>60)return}};
+  rec(0,k,[]);
+  return out.map(set=>{const S=new Set(set),R=[],src=[];let cur=null,cs=null;E.forEach((s,i)=>{if(cur){cur=cur.concat(s);cs.push(i)}else{cur=s.slice();cs=[i]}if(!S.has(i)){R.push(cur);src.push(cs);cur=null}});return{E:R,src}});
+}
+// U: 書いた画（0〜109の座標）。返り値 ok / 理由 / 画ごとの判定
+function kjJudge(K,U){
+  const E=kjStrokes(K);if(!E)return{ok:false,why:'データなし',need:0,n:U.length};
+  U=U.filter((s,i)=>s.length>1||U.length<=E.length); // 画数が多いときは、うっかり触っただけの点を無視
+  const n=U.length,need=E.length;
+  if(!n)return{ok:false,why:'書いていない',need,n};
+  if(n>need||need-n>2)return{ok:false,why:`画数がちがう（あなた${n}画・正しくは${need}画）`,need,n,cnt:1};
+  const cands=n===need?[{E,src:E.map((_,i)=>[i])}]:kjMerges(E,need-n);
+  if(!cands.length)return{ok:false,why:`画数がちがう（あなた${n}画・正しくは${need}画）`,need,n,cnt:1};
+  let best=null;for(const c of cands){const m=kjMatch(U,c.E);m.src=c.src;if(!best||m.avg<best.avg)best=m}
+  const {A,cost,avg}=best,bad=cost.map((c,i)=>c>KJ_TH.stroke?i:-1).filter(i=>i>=0);
   const ok=!bad.length&&avg<=KJ_TH.avg;
-  return{ok,why:ok?'':(bad.length?`形がちがう画が${bad.length}本あります`:'全体の形がちがいます'),need,n,bad,map:A,cost,avg,order};
+  const order=A.filter((e,i)=>e!==i).length; // 書き順がちがう画の数（参考）
+  return{ok,why:ok?'':(bad.length?`形がちがう画が${bad.length}本あります`:'全体の形がちがいます'),need,n,bad,map:A,cost,avg,order,joined:need-n};
 }
 // ===== 漢字コーナー（中学で習う漢字 1110字） =====
 const KJ_N=30; // 1回分の字数
