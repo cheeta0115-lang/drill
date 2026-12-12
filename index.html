@@ -290,6 +290,29 @@ header.top:not(.home-top),header.qtop{position:sticky;top:0;z-index:40;backgroun
 .pd-lvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;text-align:center}.pd-lvg b{display:block;font-family:var(--f-disp);font-size:22px}.pd-lvg small{font-size:11px;color:var(--ink2)}
 .phg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.phg figure{margin:0}.phg img{width:100%;border-radius:8px;display:block;cursor:zoom-in}.phg figcaption{font-size:12px;color:var(--ink2)}
 .zoom{position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;z-index:50}.zoom img{max-width:100%;max-height:100%}
+/* 作図（定規・コンパス） */
+.skpad{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0 10px;width:100%}
+.skbox{width:100%;max-width:460px;background:var(--sheet);border:1.5px solid var(--line);border-radius:12px;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.skbox.sm{max-width:280px}
+.sksvg{display:block;width:100%;height:auto;touch-action:none}
+.sk-g{stroke:var(--ink);stroke-width:2.2;fill:none;stroke-linecap:round}
+.sk-c{stroke:#7e57c2;stroke-width:1.3;fill:none}
+.sk-l{stroke:#1565c0;stroke-width:2.2}
+.sk-pv{stroke:#ef6c00;stroke-width:1.6;stroke-dasharray:5 4;fill:none}
+.sk-m{stroke:#2e7d32;stroke-width:1.5;stroke-dasharray:6 4;fill:none}
+.sk-ma{stroke:#2e7d32;stroke-width:3.5;opacity:.75}
+.sk-mm{fill:none;stroke:#2e7d32;stroke-width:2.5}
+.sk-p{fill:var(--sheet);stroke:var(--ink2);stroke-width:1.2}
+.sk-n{fill:var(--ink)}
+.sk-t{fill:var(--ink);font-size:15px;font-weight:700;stroke:none;font-family:sans-serif}
+.sk-mkt{fill:#d84315}
+.sk-hl{fill:rgba(239,108,0,.15);stroke:#ef6c00;stroke-width:2.5}
+.sk-mk{fill:#d84315}
+.sktools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.sktool{padding:8px 12px;min-height:44px;font-size:15px}
+.sktool.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.skmsg{min-height:2.8em;text-align:center;max-width:460px}
+.ga .skbox{margin:4px 0}
 </style>
 </head><body><div id="app"></div><script>
 // ===== 問題データ =====
@@ -2353,6 +2376,185 @@ items:[
 [37,'(　) don\'t we go to the movies?（さそう）','Why','','en'],[37,'(　) you like some tea?（いかがですか）','Would','','en'],[37,'(　) you open the door?（ていねいに頼む）','Could','','en'],[37,'I\'m (　) I can\'t come.（残念ながら）','afraid','','en'],[37,'How about (　) tennis?（play）','playing','','en'],[37,'May I help you? への返事として自然なのは？','I\'m looking for a sweater.','','',['Yes, you may.','No, I may not.','I help you.'],'店員の「いらっしゃいませ（何かお探しですか）」。'],[37,'Would you mind (　) the window?（open）','opening','','en'],[37,'「どういたしまして」 You\'re (　).','welcome','','en']]}};
 Object.assign(DATA,DATA_G);
 EXPL.g_bunpo=DATA_G.g_bunpo.items.map(t=>t[6]||'');
+// ===== 作図（画面の上で定規・コンパスを使って作図 → アプリが自動で判定） =====
+// ・問題は s3_sugaku の後ろに足すだけ（前からある問題の番号・記録は変えない）
+// ・図は毎回すこしずつ形や向きが変わる（答えの丸暗記・目分量ではとけない）
+// ・定規は「点（●や交点）から点へ」しかひけない。コンパスの中心も点だけ。答えは正しい交点を通るかで判定（ずれの許容 0.05）
+// ・自由に広げた半径は整数にそろえる（目分量でぴったりの交点をつくれないように）。同じ半径は「中心をタップ」でそのまま使える
+const SKG=(()=>{
+const V=300,TOL=.05,D2R=Math.PI/180;
+const R=(a,b)=>a+Math.random()*(b-a);
+const ad=(a,b)=>[a[0]+b[0],a[1]+b[1]],sb=(a,b)=>[a[0]-b[0],a[1]-b[1]],ml=(a,k)=>[a[0]*k,a[1]*k];
+const dt=(a,b)=>a[0]*b[0]+a[1]*b[1],cr=(a,b)=>a[0]*b[1]-a[1]*b[0],ln=a=>Math.hypot(a[0],a[1]),nr=a=>ml(a,1/ln(a)),pp=a=>[-a[1],a[0]];
+const ds=(a,b)=>ln(sb(a,b)),mid=(a,b)=>ml(ad(a,b),.5);
+const dir=deg=>[Math.cos(deg*D2R),-Math.sin(deg*D2R)]; // 角度は上向きが正
+const L=(p,q,k='line')=>({t:'L',p,q,k}),C=(c,r)=>({t:'C',c,r});
+const onL=(o,t)=>o.k==='seg'?t>=-1e-7&&t<=1+1e-7:o.k==='ray'?t>=-1e-7:true;
+function X(a,b){ // 2つの図形の交点
+  if(a.t==='C'&&b.t==='L')[a,b]=[b,a];
+  if(a.t==='L'&&b.t==='L'){const d1=sb(a.q,a.p),d2=sb(b.q,b.p),c=cr(d1,d2);if(Math.abs(c)<1e-9)return[];const w=sb(b.p,a.p),t=cr(w,d2)/c,u=cr(w,d1)/c;return onL(a,t)&&onL(b,u)?[ad(a.p,ml(d1,t))]:[]}
+  if(a.t==='L'){const d=sb(a.q,a.p),f=sb(a.p,b.c),A=dt(d,d),B=2*dt(f,d),Cc=dt(f,f)-b.r*b.r,disc=B*B-4*A*Cc;if(disc<0)return[];const s=Math.sqrt(disc),ts=s<1e-12?[-B/(2*A)]:[(-B-s)/(2*A),(-B+s)/(2*A)];return ts.filter(t=>onL(a,t)).map(t=>ad(a.p,ml(d,t)))}
+  const d=ds(a.c,b.c);if(d<1e-9||d>a.r+b.r||d<Math.abs(a.r-b.r))return[];const x=(d*d+a.r*a.r-b.r*b.r)/(2*d),h=Math.sqrt(Math.max(0,a.r*a.r-x*x)),e=nr(sb(b.c,a.c)),m=ad(a.c,ml(e,x));return h<1e-12?[m]:[ad(m,ml(pp(e),h)),ad(m,ml(pp(e),-h))]
+}
+const dLine=(pt,T)=>Math.abs(cr(sb(pt,T.p),T.d));
+const inb=(ps,H,m=14)=>ps.every(p=>p&&p[0]>=m&&p[0]<=V-m&&p[1]>=m&&p[1]<=H-m);
+const nearInt=v=>Math.abs(v-Math.round(v))<.15; // 整数の半径で目分量の交点がぴったりにならないように
+// 正しい作図（答えたあとに緑の点線で見せる）
+function mPB(A,B,k=.75){const r=ds(A,B)*k,c1=C(A,r),c2=C(B,r),I=X(c1,c2);return{o:[c1,c2,L(I[0],I[1])],k:I}}
+function mPerp(P,l,r1,ref){const c=C(P,r1),I=X(l,c);if(I.length<2)return null;const r2=ds(I[0],I[1])*.8,a=C(I[0],r2),b=C(I[1],r2),J=X(a,b);if(J.length<2)return null;
+  const Y=ref?(ds(J[0],ref)<ds(J[1],ref)?J[0]:J[1]):(ds(J[0],P)>ds(J[1],P)?J[0]:J[1]);return{o:[c,a,b,L(P,Y)],k:[...I,Y]}}
+function mBis(O,dA,dB,r){const c=C(O,r),X1=ad(O,ml(dA,r)),X2=ad(O,ml(dB,r)),J=X(C(X1,r),C(X2,r));const Y=ds(J[0],O)>ds(J[1],O)?J[0]:J[1];return{o:[c,C(X1,r),C(X2,r),L(O,Y)],k:[X1,X2,Y]}}
+const lineObj=(F,u)=>L(ad(F,ml(u,-60)),ad(F,ml(u,60)));
+const upN=u=>ml(pp(u),-1); // 直線の「上」側
+function labLine(F,u,H){for(let t=400;t>0;t-=2){const p=ad(F,ml(u,t));if(inb([p],H,22))return ad(p,ml(upN(u),13))}return ad(F,ml(upN(u),13))}
+function angleFig(H,O,a0,th,lx=200,ly=190){const dX=dir(a0),dY=dir(a0+th);const Xp=ad(O,ml(dX,lx)),Yp=ad(O,ml(dY,ly));return{dX,dY,Xp,Yp,giv:[L(O,Xp,'ray'),L(O,Yp,'ray')]}}
+const GEN={
+ pb(pt){for(let n=0;n<300;n++){const H=280,d=R(140,190),u=dir(R(-35,35)),c=[150+R(-15,15),140+R(-12,12)],A=ad(c,ml(u,-d/2)),B=ad(c,ml(u,d/2)),M=mid(A,B),m=mPB(A,B);
+   if(!inb([A,B,...m.k],H)||nearInt(d)||nearInt(d/2))continue;
+   return{H,P:{A,B},giv:[L(A,B,'seg')],ans:pt?{t:'pt',P:[M]}:{t:'line',L:[{p:M,d:pp(u)}]},model:m.o,mk:pt?[M]:[],ptName:'M'}}},
+ mid(){return GEN.pb(1)},
+ ang(){for(let n=0;n<300;n++){const H=280,O=[R(115,140),R(225,245)],a0=R(-5,20),th=R(50,115),F=angleFig(H,O,a0,th,150,150),m=mBis(O,F.dX,F.dY,70);
+   if(!inb([O,F.Xp,F.Yp,...m.k],H))continue;
+   return{H,P:{O,A:F.Xp,B:F.Yp},giv:F.giv,ans:{t:'line',L:[{p:O,d:dir(a0+th/2)}]},model:m.o}}},
+ po(){for(let n=0;n<300;n++){const H=290,u=dir(R(-20,20)),F=[150+R(-35,35),205+R(-10,15)],h=R(85,115),P=ad(F,ml(upN(u),h)),l=lineObj(F,u),m=mPerp(P,l,h*1.35);
+   if(!m||!inb([P,...m.k],H)||nearInt(h))continue;
+   return{H,P:{P},giv:[l],lab:[[...labLine(F,u,H),'ℓ']],ans:{t:'line',L:[{p:P,d:pp(u)}]},model:m.o}}},
+ pon(){for(let n=0;n<300;n++){const H=280,u=dir(R(-20,20)),P=[150+R(-25,25),190+R(-10,15)],l=lineObj(P,u),m=mPerp(P,l,R(55,68),ad(P,ml(upN(u),50)));
+   if(!m||!inb([P,...m.k],H))continue;
+   return{H,P:{P},giv:[l],lab:[[...labLine(P,u,H),'ℓ']],ans:{t:'line',L:[{p:P,d:pp(u)}]},model:m.o}}},
+ ht(){for(let n=0;n<400;n++){const H=310,B=[R(35,70),R(190,225)],Cc=[R(230,265),R(190,225)],u=nr(sb(Cc,B)),s=R(.32,.68),F=ad(B,ml(sb(Cc,B),s)),h=R(120,160),A=ad(F,ml(upN(u),h));
+   const md=Math.min(ds(F,B),ds(F,Cc))*.8,m=mPerp(A,L(B,Cc,'seg'),Math.hypot(h,md));
+   if(!m||!inb([A,B,Cc,...m.k],H)||nearInt(h))continue;
+   return{H,P:{A,B,C:Cc},giv:[L(A,B,'seg'),L(B,Cc,'seg'),L(Cc,A,'seg')],ans:{t:'line',L:[{p:A,d:pp(u)}]},model:m.o}}},
+ tan(){for(let n=0;n<300;n++){const H=290,O=[R(110,150),R(130,160)],r=R(70,88),a=R(0,360),A=ad(O,ml(dir(a),r)),u=nr(sb(A,O)),m=mPerp(A,L(O,A),45);
+   if(!m||!inb([O,A,...m.k],H))continue;
+   return{H,P:{O,A},giv:[C(O,r)],ans:{t:'line',L:[{p:A,d:pp(u)}]},model:[L(O,A),...m.o]}}},
+ f45(){for(let n=0;n<300;n++){const H=280,a=R(-15,15),u=dir(a),O=[150+R(-30,30),200+R(-10,12)],l=lineObj(O,u),m1=mPerp(O,l,60,ad(O,ml(upN(u),50)));
+   if(!m1)continue;const m2=mBis(O,u,upN(u),60);if(!inb([O,...m1.k,...m2.k],H))continue;
+   return{H,P:{O},giv:[l],lab:[[...labLine(O,u,H),'ℓ']],ans:{t:'line',L:[{p:O,d:dir(a+45)},{p:O,d:dir(a+135)}]},model:[...m1.o,...m2.o]}}},
+ eq(){for(let n=0;n<300;n++){const H=300,d=R(110,140),u=dir(R(-25,25)),c=[150+R(-15,15),165+R(-10,10)],A=ad(c,ml(u,-d/2)),B=ad(c,ml(u,d/2)),Cs=X(C(A,d),C(B,d));
+   const up=Cs.sort((p,q)=>p[1]-q[1]);if(!inb([A,B,up[0]],H)||nearInt(d))continue;
+   return{H,P:{A,B},giv:[L(A,B,'seg')],ans:{t:'pt',P:Cs},model:[C(A,d),C(B,d)],mk:[up[0]],ptName:'C'}}},
+ onl(){for(let n=0;n<400;n++){const H=290,u=dir(R(-8,8)),F=[150,250+R(-8,8)],l=lineObj(F,u),A=[R(55,115),R(50,125)],B=[R(170,245),R(85,175)],m=mPB(A,B,.62);
+   const Pp=X(m.o[2],l)[0];if(!Pp||!inb([A,B,Pp,...m.k],H,22)||Math.abs(cr(nr(sb(B,A)),u))>.75||nearInt(ds(Pp,A)))continue;
+   if(dLine(A,{p:F,d:u})<45||dLine(B,{p:F,d:u})<45)continue;
+   return{H,P:{A,B},giv:[l],lab:[[...labLine(F,u,H),'ℓ']],ans:{t:'pt',P:[Pp]},model:m.o,mk:[Pp],ptName:'P'}}},
+ circ(){for(let n=0;n<600;n++){const H=290,A=[R(110,190),R(35,80)],B=[R(30,90),R(190,250)],Cc=[R(210,270),R(170,250)];
+   const ang=(p,q,r)=>Math.acos(dt(nr(sb(q,p)),nr(sb(r,p))))/D2R;if([ang(A,B,Cc),ang(B,Cc,A),ang(Cc,A,B)].some(x=>x>80||x<35))continue;
+   const m1=mPB(A,B,.7),m2=mPB(B,Cc,.7),O=X(m1.o[2],m2.o[2])[0];if(!O||!inb([A,B,Cc,O,...m1.k,...m2.k],H)||nearInt(ds(O,A)))continue;
+   return{H,P:{A,B,C:Cc},giv:[],ans:{t:'pt',P:[O]},model:[...m1.o,...m2.o],mk:[O],ptName:'O',time:240}}},
+ apb(){for(let n=0;n<800;n++){const H=290,O=[R(30,50),R(250,265)],a0=R(-3,6),th=R(48,66),F=angleFig(H,O,a0,th,250,230),bd=dir(a0+th/2);
+   const t=R(130,175),Pp=ad(O,ml(bd,t)),ph=R(0,360),fd=dir(ph);if(Math.abs(dt(fd,bd))>.8)continue;const M=ad(Pp,ml(fd,R(45,80))),hl=R(38,55),A=ad(M,ml(pp(fd),hl)),B=ad(M,ml(pp(fd),-hl));
+   const dl=p=>Math.min(dLine(p,{p:O,d:F.dX}),dLine(p,{p:O,d:F.dY}));if(dl(A)<18||dl(B)<18)continue;
+   const m1=mBis(O,F.dX,F.dY,60),m2=mPB(A,B,.8);if(!inb([A,B,Pp,F.Xp,F.Yp,...m1.k,...m2.k],H)||nearInt(ds(Pp,A))||nearInt(t))continue;
+   return{H,P:{O,X:F.Xp,Y:F.Yp,A,B},giv:F.giv,ans:{t:'pt',P:[Pp]},model:[...m1.o,...m2.o],mk:[Pp],ptName:'P',time:240}}},
+ tan2(){for(let n=0;n<600;n++){const H=290,O=[R(30,50),R(250,265)],a0=R(-3,6),th=R(45,70),F=angleFig(H,O,a0,th,250,230),s=R(115,165),A=ad(O,ml(F.dX,s)),rr=s*Math.tan(th/2*D2R),Pp=ad(A,ml(upN(F.dX),rr));
+   const m1=mPerp(A,L(O,F.Xp,'ray'),40,Pp),m2=mBis(O,F.dX,F.dY,60);if(!m1||!inb([A,Pp,F.Xp,F.Yp,...m1.k,...m2.k],H)||nearInt(rr)||nearInt(ds(O,Pp)))continue;
+   return{H,P:{O,X:F.Xp,Y:F.Yp,A},giv:F.giv,ans:{t:'pt',P:[Pp]},model:[...m1.o,...m2.o],mk:[Pp],ptName:'P',time:240}}}
+};
+function make(key){const g=GEN[key]();g.key=key;g.time=g.time||150;g.tools=g.ans.t==='pt'?['c','r','p']:['c','r'];return g}
+// ---- 点（スナップ先）：問題の点＋すべての交点 ----
+function points(g,objs){const all=[...g.giv,...objs],out=[];
+  const push=(p,nm)=>{if(!inb([p],g.H,1))return;if(out.some(q=>ds(q.p,p)<1e-6)){if(nm){const q=out.find(q=>ds(q.p,p)<1e-6);q.nm=nm}return}out.push({p,nm})};
+  Object.entries(g.P).forEach(([k,p])=>push(p,k));
+  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)X(all[i],all[j]).forEach(p=>push(p));
+  return out}
+// ---- 判定 ----
+function judge(g,st){
+  if(!st)return{ok:false,why:'作図していない'};
+  const objs=st.objs||[];
+  if(g.ans.t==='pt'){if(!st.mark)return{ok:false,why:'答えの点をうっていない（「点」を選んで交点をタップ）'};
+    if(g.ans.P.some(p=>ds(p,st.mark)<TOL))return{ok:true};
+    return{ok:false,why:objs.some(o=>o.t==='C')?'うった点の位置がちがう':'うった点の位置がちがう（コンパスを使って交点をつくろう）'}}
+  const ls=objs.filter(o=>o.t==='L');if(!ls.length)return{ok:false,why:'答えの直線をひいていない（「定規」で点から点へ）'};
+  if(ls.some(o=>g.ans.L.some(T=>dLine(o.p,T)<TOL&&dLine(o.q,T)<TOL)))return{ok:true};
+  const through=ls.some(o=>g.ans.L.some(T=>dLine(o.p,T)<TOL||dLine(o.q,T)<TOL));
+  return{ok:false,why:!objs.some(o=>o.t==='C')?'コンパスを使っていない（定規だけではかけない）':through?'直線の向きがずれている（2つめの点がちがう。同じ半径の円の交点を使おう）':'直線の位置がちがう'}
+}
+// ---- 図をかく（SVG） ----
+const f=v=>(+v).toFixed(1);
+function ext(o){const d=nr(sb(o.q,o.p));if(o.k==='seg')return[o.p,o.q];if(o.k==='ray')return[o.p,ad(o.p,ml(d,900))];return[ad(o.p,ml(d,-900)),ad(o.p,ml(d,900))]}
+function sh(o,cls){if(o.t==='C')return`<circle cx="${f(o.c[0])}" cy="${f(o.c[1])}" r="${f(o.r)}" class="${cls}"/>`;const[a,b]=ext(o);return`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" class="${cls}"/>`}
+function inner(g,st,o={}){
+  let s='';const ps=o.pts||points(g,st.objs||[]);
+  if(o.model){s+=g.model.map(x=>sh(x,'sk-m')).join('');if(g.ans.t==='line')s+=g.ans.L.map(T=>sh(L(T.p,ad(T.p,T.d)),'sk-ma')).join('')}
+  s+=g.giv.map(x=>sh(x,'sk-g')).join('');
+  s+=(st.objs||[]).map(x=>sh(x,x.t==='C'?'sk-c':'sk-l')).join('');
+  if(o.pv)s+=o.pv.map(x=>sh(x,'sk-pv')).join('');
+  if(o.live)s+=ps.filter(q=>!q.nm).map(q=>`<circle cx="${f(q.p[0])}" cy="${f(q.p[1])}" r="3.2" class="sk-p"/>`).join('');
+  const names=Object.entries(g.P),cx=names.reduce((a,[,p])=>a+p[0],0)/names.length,cy=names.reduce((a,[,p])=>a+p[1],0)/names.length;
+  names.forEach(([k,p])=>{let v=sb(p,[cx,cy]);v=ln(v)<1?[0,-1]:nr(v);const t=ad(p,ml(v,14));s+=`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="3.6" class="sk-n"/><text x="${f(t[0])}" y="${f(t[1]+5)}" text-anchor="middle" class="sk-t">${k}</text>`});
+  (g.lab||[]).forEach(([x,y,t])=>{s+=`<text x="${f(x)}" y="${f(y+5)}" text-anchor="middle" class="sk-t">${t}</text>`});
+  if(o.model&&g.mk)s+=g.mk.map(p=>`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="5" class="sk-mm"/>`).join('');
+  if(st.mark)s+=`<circle cx="${f(st.mark[0])}" cy="${f(st.mark[1])}" r="5.5" class="sk-mk"/>${g.ptName?`<text x="${f(st.mark[0]+10)}" y="${f(st.mark[1]-8)}" class="sk-t sk-mkt">${g.ptName}</text>`:''}`;
+  if(o.hl)s+=`<circle cx="${f(o.hl[0])}" cy="${f(o.hl[1])}" r="9" class="sk-hl"/>`;
+  return s}
+const svgStr=(g,st,o={})=>`<svg class="sksvg" viewBox="0 0 ${V} ${g.H}" xmlns="http://www.w3.org/2000/svg">${inner(g,st,o)}</svg>`;
+return{V,make,points,judge,inner,svgStr,C,L,ds};
+})();
+
+// ---- 問題（数学の後ろに足す。番号は data3.js の単元 12〜16） ----
+(function(){const S=DATA3.s3_sugaku,E=EXPL.s3_sugaku;
+  const A=(ch,key,q,a,ex)=>{S.items.push([ch,q,a,'','sk',null,ex,key]);E[S.items.length-1]=ex};
+  A(12,'pb','【作図】線分ABの垂直二等分線を作図しよう。','A・Bを中心に同じ半径の円をかき、2つの交点を通る直線をひく','円は線分ABの半分より大きい半径で。2つめの円はコンパスの幅をそのままにして、中心をタップ。');
+  A(12,'mid','【作図】線分ABの中点Mを作図して、点をうとう。','ABの垂直二等分線をかき、ABとの交点がM','中点＝垂直二等分線と線分の交点。');
+  A(13,'ang','【作図】∠AOBの二等分線を作図しよう。','Oを中心に円をかいてOA・OBとの交点をとり、その2点を中心に同じ半径の円をかいて、その交点とOを通る直線をひく','');
+  A(13,'po','【作図】点Pを通り、直線ℓに垂直な直線（垂線）を作図しよう。','Pを中心に円をかいてℓとの交点を2つとり、その2点を中心に同じ半径の円をかいて、その交点とPを通る直線をひく','');
+  A(13,'pon','【作図】直線ℓ上の点Pを通る、ℓの垂線を作図しよう。','Pを中心に円をかいてℓとの交点を2つとり、その2点を中心に同じ半径（大きめ）の円をかいて、その交点とPを通る直線をひく','180°の角の二等分線と同じ考え方。');
+  A(13,'ht','【作図】△ABCで、頂点Aから辺BCへの垂線（高さ）を作図しよう。','Aを中心に円をかいて辺BCとの交点を2つとり、その2点を中心に同じ半径の円をかいて、その交点とAを通る直線をひく','高さ＝頂点から底辺にひいた垂線。');
+  A(14,'tan','【作図】円Oの周上の点Aを通る接線を作図しよう。','直線OAをひき、Aを通るOAの垂線をひく','接線は、接点を通る半径に垂直。だから「Aを通るOAの垂線」が接線。');
+  A(14,'f45','【作図】直線ℓ上の点Oを通り、ℓと45°の角をつくる直線を作図しよう。','Oを通るℓの垂線をひいて90°をつくり、その角の二等分線をひく','90°の半分が45°。');
+  A(14,'eq','【作図】線分ABを1辺とする正三角形ABCの頂点Cを作図して、点をうとう。','A・Bを中心に半径ABの円をかき、その交点がC','コンパスの幅をABにする（Aに針をさしてBまで広げる）。');
+  A(14,'onl','【作図】直線ℓ上にあって、2点A、Bから等しい距離にある点Pを作図して、点をうとう。','ABの垂直二等分線をかき、ℓとの交点がP','2点から等しい距離→垂直二等分線。');
+  A(16,'circ','【作図】3点A、B、Cから等しい距離にある点Oを作図して、点をうとう。','ABとBCの垂直二等分線をかき、その交点がO','3つの頂点を通る円の中心（外心）。');
+  A(16,'apb','【作図】∠XOYの2辺OX、OYから等しい距離にあり、2点A、Bからも等しい距離にある点Pを作図して、点をうとう。','∠XOYの二等分線と、線分ABの垂直二等分線の交点がP','2辺から等しい距離→角の二等分線、2点から等しい距離→垂直二等分線。');
+  A(16,'tan2','【作図】∠XOYの2辺に接する円で、辺OX上の点Aで接する円の中心Pを作図して、点をうとう。','Aを通るOXの垂線と、∠XOYの二等分線の交点がP','接線は半径に垂直→中心はAを通る垂線の上。2辺に接する→中心は角の二等分線の上。');
+})();
+
+// ---- 作図の画面 ----
+const SKTIP={c:'<b>コンパス</b>：●や交点に指をおき、そのまま広げてはなすと円。中心をタップだけなら前と同じ半径（コンパスの幅そのまま）。',r:'<b>定規</b>：点から点へ指をすべらせると、2点を通る直線。',p:'<b>点</b>：答えの点（交点）をタップ。'};
+function skPadHTML(inst,prefix){const g=inst.g,nm={c:'コンパス',r:'定規',p:'点をうつ'};
+  return`<div class="skpad"><div class="skbox"><svg id="sksvg" class="sksvg" viewBox="0 0 ${SKG.V} ${g.H}"></svg></div>
+  <div class="sktools">${g.tools.map(t=>`<button type="button" class="btn sktool${t==='c'?' on':''}" data-t="${t}">${nm[t]}</button>`).join('')}<button type="button" class="btn sktool" id="skundo">1つもどす</button><button type="button" class="btn sktool" id="skclr">全部消す</button></div>
+  <p class="hint skmsg" id="skmsg">${SKTIP.c}</p></div>
+  <div class="row"><button class="btn primary" type="button" id="skok">答える</button>${prefix==='exam'?'':'<button class="btn" type="button" id="skhint">ヒント</button><button class="btn" type="button" id="idk">わからない</button>'}</div>`}
+function skBind(onAns){
+  const g=CUR.inst.g,svg=$('#sksvg');const st=CUR.sk={objs:[],mark:null,tool:'c',lastR:null};let pts=SKG.points(g,[]),drag=null;
+  const msg=h=>{const m=$('#skmsg');if(m)m.innerHTML=h};
+  const draw=(o={})=>{svg.innerHTML=SKG.inner(g,st,{live:1,pts,...o})};
+  const changed=()=>{pts=SKG.points(g,st.objs);draw()};
+  const pos=e=>{const b=svg.getBoundingClientRect();return[(e.clientX-b.left)/b.width*SKG.V,(e.clientY-b.top)/b.height*g.H]};
+  const tolU=()=>26/svg.getBoundingClientRect().width*SKG.V;
+  const snap=p=>{let best=null,bd=tolU();pts.forEach(q=>{const d=SKG.ds(q.p,p);if(d<bd){bd=d;best=q.p}});return best};
+  const same=(a,b)=>a.t===b.t&&(a.t==='C'?SKG.ds(a.c,b.c)<1e-9&&Math.abs(a.r-b.r)<1e-9:SKG.ds(a.p,b.p)<1e-9&&SKG.ds(a.q,b.q)<1e-9);
+  const addO=o=>{if(st.objs.some(x=>same(x,o)))return;if(st.objs.length>=40){msg('かいた線が多すぎます。「1つもどす」で消そう。');return}st.objs.push(o);st.hist=(st.hist||[]).concat('o');changed()};
+  document.querySelectorAll('.sktool[data-t]').forEach(b=>b.onclick=()=>{if(CUR.answered)return;st.tool=b.dataset.t;document.querySelectorAll('.sktool[data-t]').forEach(x=>x.classList.toggle('on',x===b));msg(SKTIP[st.tool])});
+  $('#skundo').onclick=()=>{if(CUR.answered)return;const h=(st.hist||[]).pop();if(h==='o')st.objs.pop();else if(h&&h.m!==undefined)st.mark=h.m;changed()};
+  $('#skclr').onclick=()=>{if(CUR.answered)return;st.objs=[];st.mark=null;st.hist=[];st.lastR=null;changed()};
+  svg.addEventListener('pointerdown',e=>{if(CUR.answered||drag)return;e.preventDefault();lastAct=Date.now();const p=pos(e),s=snap(p);
+    if(st.tool==='p'){if(!s){msg('交点（●や○）の近くをタップしよう。');return}st.hist=(st.hist||[]).concat({m:st.mark});st.mark=s;changed();return}
+    if(!s){msg(st.tool==='c'?'コンパスの針（中心）は、●や交点におこう。':'定規は、●や交点から指をすべらせよう。');draw();return}
+    try{svg.setPointerCapture(e.pointerId)}catch(_){}drag={a:s,sx:e.clientX,sy:e.clientY,moved:false};draw({hl:s})});
+  svg.addEventListener('pointermove',e=>{if(!drag||CUR.answered)return;e.preventDefault();lastAct=Date.now();const p=pos(e),s=snap(p);
+    if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>10)drag.moved=true;if(!drag.moved)return;
+    const b=s&&SKG.ds(s,drag.a)>1e-6?s:p;drag.b=b;drag.sb=s&&SKG.ds(s,drag.a)>1e-6?s:null;
+    if(st.tool==='c'){const r=drag.sb?SKG.ds(drag.a,drag.sb):Math.max(5,Math.round(SKG.ds(drag.a,p)));draw({pv:[SKG.C(drag.a,r),SKG.L(drag.a,b,'seg')],hl:drag.sb})}
+    else draw({pv:[SKG.L(drag.a,b)],hl:drag.sb})});
+  const up=e=>{if(!drag)return;const d=drag;drag=null;if(CUR.answered)return;
+    if(st.tool==='c'){
+      if(!d.moved){if(st.lastR){addO(SKG.C(d.a,st.lastR));msg('前と同じ半径で円をかいたよ。')}else{msg('はじめは、中心から指をはなさずに広げて半径を決めよう。');draw()}return}
+      const r=d.sb?SKG.ds(d.a,d.sb):Math.max(5,Math.round(SKG.ds(d.a,d.b||d.a)));st.lastR=r;addO(SKG.C(d.a,r));msg(SKTIP.c)}
+    else{if(!d.sb){msg('もう1つの点（●や交点）まで指をすべらせてはなそう。');draw();return}addO(SKG.L(d.a,d.sb));msg(SKTIP.r)}};
+  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',()=>{drag=null;draw()});
+  $('#skok').onclick=()=>{if(CUR.answered)return;if(!st.objs.length&&!st.mark){msg('まだ何もかいていません。');return}onAns({objs:st.objs.slice(),mark:st.mark})};
+  const hb=$('#skhint');if(hb)hb.onclick=()=>{if(CUR.answered)return;CUR.hint++;msg('ヒント：'+esc(CUR.it.a[0]));hb.disabled=true};
+  draw();
+}
+// 答えたあと：自分の作図＋正しい作図（緑の点線）
+function skAfter(res){const inp=$('#inp');if(!inp)return;const st=CUR.sk||{objs:[]};const g=CUR.inst.g;
+  inp.innerHTML=`<div class="skpad"><div class="skbox">${SKG.svgStr(g,{objs:st.objs,mark:st.mark},{model:!res||!res.ok})}</div>
+  ${res&&!res.ok?`<p class="kjwhy">${esc(res.why||'')}</p><p class="hint">緑の点線＝正しい作図のしかた、太い緑＝答え</p>`:''}</div>`}
+function skResSVG(){const st=CUR.sk||{objs:[]};return SKG.svgStr(CUR.inst.g,{objs:st.objs,mark:st.mark},{model:1})}
 // 3学期中間までの毎日の計画（plan3.pyで生成）
 const PLAN3=[{"d":"2026-11-29","m":150,"k":[{"t":"new","s":"s3_sugaku","c":12},{"t":"new","s":"s3_rekishi","c":0},{"t":"new","s":"s3_chiri","c":0},{"t":"w1"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-11-30","m":85,"k":[{"t":"new","s":"s3_eigo","c":0},{"t":"new","s":"s3_rika","c":11},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-01","m":85,"k":[{"t":"new","s":"s3_sugaku","c":13},{"t":"new","s":"s3_rekishi","c":1},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-02","m":0,"k":[],"rest":1},{"d":"2026-12-03","m":85,"k":[{"t":"new","s":"s3_eigo","c":1},{"t":"new","s":"s3_chiri","c":1},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-04","m":85,"k":[{"t":"new","s":"s3_sugaku","c":14},{"t":"new","s":"s3_rika","c":12},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-05","m":150,"k":[{"t":"new","s":"s3_eigo","c":2},{"t":"new","s":"s3_rekishi","c":2},{"t":"new","s":"s3_chiri","c":2},{"t":"w1"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-06","m":150,"k":[{"t":"new","s":"s3_sugaku","c":15},{"t":"new","s":"s3_rika","c":13},{"t":"new","s":"s3_rekishi","c":3},{"t":"w1"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-07","m":85,"k":[{"t":"new","s":"s3_eigo","c":3},{"t":"new","s":"s3_chiri","c":3},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-08","m":85,"k":[{"t":"new","s":"s3_sugaku","c":16},{"t":"new","s":"s3_rika","c":14},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-09","m":0,"k":[],"rest":1},{"d":"2026-12-10","m":85,"k":[{"t":"new","s":"s3_eigo","c":4},{"t":"new","s":"s3_rekishi","c":4},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-11","m":85,"k":[{"t":"new","s":"s3_sugaku","c":17},{"t":"new","s":"s3_chiri","c":4},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-12","m":150,"k":[{"t":"new","s":"s3_eigo","c":5},{"t":"new","s":"s3_rika","c":15},{"t":"new","s":"s3_rekishi","c":5},{"t":"w1"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-13","m":150,"k":[{"t":"new","s":"s3_sugaku","c":18},{"t":"new","s":"s3_chiri","c":5},{"t":"new","s":"s3_rika","c":16},{"t":"w1"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-14","m":85,"k":[{"t":"new","s":"s3_eigo","c":6},{"t":"new","s":"s3_rekishi","c":6},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-15","m":85,"k":[{"t":"new","s":"s3_sugaku","c":19},{"t":"new","s":"s3_chiri","c":6},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-16","m":0,"k":[],"rest":1},{"d":"2026-12-17","m":85,"k":[{"t":"new","s":"s3_eigo","c":7},{"t":"new","s":"s3_rika","c":17},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-18","m":85,"k":[{"t":"new","s":"s3_sugaku","c":0},{"t":"new","s":"s3_rekishi","c":7},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-19","m":150,"k":[{"t":"test","r":1,"x":"数学・英語"},{"t":"fix"},{"t":"rev"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-20","m":150,"k":[{"t":"test","r":1,"x":"理科・社会"},{"t":"fix"},{"t":"rev"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-21","m":85,"k":[{"t":"new","s":"s3_eigo","c":8},{"t":"new","s":"s3_chiri","c":7},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-22","m":85,"k":[{"t":"new","s":"s3_sugaku","c":1},{"t":"new","s":"s3_rika","c":18},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-23","m":0,"k":[],"rest":1},{"d":"2026-12-24","m":85,"k":[{"t":"new","s":"s3_eigo","c":9},{"t":"new","s":"s3_rika","c":19},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"}]},{"d":"2026-12-25","m":180,"k":[{"t":"new","s":"s3_sugaku","c":2},{"t":"new","s":"s3_rika","c":20},{"t":"new","s":"s3_rika","c":21},{"t":"new","s":"s3_sugaku","c":3},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-26","m":180,"k":[{"t":"new","s":"s3_sugaku","c":4},{"t":"new","s":"s3_sugaku","c":5},{"t":"new","s":"s3_sugaku","c":6},{"t":"new","s":"s3_sugaku","c":7},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-27","m":180,"k":[{"t":"new","s":"s3_sugaku","c":8},{"t":"new","s":"s3_sugaku","c":9},{"t":"new","s":"s3_sugaku","c":10},{"t":"new","s":"s3_sugaku","c":11},{"t":"w1"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-28","m":180,"k":[{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"w2","s":"s3_rika","u":"光・音"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-29","m":180,"k":[{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2026-12-30","m":0,"k":[],"rest":1},{"d":"2026-12-31","m":180,"k":[{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"w2","s":"s3_rika","u":"力"},{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-01","m":30,"k":[{"t":"rev"}]},{"d":"2027-01-02","m":30,"k":[{"t":"rev"}]},{"d":"2027-01-03","m":30,"k":[{"t":"rev"}]},{"d":"2027-01-04","m":180,"k":[{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-05","m":180,"k":[{"t":"w2","s":"s3_rika","u":"光・音"},{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-06","m":0,"k":[],"rest":1},{"d":"2027-01-07","m":180,"k":[{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"w2","s":"s3_rika","u":"力"},{"t":"rev"},{"t":"old"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-08","m":85,"k":[{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-09","m":150,"k":[{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"w2","s":"s3_rika","u":"光・音"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-10","m":150,"k":[{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-11","m":85,"k":[{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"w2","s":"s3_rika","u":"力"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-12","m":85,"k":[{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-13","m":0,"k":[],"rest":1},{"d":"2027-01-14","m":85,"k":[{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-15","m":85,"k":[{"t":"w2","s":"s3_rika","u":"光・音"},{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-16","m":150,"k":[{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-17","m":150,"k":[{"t":"w2","s":"s3_rika","u":"力"},{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-18","m":85,"k":[{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-19","m":85,"k":[{"t":"w2","s":"s3_rika","u":"光・音"},{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-20","m":0,"k":[],"rest":1},{"d":"2027-01-21","m":85,"k":[{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-22","m":85,"k":[{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"w2","s":"s3_rika","u":"力"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-23","m":150,"k":[{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-24","m":150,"k":[{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"w2","s":"s3_rika","u":"光・音"},{"t":"w2","s":"s3_rekishi","u":"鎌倉時代"},{"t":"miss"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-25","m":85,"k":[{"t":"w2","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w2","s":"s3_sugaku","u":"データの活用"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-26","m":85,"k":[{"t":"w2","s":"s3_eigo","u":"次のUnit"},{"t":"w2","s":"s3_rika","u":"力"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-27","m":0,"k":[],"rest":1},{"d":"2027-01-28","m":85,"k":[{"t":"w2","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w2","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-29","m":85,"k":[{"t":"w2","s":"s3_sugaku","u":"空間図形"},{"t":"w2","s":"s3_eigo","u":"Unit 9"},{"t":"rev"},{"t":"old"},{"t":"koku"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-01-30","m":150,"k":[{"t":"test","r":2,"x":"数学・英語"},{"t":"fix"},{"t":"rev"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-01-31","m":150,"k":[{"t":"test","r":2,"x":"理科・社会"},{"t":"fix"},{"t":"rev"},{"t":"kanji"},{"t":"tango"},{"t":"gram"}]},{"d":"2027-02-01","m":85,"k":[{"t":"w3","s":"s3_rika","u":"光・音"},{"t":"w3","s":"s3_rekishi","u":"鎌倉時代"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango"}]},{"d":"2027-02-02","m":80,"k":[{"t":"w3","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w3","s":"s3_sugaku","u":"データの活用"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-03","m":80,"k":[{"t":"w3","s":"s3_eigo","u":"次のUnit"},{"t":"w3","s":"s3_rika","u":"力"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-04","m":80,"k":[{"t":"w3","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w3","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-05","m":80,"k":[{"t":"w3","s":"s3_sugaku","u":"空間図形"},{"t":"w3","s":"s3_eigo","u":"Unit 9"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-06","m":130,"k":[{"t":"w3","s":"s3_rika","u":"光・音"},{"t":"w3","s":"s3_rekishi","u":"鎌倉時代"},{"t":"w3","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-07","m":130,"k":[{"t":"w3","s":"s3_sugaku","u":"データの活用"},{"t":"w3","s":"s3_eigo","u":"次のUnit"},{"t":"w3","s":"s3_rika","u":"力"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-08","m":80,"k":[{"t":"w3","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w3","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-09","m":80,"k":[{"t":"w3","s":"s3_sugaku","u":"空間図形"},{"t":"w3","s":"s3_eigo","u":"Unit 9"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-10","m":80,"k":[{"t":"w3","s":"s3_rika","u":"光・音"},{"t":"w3","s":"s3_rekishi","u":"鎌倉時代"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-11","m":80,"k":[{"t":"w3","s":"s3_chiri","u":"アフリカ・北アメリカ"},{"t":"w3","s":"s3_sugaku","u":"データの活用"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-12","m":80,"k":[{"t":"w3","s":"s3_eigo","u":"次のUnit"},{"t":"w3","s":"s3_rika","u":"力"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-13","m":130,"k":[{"t":"w3","s":"s3_rekishi","u":"南北朝・室町"},{"t":"w3","s":"s3_chiri","u":"南アメリカ・オセアニア"},{"t":"w3","s":"s3_sugaku","u":"空間図形"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-14","m":130,"k":[{"t":"w3","s":"s3_eigo","u":"Unit 9"},{"t":"w3","s":"s3_rika","u":"光・音"},{"t":"w3","s":"s3_rekishi","u":"鎌倉時代"},{"t":"mock"},{"t":"rev"},{"t":"kanji"},{"t":"tango5"}]},{"d":"2027-02-15","m":60,"k":[{"t":"final"}]}];
 // 中学校で習う漢字（常用漢字のうち小学校で習わない1110字）。よく使う順。各行：漢字、例の言葉1、例の言葉2、同じ読み・形が似たまぎらわしい字
@@ -4514,7 +4716,7 @@ for(const sid of ALLS){
     let fam='jp'; if(k==='en'||k==='pron'||k==='wh')fam='en'; if(k==='sent')fam='sent'; if(k==='order')fam='order';
     const it={id:sid+'-'+hash(q+'|'+alts[0]),s:sid,ch,q,a:alts,r:rd,k:k||'',o:o||null,fam,ex:((typeof EXPL!=='undefined'&&EXPL[sid])||[])[ix]||'',imp:(typeof IMP!=='undefined'&&IMP[sid]?(IMP[sid][3].includes(ix)?3:IMP[sid][1].includes(ix)?1:2):2)};
     // 記述で答える。記号や→をふくむ答え・比例の分類だけは選ぶ
-    it.typeable=!(/[⊥∥＝²→π]/.test(alts[0])||k==='cls');
+    it.typeable=!(/[⊥∥＝²→π]/.test(alts[0])||k==='cls'||k==='sk');if(k==='sk')it.sk=t[7]; // 作図（sakuzu.js）
     if(fam==='jp'&&it.typeable&&!rd.length&&!isKanaLatin(alts[0])&&(k==='e'||alts[0].length>7)){
       const kw=[...new Set((alts[0].replace(/[（(][^）)]*[）)]/g,'').match(/[一-龯々〆ヵヶ]{2,}|[ァ-ヶー]{2,}|[A-Za-z0-9]+/g)||[]))];
       if(kw.length)it.kw=kw;}
@@ -4699,7 +4901,7 @@ function parseNum(s){
 
 // 正解の表示（よみがなつき）
 const RUBY={'刑罰':'けいばつ','免除':'めんじょ','戸籍':'こせき','班田収授':'はんでんしゅうじゅ','偽籍':'ぎせき','逃亡':'とうぼう','困難':'こんなん','腐敗':'ふはい','国司':'こくし','后':'きさき','勢力':'せいりょく','中央集権':'ちゅうおうしゅうけん','豪族':'ごうぞく','大王':'おおきみ','権力':'けんりょく','鉄':'てつ','飼料':'しりょう','飼育':'しいく','栽培':'さいばい','家畜':'かちく','地力':'ちりょく','連作障害':'れんさくしょうがい','牧草':'ぼくそう','乳製品':'にゅうせいひん','臨海部':'りんかいぶ','賃金':'ちんぎん','水上交通':'すいじょうこうつう','袂':'たもと','忍':'しの','沸騰':'ふっとう','沸点':'ふってん','盾':'たて','矛':'ほこ','陥':'とお','鋭':'するど','翁':'おきな','未詳':'みしょう','貴公子':'きこうし','器官':'きかん','個人差':'こじんさ','負担':'ふたん','慣':'な','誘':'さそ','恐怖':'きょうふ','旋律':'せんりつ','蹄':'ひづめ','垂線':'すいせん','交点':'こうてん','半径':'はんけい','粒子':'りゅうし','間隔':'かんかく','示':'しめ','守':'まも','免':'めん','膨張':'ぼうちょう','繊維':'せんい','鎮護':'ちんご','伝承':'でんしょう','僧侶':'そうりょ','税':'ぜい'};
-const QRUBY={"古墳": "こふん", "支配者": "しはいしゃ", "朝鮮半島": "ちょうせんはんとう", "近畿": "きんき", "豪族": "ごうぞく", "大王": "おおきみ", "加羅": "から", "出土": "しゅつど", "鉄剣": "てっけん", "鉄刀": "てっとう", "刻": "きざ", "戦乱": "せんらん", "倭国": "わこく", "移住": "いじゅう", "渡来人": "とらいじん", "孔子": "こうし", "蘇我氏": "そがし", "額田部王女": "ぬかたべのおうじょ", "推古天皇": "すいこてんのう", "聖徳太子": "しょうとくたいし", "蘇我馬子": "そがのうまこ", "功績": "こうせき", "心得": "こころえ", "派遣": "はけん", "外交使節": "がいこうしせつ", "遣隋使": "けんずいし", "務": "つと", "木造建築物": "もくぞうけんちくぶつ", "寺院": "じいん", "大化": "たいか", "改新": "かいしん", "天智天皇": "てんじてんのう", "藤原氏": "ふじわらし", "祖先": "そせん", "百済": "くだら", "唐": "とう", "新羅": "しらぎ", "大敗": "たいはい", "防衛": "ぼうえい", "大宰府": "だざいふ", "堀": "ほり", "中大兄皇子": "なかのおおえのおうじ", "即位": "そくい", "後継者": "こうけいしゃ", "壬申": "じんしん", "律令国家": "りつりょうこっか", "郡": "ぐん", "里": "り", "貨幣": "かへい", "和同開珎": "わどうかいちん", "戸籍": "こせき", "班田収授法": "はんでんしゅうじゅのほう", "稲": "いね", "労役": "ろうえき", "防人": "さきもり", "口分田": "くぶんでん", "貧窮問答歌": "ひんきゅうもんどうか", "開墾": "かいこん", "墾田永年私財法": "こんでんえいねんしざいほう", "寺社": "じしゃ", "独占": "どくせん", "交易路": "こうえきろ", "平城京": "へいじょうきょう", "聖武天皇": "しょうむてんのう", "正倉院": "しょうそういん", "建築様式": "けんちくようしき", "光明皇后": "こうみょうこうごう", "鎮護国家": "ちんごこっか", "尼": "あま", "僧侶": "そうりょ", "鑑真": "がんじん", "民衆": "みんしゅう", "由来": "ゆらい", "伝承": "でんしょう", "大伴家持": "おおとものやかもち", "万葉集": "まんようしゅう", "平安京": "へいあんきょう", "桓武天皇": "かんむてんのう", "蝦夷": "えみし", "征討": "せいとう", "官職": "かんしょく", "征夷大将軍": "せいいたいしょうぐん", "任命": "にんめい", "摂政": "せっしょう", "関白": "かんぱく", "摂関政治": "せっかんせいじ", "腐敗": "ふはい", "治安": "ちあん", "遣唐使": "けんとうし", "統一王朝": "とういつおうちょう", "随筆": "ずいひつ", "醍醐天皇": "だいごてんのう", "宗派": "しゅうは", "最澄": "さいちょう", "空海": "くうかい", "衰": "おとろ", "阿弥陀仏": "あみだぶつ", "極楽浄土": "ごくらくじょうど", "阿弥陀堂": "あみだどう", "宇治": "うじ", "建立": "こんりゅう", "国際河川": "こくさいかせん", "削": "けず", "高緯度": "こういど", "教皇": "きょうこう", "撤廃": "てっぱい", "略称": "りゃくしょう", "輪作": "りんさく", "酪農": "らくのう", "賄": "まかな", "原産地呼称保護制度": "げんさんちこしょうほごせいど", "精密機械": "せいみつきかい", "炭田": "たんでん", "鉄鉱石": "てっこうせき", "海底油田": "かいていゆでん", "北欧": "ほくおう", "傾向": "けいこう", "賃金": "ちんぎん", "背骨": "せぼね", "紛争": "ふんそう", "軍事侵攻": "ぐんじしんこう", "鉛筆": "えんぴつ", "距離": "きょり", "樹皮": "じゅひ", "繊維": "せんい", "寸法": "すんぽう", "両刃": "りょうば", "小刀": "こがたな", "下穴": "したあな", "奥行": "おくゆき", "握手": "あくしゅ", "偶数": "ぐうすう", "奇数": "きすう", "器官": "きかん", "発育": "はついく", "肺": "はい", "呼吸器": "こきゅうき", "血液": "けつえき", "思春期": "ししゅんき", "下垂体": "かすいたい", "卵巣": "らんそう", "卵子": "らんし", "射精": "しゃせい", "縦画": "たてかく", "横画": "よこかく", "書体": "しょたい", "明朝体": "みんちょうたい", "傾": "かたむ", "飾": "かざ", "芸術歌曲": "げいじゅつかきょく", "冒頭": "ぼうとう", "旋律": "せんりつ", "叫": "さけ", "弧線": "こせん", "波打際": "なみうちぎわ", "沁": "し", "忍": "しの", "竹取物語": "たけとりものがたり", "翁": "おきな", "帝": "みかど", "貴公子": "きこうし", "楚": "そ", "吾": "わ", "盾": "たて", "矛": "ほこ", "堅": "かた", "陥": "とお", "莫": "な", "於": "お", "訓読文": "くんどくぶん", "蛇足": "だそく", "漁夫": "ぎょふ", "推敲": "すいこう", "杞憂": "きゆう", "沸騰": "ふっとう", "蒸留": "じょうりゅう", "粒子": "りゅうし", "入射角": "にゅうしゃかく", "反射角": "はんしゃかく", "境界": "きょうかい", "屈折角": "くっせつかく", "凸": "とつ", "光軸": "こうじく", "焦点": "しょうてん", "真空": "しんくう", "振幅": "しんぷく", "振動数": "しんどうすう", "弦": "げん", "磁石": "じしゃく", "矢印": "やじるし", "双曲線": "そうきょくせん", "垂直二等分線": "すいちょくにとうぶんせん", "線分": "せんぶん", "弧": "こ", "摂関": "せっかん"};
+const QRUBY={"古墳": "こふん", "支配者": "しはいしゃ", "朝鮮半島": "ちょうせんはんとう", "近畿": "きんき", "豪族": "ごうぞく", "大王": "おおきみ", "加羅": "から", "出土": "しゅつど", "鉄剣": "てっけん", "鉄刀": "てっとう", "刻": "きざ", "戦乱": "せんらん", "倭国": "わこく", "移住": "いじゅう", "渡来人": "とらいじん", "孔子": "こうし", "蘇我氏": "そがし", "額田部王女": "ぬかたべのおうじょ", "推古天皇": "すいこてんのう", "聖徳太子": "しょうとくたいし", "蘇我馬子": "そがのうまこ", "功績": "こうせき", "心得": "こころえ", "派遣": "はけん", "外交使節": "がいこうしせつ", "遣隋使": "けんずいし", "務": "つと", "木造建築物": "もくぞうけんちくぶつ", "寺院": "じいん", "大化": "たいか", "改新": "かいしん", "天智天皇": "てんじてんのう", "藤原氏": "ふじわらし", "祖先": "そせん", "百済": "くだら", "唐": "とう", "新羅": "しらぎ", "大敗": "たいはい", "防衛": "ぼうえい", "大宰府": "だざいふ", "堀": "ほり", "中大兄皇子": "なかのおおえのおうじ", "即位": "そくい", "後継者": "こうけいしゃ", "壬申": "じんしん", "律令国家": "りつりょうこっか", "郡": "ぐん", "里": "り", "貨幣": "かへい", "和同開珎": "わどうかいちん", "戸籍": "こせき", "班田収授法": "はんでんしゅうじゅのほう", "稲": "いね", "労役": "ろうえき", "防人": "さきもり", "口分田": "くぶんでん", "貧窮問答歌": "ひんきゅうもんどうか", "開墾": "かいこん", "墾田永年私財法": "こんでんえいねんしざいほう", "寺社": "じしゃ", "独占": "どくせん", "交易路": "こうえきろ", "平城京": "へいじょうきょう", "聖武天皇": "しょうむてんのう", "正倉院": "しょうそういん", "建築様式": "けんちくようしき", "光明皇后": "こうみょうこうごう", "鎮護国家": "ちんごこっか", "尼": "あま", "僧侶": "そうりょ", "鑑真": "がんじん", "民衆": "みんしゅう", "由来": "ゆらい", "伝承": "でんしょう", "大伴家持": "おおとものやかもち", "万葉集": "まんようしゅう", "平安京": "へいあんきょう", "桓武天皇": "かんむてんのう", "蝦夷": "えみし", "征討": "せいとう", "官職": "かんしょく", "征夷大将軍": "せいいたいしょうぐん", "任命": "にんめい", "摂政": "せっしょう", "関白": "かんぱく", "摂関政治": "せっかんせいじ", "腐敗": "ふはい", "治安": "ちあん", "遣唐使": "けんとうし", "統一王朝": "とういつおうちょう", "随筆": "ずいひつ", "醍醐天皇": "だいごてんのう", "宗派": "しゅうは", "最澄": "さいちょう", "空海": "くうかい", "衰": "おとろ", "阿弥陀仏": "あみだぶつ", "極楽浄土": "ごくらくじょうど", "阿弥陀堂": "あみだどう", "宇治": "うじ", "建立": "こんりゅう", "国際河川": "こくさいかせん", "削": "けず", "高緯度": "こういど", "教皇": "きょうこう", "撤廃": "てっぱい", "略称": "りゃくしょう", "輪作": "りんさく", "酪農": "らくのう", "賄": "まかな", "原産地呼称保護制度": "げんさんちこしょうほごせいど", "精密機械": "せいみつきかい", "炭田": "たんでん", "鉄鉱石": "てっこうせき", "海底油田": "かいていゆでん", "北欧": "ほくおう", "傾向": "けいこう", "賃金": "ちんぎん", "背骨": "せぼね", "紛争": "ふんそう", "軍事侵攻": "ぐんじしんこう", "鉛筆": "えんぴつ", "距離": "きょり", "樹皮": "じゅひ", "繊維": "せんい", "寸法": "すんぽう", "両刃": "りょうば", "小刀": "こがたな", "下穴": "したあな", "奥行": "おくゆき", "握手": "あくしゅ", "偶数": "ぐうすう", "奇数": "きすう", "器官": "きかん", "発育": "はついく", "肺": "はい", "呼吸器": "こきゅうき", "血液": "けつえき", "思春期": "ししゅんき", "下垂体": "かすいたい", "卵巣": "らんそう", "卵子": "らんし", "射精": "しゃせい", "縦画": "たてかく", "横画": "よこかく", "書体": "しょたい", "明朝体": "みんちょうたい", "傾": "かたむ", "飾": "かざ", "芸術歌曲": "げいじゅつかきょく", "冒頭": "ぼうとう", "旋律": "せんりつ", "叫": "さけ", "弧線": "こせん", "波打際": "なみうちぎわ", "沁": "し", "忍": "しの", "竹取物語": "たけとりものがたり", "翁": "おきな", "帝": "みかど", "貴公子": "きこうし", "楚": "そ", "吾": "わ", "盾": "たて", "矛": "ほこ", "堅": "かた", "陥": "とお", "莫": "な", "於": "お", "訓読文": "くんどくぶん", "蛇足": "だそく", "漁夫": "ぎょふ", "推敲": "すいこう", "杞憂": "きゆう", "沸騰": "ふっとう", "蒸留": "じょうりゅう", "粒子": "りゅうし", "入射角": "にゅうしゃかく", "反射角": "はんしゃかく", "境界": "きょうかい", "屈折角": "くっせつかく", "凸": "とつ", "光軸": "こうじく", "焦点": "しょうてん", "真空": "しんくう", "振幅": "しんぷく", "振動数": "しんどうすう", "弦": "げん", "磁石": "じしゃく", "矢印": "やじるし", "双曲線": "そうきょくせん", "垂直二等分線": "すいちょくにとうぶんせん", "二等分線": "にとうぶんせん", "垂線": "すいせん", "作図": "さくず", "中点": "ちゅうてん", "頂点": "ちょうてん", "接線": "せっせん", "正三角形": "せいさんかっけい", "交点": "こうてん", "距離": "きょり", "線分": "せんぶん", "弧": "こ", "摂関": "せっかん"};
 const QRUBY_RE=new RegExp(Object.keys(QRUBY).sort((a,b)=>b.length-a.length).join('|'),'g');
 // 問題文：初めて出てきた難しい言葉にだけよみがな
 const qText=t=>{const seen=new Set();return esc(t).replace(QRUBY_RE,w=>{if(seen.has(w))return w;seen.add(w);return`<ruby>${w}<rt>${QRUBY[w]}</rt></ruby>`}).replace(/\n/g,'<br>')};
@@ -4734,10 +4936,10 @@ function distractors(it,hard=false){
   if(it.o) return shuffle(it.o).slice(0,3);
   if(hard&&it.fam==='sent'){const mu=enMutants(it.a[0]).filter(t=>!it.a.some(x=>nENs(x)===nENs(t)));if(mu.length>=3)return mu.slice(0,3);
     const rest=SUBJ[it.s].items.filter(x=>x.fam==='sent'&&x.a[0]!==it.a[0]).sort((a,b)=>sim(b.a[0],it.a[0])-sim(a.a[0],it.a[0])).map(x=>x.a[0]);return [...mu,...rest].slice(0,3)}
-  if(hard&&isLong(it)){const pool=SUBJ[it.s].items.filter(x=>!x.gen&&x.fam===it.fam&&x.a[0]!==it.a[0]&&isLong(x));
+  if(hard&&isLong(it)){const pool=SUBJ[it.s].items.filter(x=>!x.gen&&!x.sk&&x.fam===it.fam&&x.a[0]!==it.a[0]&&isLong(x));
     const sc=x=>sim(x.a[0]+x.q,it.a[0]+it.q)+(x.ch===it.ch?.5:0)+(Math.abs(x.a[0].length-it.a[0].length)<6?.2:0);const top=pool.sort((a,b)=>sc(b)-sc(a)).slice(0,5).map(x=>x.a[0]);if(top.length>=3)return shuffle([...new Set(top)]).slice(0,3)}
   const S=SUBJ[it.s], ans=it.a[0], g=S.group?S.group(it.ch):0;
-  const base=S.items.filter(x=>!x.gen&&x.fam===it.fam&&x.a[0]!==ans);
+  const base=S.items.filter(x=>!x.gen&&!x.sk&&x.fam===it.fam&&x.a[0]!==ans);
   const same=base.filter(x=>x.k===it.k);
   const sameCh=same.filter(x=>x.ch===it.ch);
   const near=same.filter(x=>(S.group?S.group(x.ch):0)===g);
@@ -4753,6 +4955,7 @@ function distractors(it,hard=false){
 // ---------- 出題形式 ----------
 // lv0: 選ぶ（文は並べかえ）→ lv1以上: 書く。模試: 書ける問題は必ず書く
 function modeFor(it,exam=false){
+  if(it.sk)return 'sk'; // 作図：練習もテストも画面で作図して自動判定
   if(it.kk==='w')return 'draw'; // 漢字の書き：練習もテストも指で書いて自動採点
   if(!exam)return 'card'; // 練習はすべて「答えを見る→自分で◯△✖」
   if(it.tg)return 'choice';
@@ -4764,6 +4967,7 @@ function modeFor(it,exam=false){
 }
 function makeInst(it,exam=false){
   const mode=modeFor(it,exam);
+  if(it.sk)return{mode,q:it.q,show:it.a[0],exp:it.ex||'',g:SKG.make(it.sk)};
   if(it.tg)return tgInst(it,mode);
   if(it.kk)return kjInst(it,mode);
   if(it.fam==='gen'){const g=it.gen.f();return{mode,q:g.q,fields:g.fields,ans:g.ans,show:g.show,exp:(GTIP[it.id]?GTIP[it.id]+'\n':'')+g.exp}}
@@ -4780,6 +4984,7 @@ function makeInst(it,exam=false){
   return inst;
 }
 function judge(it,inst,val){
+  if(inst.mode==='sk'){const r=SKG.judge(inst.g,val);CUR.skr=r;return r.ok}
   if(inst.mode==='draw'){const r=val&&val.strokes?kjJudge(it.K,val.strokes):{ok:false,why:'書いていない',bad:[]};CUR.kjr=r;return r.ok}
   if(inst.mode==='choice')return val===(inst.key!==undefined?inst.key:it.a[0]);
   if(inst.mode==='num')return inst.ans.every((a,i)=>{const v=parseNum(val[i]);return!isNaN(v)&&Math.abs(v-a)<1e-9});
@@ -4971,8 +5176,9 @@ function qHead(){
   return`<header class="qtop"><button class="ghost" id="quit">やめる</button><div class="prog"><i style="width:${p*100}%"></i></div><span class="clock" id="clock">${fmtClock(daySec(dkey()))}</span></header>
   <div class="qmeta"><span class="tag c-${S.color}">${S.name}</span><span>${esc(S.ch[CUR.it.ch])}</span><span class="rest">のこり${SESS.queue.length}問</span></div>`;
 }
-function stageLabel(m){return{draw:'指で書いて答える',choice:'選んで答える',card:'思い出してから答えを見る',type:'書いて答える',tiles:'ならべて答える',num:'計算して答える'}[m]}
+function stageLabel(m){return{sk:'定規とコンパスで作図して答える',draw:'指で書いて答える',choice:'選んで答える',card:'思い出してから答えを見る',type:'書いて答える',tiles:'ならべて答える',num:'計算して答える'}[m]}
 function inputHTML(inst,prefix){
+  if(inst.mode==='sk')return skPadHTML(inst,prefix);
   if(inst.mode==='draw')return`${kjPad(true)}<div class="row"><button class="btn primary" type="button" id="kjok" disabled>答える</button>${prefix==='exam'?'':'<button class="btn" type="button" id="kjhint">ヒント</button><button class="btn" type="button" id="idk">わからない</button>'}</div><p class="hint">${prefix==='exam'?'画数と形で自動採点します。書き終わったら「答える」。':'書き終わったら「答える」で自動採点。ヒントは正しい字が少しだけ見えます（10分後にもう一度出ます）。'}</p>`;
   if(inst.mode==='card')return`${CUR.it.kk==='w'?kjPad():''}${CUR.it.o&&/どちら|どれ|選/.test(CUR.it.q)?`<div class="refopts">${shuffle([CUR.it.a[0],...CUR.it.o]).map(o=>`<span>${esc(o)}</span>`).join('')}</div>`:''}<div class="cardq"><p class="hint">答えを頭の中で思い出してから押そう。</p><button class="btn primary big" id="reveal" disabled>答えを見る</button><div class="wait"><i id="waitbar"></i></div></div>`;
   if(inst.mode==='choice')return`<div class="opts${inst.kj&&CUR.it.kk==='w'?' kjo':''}">${inst.opts.map((o,i)=>`<button class="opt" data-i="${i}" disabled>${esc(o)}</button>`).join('')}</div><div class="wait"><i id="waitbar"></i></div>`;
@@ -5020,6 +5226,7 @@ function bindInput(onAns,examMode=false){
     const hb=$('#hintB');if(hb)hb.onclick=()=>{const it=CUR.it;const src=it.kw?it.kw.join('・'):(it.fam==='jp'&&it.r[0]&&!isKanaLatin(it.a[0])?it.r[0]:it.a[0]);CUR.hint++;
       const n=it.kw?Math.min(CUR.hint,it.kw.length):Math.min(src.length-1,CUR.hint);
       $('#hintTxt').textContent=it.kw?'ヒント：'+it.kw.slice(0,n).join('・'):'ヒント：'+src.slice(0,n)+'…（'+[...src].length+'文字）';if(n>=(it.kw?it.kw.length:src.length-1))hb.disabled=true;ti.focus()}}
+  if(inst.mode==='sk')skBind(onAns);
   const idk=$('#idk');if(idk)idk.onclick=()=>{if(CUR.answered)return;onAns(inst.mode==='num'?inst.fields.map(()=>''):'\u0000')};
   if(inst.mode==='num'){let focused=$('#n0');document.querySelectorAll('.nin').forEach(x=>{x.addEventListener('focus',()=>focused=x);x.addEventListener('paste',e=>e.preventDefault())});setTimeout(()=>{const x=$('#n0');if(x)x.focus()},50);
     document.querySelectorAll('.key').forEach(k=>k.onclick=()=>{const x=focused;const p=x.selectionStart??x.value.length;x.value=x.value.slice(0,p)+k.dataset.k+x.value.slice(p);x.focus();x.setSelectionRange(p+1,p+1)});
@@ -5045,6 +5252,7 @@ function answer(val,btn){
     if(newM){d.mastered++;SESS.newM++;d.ms=d.ms||{};d.ms[it.s]=(d.ms[it.s]||0)+1}
   }else{r.ng++;schedule(r,'again');SESS.wrong.add(id)}
   if(inst.mode==='draw')kjAfter(CUR.kjr);
+  if(inst.mode==='sk')skAfter(ok?{ok:true}:val==='\u0000'?{ok:false,why:'わからない'}:CUR.skr);
   if(btn){btn.classList.add(ok?'right':'wrong');if(!ok)document.querySelectorAll('.opt').forEach(b=>{if(b.textContent===it.a[0])b.classList.add('right')})}
   if(SESS.rush>=3&&SESS.extraDelay===0){SESS.extraDelay=1500}
   save();
@@ -5154,7 +5362,7 @@ function startExam(sid,subs,unit){
   ST.activeExam={sid,t:Date.now(),unit:isU?unit:null};save();
   studySubj=sid;lastAct=Date.now();examQ();
 }
-function qTime(inst){if(inst.key!==undefined)return 20;return inst.mode==='draw'?60:inst.mode==='num'?120:inst.mode==='type'?60:inst.mode==='tiles'?60:30}
+function qTime(inst){if(inst.key!==undefined)return 20;if(inst.mode==='sk')return inst.g.time;return inst.mode==='draw'?60:inst.mode==='num'?120:inst.mode==='type'?60:inst.mode==='tiles'?60:30}
 let EXT=null;
 function examQ(){
   if(EX.i>=EX.ids.length)return examEnd();
@@ -5170,8 +5378,8 @@ function examQ(){
 function examAnswer(v,why){
   if(CUR.answered)return;CUR.answered=true;clearInterval(EXT);
   const ok=why==='ans'&&judge(CUR.it,CUR.inst,v);
-  const dr=CUR.inst.mode==='draw';
-  EX.res.push({id:CUR.id,ok,why,mode:CUR.inst.mode,q:CUR.inst.q,show:CUR.inst.show,exp:CUR.inst.exp||'',given:why==='ans'?(dr?(CUR.kjr&&CUR.kjr.why||''):Array.isArray(v)?v.join(CUR.inst.mode==='tiles'?' ':', '):v):(why==='time'?'時間切れ':'アプリを離れた'),svg:dr&&(CUR.strokes||[]).length?kjUserSVG(CUR.strokes,why==='ans'?CUR.kjr:null):''});
+  const dr=CUR.inst.mode==='draw',skm=CUR.inst.mode==='sk';
+  EX.res.push({id:CUR.id,ok,why,mode:CUR.inst.mode,q:CUR.inst.q,show:CUR.inst.show,exp:CUR.inst.exp||'',sksvg:skm?skResSVG():'',given:why==='ans'?(skm?(CUR.skr&&CUR.skr.why||''):dr?(CUR.kjr&&CUR.kjr.why||''):Array.isArray(v)?v.join(CUR.inst.mode==='tiles'?' ':', '):v):(why==='time'?'時間切れ':'アプリを離れた'),svg:dr&&(CUR.strokes||[]).length?kjUserSVG(CUR.strokes,why==='ans'?CUR.kjr:null):''});
   const d=day();d.q++;if(ok)d.ok++;
   EX.i++;examQ();
 }
@@ -5196,7 +5404,7 @@ function examFinish(){
    <div class="score"><b>${score}</b>/${res.length}<span>（合格 ${c.pass}問）</span></div>${ptMsg}
    ${pass?'<p>よくがんばりました！テスト前日にもう一度受けて確認しよう。</p>':`<p>あと${c.pass-score}問。まちがえた問題は苦手に入りました。10分休けいして、練習で正解したら再挑戦できます。</p>`}
    <button class="btn primary" id="tos">${sid==='mix'?'ホームへ':SUBJ[sid].name+'へ'}</button></section>
-  ${res.some(r=>!r.ok)?`<h3 class="h3">まちがえた問題</h3><section class="wrongs">${res.filter(r=>!r.ok).map(r=>`<div class="wq"><div class="qq">${qText(r.q)}</div><div class="ga">${r.mode==='draw'?`<div class="kjcmp sm"><div><span class="lbl">あなた</span>${r.svg||'<div class="kjnone">書いていない</div>'}</div><div><span class="lbl">正しい字</span>${kjOrderSVG(ITEM[r.id].K)}</div></div>${r.given?`<span class="ng">${esc(r.given)}</span>`:''}`:`<span class="ng">あなた：${esc(r.given)}</span><span class="ok">正解：${ansHTML(ITEM[r.id],r.show)}</span>`}</div>${expBox(r)}</div>`).join('')}</section>`:''}`);
+  ${res.some(r=>!r.ok)?`<h3 class="h3">まちがえた問題</h3><section class="wrongs">${res.filter(r=>!r.ok).map(r=>`<div class="wq"><div class="qq">${qText(r.q)}</div><div class="ga">${r.mode==='sk'?`<div class="skbox sm">${r.sksvg}</div><span class="ng">${esc(r.given)}</span><span class="ok">正解：${esc(r.show)}</span>`:r.mode==='draw'?`<div class="kjcmp sm"><div><span class="lbl">あなた</span>${r.svg||'<div class="kjnone">書いていない</div>'}</div><div><span class="lbl">正しい字</span>${kjOrderSVG(ITEM[r.id].K)}</div></div>${r.given?`<span class="ng">${esc(r.given)}</span>`:''}`:`<span class="ng">あなた：${esc(r.given)}</span><span class="ok">正解：${ansHTML(ITEM[r.id],r.show)}</span>`}</div>${expBox(r)}</div>`).join('')}</section>`:''}`);
   $('#tos').onclick=()=>sid==='mix'?home():subject(sid);
   afterActivity();
 }
@@ -5218,7 +5426,7 @@ function unitFinish(){
    <div class="score"><b>${score}</b>/${res.length}<span>（合格 ${c.pass}問）</span></div>${ptMsg}
    ${pass?'<p>よくできました！</p>':`<p>あと${c.pass-score}問。まちがえた問題は苦手に入りました。練習してから5分後に再挑戦できます。</p>`}
    <div class="row">${pass?'':`<button class="btn primary" id="prac">この単元を練習する</button>`}<button class="btn ${pass?'primary':''}" id="tos">${SUBJ[sid].name}へ</button>${ORDER3.includes(sid)||sid==='tango'||sid==='kanji'?'<button class="btn" id="tom">今日のメニューへ</button>':''}</div></section>
-  ${res.some(r=>!r.ok)?`<h3 class="h3">まちがえた問題</h3><section class="wrongs">${res.filter(r=>!r.ok).map(r=>`<div class="wq"><div class="qq">${qText(r.q)}</div><div class="ga">${r.mode==='draw'?`<div class="kjcmp sm"><div><span class="lbl">あなた</span>${r.svg||'<div class="kjnone">書いていない</div>'}</div><div><span class="lbl">正しい字</span>${kjOrderSVG(ITEM[r.id].K)}</div></div>${r.given?`<span class="ng">${esc(r.given)}</span>`:''}`:`<span class="ng">あなた：${esc(r.given)}</span><span class="ok">正解：${ansHTML(ITEM[r.id],r.show)}</span>`}</div>${expBox(r)}</div>`).join('')}</section>`:''}`);
+  ${res.some(r=>!r.ok)?`<h3 class="h3">まちがえた問題</h3><section class="wrongs">${res.filter(r=>!r.ok).map(r=>`<div class="wq"><div class="qq">${qText(r.q)}</div><div class="ga">${r.mode==='sk'?`<div class="skbox sm">${r.sksvg}</div><span class="ng">${esc(r.given)}</span><span class="ok">正解：${esc(r.show)}</span>`:r.mode==='draw'?`<div class="kjcmp sm"><div><span class="lbl">あなた</span>${r.svg||'<div class="kjnone">書いていない</div>'}</div><div><span class="lbl">正しい字</span>${kjOrderSVG(ITEM[r.id].K)}</div></div>${r.given?`<span class="ng">${esc(r.given)}</span>`:''}`:`<span class="ng">あなた：${esc(r.given)}</span><span class="ok">正解：${ansHTML(ITEM[r.id],r.show)}</span>`}</div>${expBox(r)}</div>`).join('')}</section>`:''}`);
   $('#tos').onclick=()=>subject(sid);const tm=$('#tom');if(tm)tm.onclick=home;const pr=$('#prac');if(pr)pr.onclick=()=>startPractice(sid,ch);
   afterActivity();
 }
