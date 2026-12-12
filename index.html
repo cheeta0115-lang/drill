@@ -3632,7 +3632,10 @@ function pickRev3(n){
   const due=pool.filter(i=>{const r=ST.items[i.id];return r&&isDue(r,now)}).sort((a,b)=>duePrio(b,now)-duePrio(a,now));
   const fresh=pool.filter(i=>isNew(ST.items[i.id]));
   const later=pool.filter(i=>{const r=ST.items[i.id];return r&&!isNew(r)&&!isDue(r,now)}).sort((a,b)=>ST.items[a.id].due-ST.items[b.id].due);
-  return[...due,...shuffle(fresh),...later].slice(0,n).map(i=>i.id);
+  // 教科ごとに1問ずつ順番に混ぜる（12/7：苦手の多い教科だけで10問が埋まり、理科・社会が出てこなかった）
+  const mix=list=>{const by={};list.forEach(i=>(by[i.s]=by[i.s]||[]).push(i));const q=Object.values(by),out=[];
+    for(let r=0;q.some(a=>a.length);r++)q.forEach(a=>{if(a.length)out.push(a.shift())});return out};
+  return[...mix(due),...mix(shuffle(fresh)),...later].slice(0,n).map(i=>i.id);
 }
 function pickOld(n){
   const now=Date.now(),its=ORDER_OLD.flatMap(s=>SUBJ[s].items);
@@ -3782,11 +3785,11 @@ function p3Session(s){
 function p3Days(n){const t=dkey();return PLAN3.filter(x=>x.d<=t).slice(-n).reverse()}
 function p3Report(){
   const P=P3(),S=sched3();return{days:p3Days(21).map(x=>{const L=dayTasks(x.d);const self=L.filter(y=>SELF.has(y.t.t)&&tDone(y.t,x.d,y.i)).length;return[x.d,L.filter(y=>tDone(y.t,x.d,y.i)).length,L.length,self,daySec(x.d),tmDaySec(x.d)]}),scores:P.scores,tm:tmReport(),
-    lag:{behind:S.behind,behindP:S.behindP,late:S.late,lateP:S.lateP,remain:S.remain,last:S.last},tg:{learned:tgLearned().length,cur:SUBJ.tango?SUBJ.tango.ch[tgCur()]:''},kj:{cur:kjCur()+1},lv:levelReport(),g:{n:gPassedN(),all:SUBJ.g_bunpo?SUBJ.g_bunpo.ch.length:0,cur:SUBJ.g_bunpo?SUBJ.g_bunpo.ch[gCur()]:''}};
+    lag:{behind:S.behind,behindP:S.behindP,late:S.late,lateP:S.lateP,remain:S.remain,last:S.last,added:S.added,all:S.total},tg:{learned:tgLearned().length,cur:SUBJ.tango?SUBJ.tango.ch[tgCur()]:''},kj:{cur:kjCur()+1},lv:levelReport(),g:{n:gPassedN(),all:SUBJ.g_bunpo?SUBJ.g_bunpo.ch.length:0,cur:SUBJ.g_bunpo?SUBJ.g_bunpo.ch[gCur()]:''}};
 }
 function p3ReportHTML(R){
   if(!R||!R.days)return'';
-  const G=R.lag;const lag=G?(G.late?`<p class="warn">⚠ このままだと1/7までに教科書の範囲が終わりません。あと${G.late}単元${G.lateP?`（約${G.lateP}ページ）`:''}おくれ。週末に時間を足すか、ワーク2周目を減らして教科書を先に進めてください。</p>`:G.behind?`<p class="hint">予定より${G.behind}単元${G.behindP?`（約${G.behindP}ページ）`:''}おくれ。あとの日と日曜の取り戻し枠に入れ直し済み（1/7までに終わる計算）。</p>`:'')+(G.remain?`<p class="hint">教科書の残り ${G.remain}単元・終わる見込み ${G.last?mdj(G.last):'—'}（期限 1/7）</p>`:''):'';
+  const G=R.lag;const lag=G?(G.late?`<p class="warn">⚠ おくれた分は1/7までの日に自動で入れ直していますが、1日の上限（平日3単元・土日と冬休み5単元）まで足しても、あと${G.late}単元${G.lateP?`（約${G.lateP}ページ）`:''}入りきりません。単元は「教科書を読んだ」＋「単元テスト合格」で終わりになります。単元テストの合格が増えているか確認してください。</p>`:G.behind?`<p class="hint">予定より${G.behind}単元${G.behindP?`（約${G.behindP}ページ）`:''}おくれ。今日以降のメニューに自動で入れ直し済み${G.added?`（取り戻し${G.added}単元を追加）`:''}で、1/7までに終わる計算です。</p>`:'')+(G.remain?`<p class="hint">教科書の残り ${G.remain}単元${G.all?`（全${G.all}単元・単元テスト合格ずみ ${G.all-G.remain}）`:''}・終わる見込み ${G.last?mdj(G.last):'—'}（期限 1/7）</p>`:''):'';
   const LV=R.lv?`<p><b>今の実力（きびしめ・スマホのテストから）</b><br>英単語 ${R.lv.v?R.lv.v.n+'語 → '+(R.lv.v.lv||'5級より前')+(R.lv.v.next?`（${R.lv.v.next}まであと${R.lv.v.need}語）`:''):'—'}<br>中間テスト予想：${R.lv.p.map(x=>`${x.name} <b class="${x.pt<90?'ng':''}">${x.pt}点</b>（${x.tested}/${x.units}単元）`).join('・')}</p>`:'';
   return`${lag}${LV}${R.tg?`<p class="hint">英単語：覚えた ${R.tg.learned}語・いま「${esc(R.tg.cur)}」／漢字：第${R.kj.cur}回${R.g?`／英文法：合格${R.g.n}/${R.g.all}単元・いま「${esc(R.g.cur)}」`:''}</p>`:''}<p><b>今日のメニューの達成</b></p>${R.days.length?`<div class="tablewrap"><table class="tbl"><thead><tr><th>日付</th><th>できた</th><th>うち自分でチェック</th><th>アプリ</th><th>タイマー</th></tr></thead><tbody>${R.days.map(([k,d,n,s,a,m])=>`<tr><td>${mdj(k)}</td><td class="${d<n?'ngc':''}">${d}/${n}</td><td>${s}</td><td>${a!=null?Math.floor(a/60)+'分':''}</td><td>${m!=null?Math.floor(m/60)+'分':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">まだ記録はありません（11/26から）。</p>'}
   <p class="hint">確認テスト：${T3TEST.map(x=>`第${x.r}回 `+(['数学','英語','理科','社会'].map(n=>R.scores&&R.scores[x.r+':'+n]!=null?`${n}${R.scores[x.r+':'+n]}`:'').filter(Boolean).join('・')||'未入力')).join('　')}</p><p><b>集中タイマー（紙の勉強）</b></p>${tmReportHTML(R.tm)}`;
@@ -3823,24 +3826,27 @@ function sched3(){
   const all=[];PLAN3.forEach(x=>x.k.forEach(t=>{if(t.t==='new'&&!(SUBJ[t.s].hide||[]).includes(t.c))all.push({s:t.s,c:t.c,d:x.d})}));
   const doneT=[],rest=[];
   all.forEach(ch=>{const a=chunkDoneAt(ch.s,ch.c);if(!a)rest.push(ch);else if(dkey(new Date(a))===today)doneT.push(ch)});
-  const behindL=rest.filter(ch=>ch.d<today);let budget=behindL.length;
-  const map={};let q=[...doneT,...rest];let last=null;
-  for(const x of PLAN3){
-    if(x.d<today)continue;
-    const chk=P3().chk[x.d]||{};
-    const nNew=x.k.filter(t=>t.t==='new').length;
-    const wIdx=x.k.map((t,i)=>(t.t==='w2'||t.t==='w3')&&!chk[i]?i:-1).filter(i=>i>=0);
-    let cap=nNew||wIdx.length,extra=0;
-    if(q.length&&parseD(x.d).getDay()===0&&budget>0&&x.d<=NEWEND&&cap){extra=Math.min(2,budget);budget-=extra}
-    if(x.d===today)cap=Math.max(cap+extra,doneT.length);else cap+=extra;
-    const got=q.splice(0,cap);
-    map[x.d]={got,extra,drop:nNew?[]:wIdx.slice(0,got.length)};
-    if(got.length)last=x.d;
+  const behindL=rest.filter(ch=>ch.d<today);
+  // 12/12 保護者「おくれた分は自動で期限内に割り振ってほしい」→ 1/7までに入りきらないときは、
+  // 1/7までの日に1単元ずつ足していく（足した数が少ない日から・土日と冬休みは多めにOK）。水曜・テストの日・元日〜1/3は足さない。
+  // 1日の教科書の単元は 平日3つ・土日と冬休み5つまで。それでも入らないときだけ警告。
+  const days=PLAN3.filter(x=>x.d>=today).map(x=>{const chk=P3().chk[x.d]||{};const nNew=x.k.filter(t=>t.t==='new').length;
+    const wIdx=x.k.map((t,i)=>(t.t==='w2'||t.t==='w3')&&!chk[i]?i:-1).filter(i=>i>=0);const wd=parseD(x.d).getDay();
+    const big=wd===0||wd===6||(x.d>='2026-12-25'&&x.d<=NEWEND);const base=nNew||wIdx.length;
+    return{x,nNew,wIdx,base,add:0,room:x.d!==today&&x.d<=NEWEND&&base?Math.max(0,(big?5:3)-base):0,w:big?2:1}});
+  const run=()=>{const q=[...doneT,...rest];const map={};let last=null;
+    days.forEach(D=>{let cap=D.base+D.add;if(D.x.d===today)cap=Math.max(cap,doneT.length);
+      const got=q.splice(0,cap);map[D.x.d]={got,extra:Math.min(D.add,got.length),drop:D.nNew?[]:D.wIdx.slice(0,got.length)};if(got.length)last=D.x.d});
+    const late=[];Object.keys(map).forEach(d=>{if(d>NEWEND)map[d].got.forEach(ch=>late.push(ch))});
+    return{map,last,late:[...late,...q]}};
+  let R=run();
+  while(R.late.length){
+    let best=null;days.forEach(D=>{if(D.add<D.room&&(!best||D.add/D.w<best.add/best.w))best=D});
+    if(!best)break;best.add++;R=run();
   }
-  const late=[];Object.keys(map).forEach(d=>{if(d>NEWEND)map[d].got.forEach(ch=>late.push(ch))});
-  const left=q; // どこにも入らなかった分
   const sum=L=>L.reduce((a,ch)=>a+pagesOf(ch.s,ch.c),0);
-  SC3={sig,map,last,behind:behindL.length,behindP:sum(behindL),late:late.length+left.length,lateP:sum(late)+sum(left),remain:rest.length};
+  const added=days.reduce((a,D)=>a+D.add,0);
+  SC3={sig,map:R.map,last:R.last,behind:behindL.length,behindP:sum(behindL),late:R.late.length,lateP:sum(R.late),remain:rest.length,added,total:all.length};
   return SC3;
 }
 // その日のメニュー（今日から先は振り分け直したもの、過去は予定どおり）
@@ -3858,14 +3864,16 @@ function dayMin(k){
   const pl=plan3(k);if(!pl)return 0;if(k<dkey())return pl.m;
   const L=dayTasks(k),nNew=pl.k.filter(t=>t.t==='new').length,now=L.filter(x=>x.t.t==='new').length;
   const repl=(sched3().map[k]||{drop:[]}).drop.length;
-  return Math.max(30,pl.m+(now-nNew-repl)*15+(nNew&&!now&&L.every(x=>x.t.t!=='w1')?-20:0));
+  // 今日のぶん：やる問題がなくて自動で✓になる「まちがえた問題」「出し直し」は時間に入れない（12/12 見積もりが長すぎた）
+  const free=k===dkey()?L.filter(x=>(x.t.t==='miss'&&!mistakeItems(ORDER3).length)||(x.t.t==='rev'&&!studied3().length)).reduce((a,x)=>a+tInfo(x.t,k).min,0):0;
+  return Math.max(30,pl.m+(now-nNew-repl)*15+(nNew&&!now&&L.every(x=>x.t.t!=='w1')?-20:0)-free);
 }
 function lagHTML(forParent){
   const S=sched3();if(dkey()>NEWEND&&!S.remain)return'';
   const pg=(n,p)=>`${n}単元${p?`（教科書 約${p}ページ）`:''}`;
   let h='';
-  if(S.late)h+=`<p class="warn lag">⚠ このままだと1/7までに範囲が終わりません。あと${pg(S.late,S.lateP)}おくれています。${forParent?'週末に時間を足すか、ワーク2周目を減らして教科書を先に進めてください。':'日曜日の取り戻し枠でがんばろう。おうちの人にも相談しよう。'}</p>`;
-  else if(S.behind)h+=`<p class="hint lag">予定より${pg(S.behind,S.behindP)}おくれています。今日以降のメニューと日曜日の取り戻し枠に入れ直しました（1/7までには終わる計算です）。</p>`;
+  if(S.late)h+=`<p class="warn lag">⚠ おくれた分を1/7までの日に自動で入れ直しましたが、1日の上限（平日3単元・土日と冬休み5単元）まで足しても、あと${pg(S.late,S.lateP)}入りきりません。${forParent?'単元は「教科書を読んだ」＋「単元テスト合格」で終わりになります。まずは毎日の単元テスト合格を確認してください。':'単元テストに合格すると終わりになるよ。おうちの人にも相談しよう。'}</p>`;
+  else if(S.behind)h+=`<p class="hint lag">予定より${pg(S.behind,S.behindP)}おくれています。今日以降のメニュー${S.added?`（${S.added}単元ぶん「取り戻し」を追加）`:''}に自動で入れ直しました（1/7までに終わる計算です）。</p>`;
   if(forParent&&S.remain)h+=`<p class="hint">教科書の残り：${S.remain}単元。今のペースだと終わるのは <b>${S.last?mdj(S.last):'—'}</b> ごろ（期限 1/7）。</p>`;
   return h;
 }
@@ -4062,23 +4070,30 @@ function camView(meta,done){
   <section class="card"><p><b>${esc(meta.title||'やったページ')}</b></p>
    <div class="camw"><video id="cv" playsinline autoplay muted></video><img id="cimg" alt="" hidden></div>
    <p class="hint" id="cmsg">ワークのページ全体がうつるように、まっすぐ上から撮ろう。</p>
-   <div class="row" id="cbefore"><button class="btn primary big" id="cshot" disabled>📷 撮る</button></div>
-   <div class="row" id="cafter" hidden><button class="btn" id="cre">撮り直す</button><button class="btn primary" id="cok">これで提出</button></div>
+   <div class="row" id="cbefore"><button class="btn primary big" id="cshot" disabled>📷 撮る</button><button class="btn big" id="cpick">🖼 写真をえらぶ</button></div>
+   <input type="file" id="cfile" accept="image/*" hidden>
+   <div class="row" id="cafter" hidden><button class="btn" id="cre">やり直す</button><button class="btn primary" id="cok">これで提出</button></div>
    ${meta.req?'<p class="hint">ワークは写真を提出すると✓がつきます。</p>':''}</section>`);
   const v=$('#cv'),img=$('#cimg'),msg=$('#cmsg');let data='';const show=(el,on)=>{el.hidden=!on;el.style.display=on?'':'none'};show(img,0);show($('#cafter'),0);
   $('#back').onclick=()=>{camStop();home()};
-  const start=()=>{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='この画面ではカメラが使えません。アプリ（Android）で撮ってください。';return}
+  const start=()=>{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='この画面ではカメラが使えません。スマホのカメラで撮ってから「🖼 写真をえらぶ」で提出してね。';return}
     navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})
       .then(st=>{CAM=st;v.srcObject=st;$('#cshot').disabled=false})
-      .catch(()=>{msg.textContent='カメラが使えません。カメラの使用を「許可」してください（スマホの設定 → アプリ → ドリル → 権限 → カメラ）。'})};
+      .catch(()=>{msg.textContent='この画面のカメラが使えません。スマホのカメラで撮ってから「🖼 写真をえらぶ」で提出してね。'})};
   start();
-  $('#cshot').onclick=()=>{
-    const W=v.videoWidth,H=v.videoHeight;if(!W)return;const k=Math.min(1,1280/Math.max(W,H));
-    const c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);const g=c.getContext('2d');g.drawImage(v,0,0,c.width,c.height);
+  // 撮った写真・えらんだ写真を小さくして日時を入れる
+  const finish=(src,W,H)=>{if(!W)return;const k=Math.min(1,1280/Math.max(W,H));
+    const c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);const g=c.getContext('2d');g.drawImage(src,0,0,c.width,c.height);
     const d=new Date(),stamp=`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}  ${meta.title||''}`;const fs=Math.max(16,Math.round(c.width/40));
     g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,c.height-fs*1.8,c.width,fs*1.8);g.fillStyle='#fff';g.font=`bold ${fs}px sans-serif`;g.fillText(stamp,fs*.6,c.height-fs*.6);
     data=c.toDataURL('image/jpeg',.7);img.src=data;show(img,1);show(v,0);camStop();show($('#cbefore'),0);show($('#cafter'),1);
   };
+  $('#cshot').onclick=()=>finish(v,v.videoWidth,v.videoHeight);
+  // カメラが使えない端末のために、スマホのカメラで撮った写真をえらんでも提出できる（12/7 保護者OK）
+  const fi=$('#cfile');$('#cpick').onclick=()=>{fi.value='';fi.click()};
+  fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();
+    im.onload=()=>{finish(im,im.naturalWidth,im.naturalHeight);URL.revokeObjectURL(u)};
+    im.onerror=()=>{msg.textContent='この写真は読みこめませんでした。別の写真をえらんでね。';URL.revokeObjectURL(u)};im.src=u};
   $('#cre').onclick=()=>{data='';show(img,0);show(v,1);show($('#cbefore'),1);show($('#cafter'),0);$('#cshot').disabled=true;start()};
   $('#cok').onclick=()=>{if(!data)return;
     const id='p'+Date.now().toString(36),t=Date.now();let q=phQ();q.push({id,t,title:meta.title||'',img:data});
