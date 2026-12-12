@@ -3796,7 +3796,7 @@ function nextTest3(){const t=dkey();for(const x of T3TEST){if(x.d[1]>=t)return x
 function taskRow(t,k,i,od,cat){
   const f=tInfo(t,k),done=tDone(t,k,i),self=SELF.has(t.t)&&!isSocW(t);
   return`<li class="mt ${done?'done':''} ${f.color?'c-'+f.color:''}"><button class="mtb" data-mk="${k}" data-mi="${i}">
-    <span class="mck">${done?'✓':self?'□':'○'}</span><span class="mbody"><span class="msub">${esc(f.sub)}${od?` <em>${mdj(od)}の分</em>`:''}${cat?' <em>取り戻し</em>':''}<small>${f.min?`約${rnd5(f.min*paceR(k))}分`:''}</small></span><b class="mtt">${esc(f.title)}</b><span class="mhow">${esc(f.how)}</span></span></button>${TMT.has(t.t)&&!isSocW(t)&&k===dkey()&&!done&&!(ST.p3&&ST.p3.run)?`<button class="tmb" data-tk="${k}|${i}" >⏱ タイマーで始める</button>`:''}</li>`;
+    <span class="mck">${done?'✓':self?'□':'○'}</span><span class="mbody"><span class="msub">${esc(f.sub)}${od?` <em>${mdj(od)}の分</em>`:''}${cat?' <em>取り戻し</em>':''}<small>${f.min?`約${f.min}分`:''}</small></span><b class="mtt">${esc(f.title)}</b><span class="mhow">${esc(f.how)}</span></span></button>${TMT.has(t.t)&&!isSocW(t)&&k===dkey()&&!done&&!(ST.p3&&ST.p3.run)?`<button class="tmb" data-tk="${k}|${i}" >⏱ タイマーで始める</button>`:''}</li>`;
 }
 function menuPanel(){
   const today=dkey();let pl=plan3(today),pre='';
@@ -3961,21 +3961,7 @@ function dayTasks(k){
   const keepW1=nw.some(x=>!SOC.has(x.t.s))||!!(P3().chk[k]||{})[base.findIndex(x=>x.t.t==='w1')];
   return[...nw,...rest.filter(x=>x.t.t!=='w1'||keepW1)];
 }
-// 12/12 保護者「土日2時間と出るけど1時間くらいで終わってる」→ 目安は直近2週間の実際の時間（アプリ＋タイマー）に合わせる。
-// 平日と土日・冬休みで別々に、メニューをほぼ全部やった日の「実際÷予定」を出す（2日分以上あるときだけ。0.4〜1倍）。
-let PACE=null;
-function paceR(k){
-  const today=dkey();if(!PACE||PACE.d!==today){PACE={d:today,r:{}};
-    const big=d=>{const w=parseD(d).getDay();return w===0||w===6||(d>='2026-12-25'&&d<='2027-01-07')};
-    [0,1].forEach(b=>{let a=0,m=0,n=0;PLAN3.filter(x=>x.d<today&&x.d>=tminus(today,14)&&x.m>0&&+big(x.d)===b).forEach(x=>{
-      const L=dayTasks(x.d);if(!L.length)return;const dn=L.filter(y=>tDone(y.t,x.d,y.i)).length;const act=daySec(x.d)+tmDaySec(x.d);
-      if(dn<L.length-1||act<600)return;a+=act/60;m+=x.m;n++});
-      PACE.r[b]=n>=2?Math.min(1,Math.max(.4,a/m)):1})}
-  const w=parseD(k).getDay();return PACE.r[+(w===0||w===6||(k>='2026-12-25'&&k<='2027-01-07'))];
-}
-const rnd5=v=>Math.max(5,Math.round(v/5)*5);
-function dayMin(k){return rnd5(dayMin0(k)*paceR(k))}
-function dayMin0(k){
+function dayMin(k){
   const pl=plan3(k);if(!pl)return 0;if(k<dkey())return pl.m;
   const L=dayTasks(k),nNew=pl.k.filter(t=>t.t==='new').length,now=L.filter(x=>x.t.t==='new').length;
   const repl=(sched3().map[k]||{drop:[]}).drop.length;
