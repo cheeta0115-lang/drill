@@ -3754,6 +3754,7 @@ function tDone(t,k,i){
     case'kanji':return sesN(k,'kanji')>=1;
     case'tango':{const ps=tgPassDays();return new Set(ps.filter(e=>dkey(new Date(e.t))===k).map(e=>e.ch)).size>=(t.n||1)&&(sesN(k,'tango')>=1||!ps.some(e=>dkey(new Date(e.t))<k))}
     case'gram':return(ST.utests||[]).some(e=>e.s==='g_bunpo'&&e.pass&&dkey(new Date(e.t))===k)&&(sesN(k,'gram')>=1||!(ST.utests||[]).some(e=>e.s==='g_bunpo'&&e.pass&&dkey(new Date(e.t))<k))||gPassedN()===(SUBJ.g_bunpo?SUBJ.g_bunpo.ch.length:0);
+    case'fill':return fillLeft(k)<=0;
     case'tango5':return sesN(k,'tango')>=1||!tgPassDays().some(e=>dkey(new Date(e.t))<=k);
     case'mock':return(ST.utests||[]).concat(ST.exams).some(e=>e.pass&&ORDER3.includes(e.s)&&dkey(new Date(e.t))===k);
     default:return!!(P.chk[k]||{})[i];
@@ -3784,6 +3785,7 @@ function tInfo(t,k){
     case'kanji':{const u=kjCur(),w=kjMode(k);return{sub:'漢字',color:'kokugo',title:`第${u+1}回の${w==='kw'?'書き':'読み'}（10問）`,how:'1回終えると✓。30字おぼえたら漢字コーナーで単元テスト',min:5}}
     case'tango':{const S=SUBJ.tango;return{sub:'英単語',color:'eigo',title:`出し直し → 次の${(t.n||1)*15}語（${S?S.ch[tgCur()].replace(/（.*$/,''):''}${t.n>1?'から2回分':''}）`,how:t.n>1?'出し直し15語 → 15語を覚えてテスト合格 → もう15語も同じように。2回合格で✓':'出し直し15語 → 15語を覚える → テスト合格で✓',min:t.n>1?20:10}}
     case'gram':{const S=SUBJ.g_bunpo;return{sub:'英文法',color:'eigo',title:S?S.ch[gCur()]:'英文法',how:'出し直し10問 → ルールを読む → 練習 → 単元テスト合格で✓',min:15}}
+    case'fill':{const r=fillLeft(k),w=weakUnits()[0];return{sub:'仕上げ',title:r?`目安の${fillTarget(k)}分まで、苦手なところを練習（あと${r}分）`:`目安の${fillTarget(k)}分に届きました`,how:`${w?'単元テストの点が低い単元から自動で選びます（いまは '+SUBJ[w.s].name+'）。':'忘れかけた問題・まちがえた問題から自動で選びます。'}手が止まっている時間は数えません。アプリとタイマーの合計が目安に届くと✓`,min:r}}
     case'tango5':return{sub:'英単語',color:'eigo',title:'覚えた単語の出し直し（15語）',how:'テスト前は復習だけ。1回終えると✓',min:5};
     case'final':return{sub:'前日',title:'印のついた問題だけ全教科さっと見直し → 早く寝る',how:'自分で✓',min:60};
   }
@@ -3796,7 +3798,7 @@ function nextTest3(){const t=dkey();for(const x of T3TEST){if(x.d[1]>=t)return x
 function taskRow(t,k,i,od,cat){
   const f=tInfo(t,k),done=tDone(t,k,i),self=SELF.has(t.t)&&!isSocW(t);
   return`<li class="mt ${done?'done':''} ${f.color?'c-'+f.color:''}"><button class="mtb" data-mk="${k}" data-mi="${i}">
-    <span class="mck">${done?'✓':self?'□':'○'}</span><span class="mbody"><span class="msub">${esc(f.sub)}${od?` <em>${mdj(od)}の分</em>`:''}${cat?' <em>取り戻し</em>':''}<small>${f.min?`約${rnd5(f.min*paceR(k))}分`:''}</small></span><b class="mtt">${esc(f.title)}</b><span class="mhow">${esc(f.how)}</span></span></button>${TMT.has(t.t)&&!isSocW(t)&&k===dkey()&&!done&&!(ST.p3&&ST.p3.run)?`<button class="tmb" data-tk="${k}|${i}" >⏱ タイマーで始める</button>`:''}</li>`;
+    <span class="mck">${done?'✓':self?'□':'○'}</span><span class="mbody"><span class="msub">${esc(f.sub)}${od?` <em>${mdj(od)}の分</em>`:''}${cat?' <em>取り戻し</em>':''}<small>${f.min?`約${f.min}分`:''}</small></span><b class="mtt">${esc(f.title)}</b><span class="mhow">${esc(f.how)}</span></span></button>${TMT.has(t.t)&&!isSocW(t)&&k===dkey()&&!done&&!(ST.p3&&ST.p3.run)?`<button class="tmb" data-tk="${k}|${i}" >⏱ タイマーで始める</button>`:''}</li>`;
 }
 function menuPanel(){
   const today=dkey();let pl=plan3(today),pre='';
@@ -3830,6 +3832,7 @@ function taskTap(k,i,back){back=back||home;
   if(t.t==='kanji')return startPractice('kanji',kjCur(),kjMode(today));
   if(t.t==='tango')return tangoView();
   if(t.t==='gram')return grammarView();
+  if(t.t==='fill')return fillGo();
   if(t.t==='tango5'){if(!tgLearned().length)return tip3('まだ覚えた単語がありません。');return startPractice('tango',null,'tr')}
   if(t.t==='mock'){const s=ORDER3.find(s=>examState(s).ok)||ORDER3[0];return subject(s)}
   if(isSocW(t))return startPractice(t.s,null);
@@ -3959,29 +3962,35 @@ function dayTasks(k){
   const nw=m.got.map((ch,j)=>({t:{t:'new',s:ch.s,c:ch.c},i:'n'+j,from:ch.d<k?ch.d:null,catch:j>=m.got.length-m.extra&&m.extra>0}));
   const rest=base.filter(x=>x.t.t!=='new'&&!m.drop.includes(x.i));
   const keepW1=nw.some(x=>!SOC.has(x.t.s))||!!(P3().chk[k]||{})[base.findIndex(x=>x.t.t==='w1')];
-  return[...nw,...rest.filter(x=>x.t.t!=='w1'||keepW1)];
+  return withFill(k,[...nw,...rest.filter(x=>x.t.t!=='w1'||keepW1)]);
 }
-// 12/12 保護者「土日2時間と出るけど1時間くらいで終わってる」→ 目安は直近2週間の実際の時間（アプリ＋タイマー）に合わせる。
-// 平日と土日・冬休みで別々に、メニューをほぼ全部やった日の「実際÷予定」を出す（2日分以上あるときだけ。0.4〜1倍）。
-let PACE=null;
-function paceR(k){
-  const today=dkey();if(!PACE||PACE.d!==today){PACE={d:today,r:{}};
-    const big=d=>{const w=parseD(d).getDay();return w===0||w===6||(d>='2026-12-25'&&d<='2027-01-07')};
-    [0,1].forEach(b=>{let a=0,m=0,n=0;PLAN3.filter(x=>x.d<today&&x.d>=tminus(today,14)&&x.m>0&&+big(x.d)===b).forEach(x=>{
-      const L=dayTasks(x.d);if(!L.length)return;const dn=L.filter(y=>tDone(y.t,x.d,y.i)).length;const act=daySec(x.d)+tmDaySec(x.d);
-      if(dn<L.length-1||act<600)return;a+=act/60;m+=x.m;n++});
-      PACE.r[b]=n>=2?Math.min(1,Math.max(.4,a/m)):1})}
-  const w=parseD(k).getDay();return PACE.r[+(w===0||w===6||(k>='2026-12-25'&&k<='2027-01-07'))];
+// ---------- 仕上げ（12/12 保護者「実際の時間が目安に合うように。レベルに合わせて」） ----------
+// メニューを早く終えても、その日の目安の時間（アプリ＋タイマー）になるまで「仕上げ」の練習を出す。
+// 中身は亮太のレベルに合わせて、単元テストの点が低い（まだ合格していない）単元から。手が止まっている時間は数えない。
+const FILL_FROM='2026-12-13';
+function withFill(k,L){const pl=plan3(k);if(k<FILL_FROM||!pl||!pl.m||L.some(x=>x.t.t==='test'||x.t.t==='final'))return L;return[...L,{t:{t:'fill'},i:'fill'}]}
+function fillTarget(k){return dayMin(k)}
+function fillLeft(k){return Math.max(0,Math.ceil(fillTarget(k)-(daySec(k)+tmDaySec(k))/60))}
+// 苦手な単元：勉強した単元のうち、いちばん新しい単元テストの点が低い順（不合格・未テストが先）
+function weakUnits(){const P=P3(),out=[];
+  ORDER3.forEach(s=>{const S=SUBJ[s];if(!S||!S.items)return;[...new Set(S.items.map(i=>i.ch))].forEach(c=>{
+    const studied=P.read[s+':'+c]||(ST.utests||[]).some(e=>e.s===s&&e.ch===c)||S.items.some(i=>i.ch===c&&ST.items[i.id]&&ST.items[i.id].ok+ST.items[i.id].ng>0);
+    if(!studied)return;const e=utLatest(s,c),pct=e?e.score/e.total:0,ok=utPassed(s,c);
+    const ng=S.items.filter(i=>i.ch===c&&ST.items[i.id]&&ST.items[i.id].ng>0).length;
+    out.push({s,c,v:(ok?1:0)+pct-ng*.02+Math.random()*.05})})});
+  return out.sort((a,b)=>a.v-b.v)}
+function fillGo(){
+  const due=studied3().filter(i=>isDue(ST.items[i.id],Date.now())).length;
+  if(due>=10)return startPractice('all',null,'rev3'); // 忘れかけた問題がたまっていたら先に出し直し
+  const w=weakUnits();if(w.length){const x=w[0];tip3(`${SUBJ[x.s].name}「${String(SUBJ[x.s].ch[x.c]).replace(/^p\.\S+\s*/,'')}」を練習しよう`);return startPractice(x.s,x.c)}
+  if(mistakeItems(ORDER3).length)return startPractice('all',null,'mistakes');
+  return startPractice('old',null,'old');
 }
-const rnd5=v=>Math.max(5,Math.round(v/5)*5);
-function dayMin(k){return rnd5(dayMin0(k)*paceR(k))}
-function dayMin0(k){
+function dayMin(k){
   const pl=plan3(k);if(!pl)return 0;if(k<dkey())return pl.m;
   const L=dayTasks(k),nNew=pl.k.filter(t=>t.t==='new').length,now=L.filter(x=>x.t.t==='new').length;
   const repl=(sched3().map[k]||{drop:[]}).drop.length;
-  // 今日のぶん：やる問題がなくて自動で✓になる「まちがえた問題」「出し直し」は時間に入れない（12/12 見積もりが長すぎた）
-  const free=k===dkey()?L.filter(x=>(x.t.t==='miss'&&!mistakeItems(ORDER3).length)||(x.t.t==='rev'&&!studied3().length)).reduce((a,x)=>a+tInfo(x.t,k).min,0):0;
-  return Math.max(30,pl.m+(now-nNew-repl)*15+(nNew&&!now&&L.every(x=>x.t.t!=='w1')?-20:0)-free);
+  return Math.max(30,pl.m+(now-nNew-repl)*15+(nNew&&!now&&L.every(x=>x.t.t!=='w1')?-20:0));
 }
 function lagHTML(forParent){
   const S=sched3();if(dkey()>NEWEND&&!S.remain)return'';
