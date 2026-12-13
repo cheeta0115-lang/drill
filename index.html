@@ -313,6 +313,7 @@ header.top:not(.home-top),header.qtop{position:sticky;top:0;z-index:40;backgroun
 .sktool.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
 .skmsg{min-height:2.8em;text-align:center;max-width:460px}
 .ga .skbox{margin:4px 0}
+.exskip{margin:18px 0 8px;text-align:center}.exskip .btn{width:100%;opacity:.85}.exskip .hint{margin:6px 0 0;font-size:13px}
 </style>
 </head><body><div id="app"></div><script>
 // ===== 問題データ =====
@@ -5745,8 +5746,10 @@ function examQ(){
   const lim=qTime(CUR.inst);CUR.deadline=Date.now()+lim*1000;
   setView(`<header class="qtop exam"><span class="tag">${EX.unit!=null?'単元テスト':(EX.sid==='mix'||EX.sid==='shiage')?SUBJ[it.s].name:'模試'}</span><div class="prog"><i style="width:${EX.i/EX.ids.length*100}%"></i></div><span class="clock">${EX.i+1}/${EX.ids.length}</span></header>
   <div class="timer"><i id="tbar"></i><span id="tsec">${lim}</span></div>
-  <section class="card q"><div class="stage">${stageLabel(CUR.inst.mode)}</div>${CUR.it.fig?`<div class="figw">${CUR.it.fig}</div>`:''}<div class="qtext">${CUR.inst.qh||qText(CUR.inst.q)}</div><div id="inp">${inputHTML(CUR.inst,'exam')}</div></section>`);
+  <section class="card q"><div class="stage">${stageLabel(CUR.inst.mode)}</div>${CUR.it.fig?`<div class="figw">${CUR.it.fig}</div>`:''}<div class="qtext">${CUR.inst.qh||qText(CUR.inst.q)}</div><div id="inp">${inputHTML(CUR.inst,'exam')}</div></section>
+  <div class="exskip"><button class="btn" type="button" id="exskip">分からない → 次の問題へ</button><p class="hint">とばした問題は不正解になります。答えと解説はテストのあとに見られます。</p></div>`);
   bindInput((v)=>examAnswer(v,'ans'),true);
+  $('#exskip').onclick=()=>{if(CUR&&!CUR.answered)examAnswer(null,'skip')};
   clearInterval(EXT);const tb=$('#tbar');
   EXT=setInterval(()=>{const left=Math.max(0,CUR.deadline-Date.now());tb.style.width=(left/(lim*1000)*100)+'%';$('#tsec').textContent=Math.ceil(left/1000);if(left<=0)examAnswer(null,'time')},250);
 }
@@ -5754,7 +5757,7 @@ function examAnswer(v,why){
   if(CUR.answered)return;CUR.answered=true;clearInterval(EXT);
   const ok=why==='ans'&&judge(CUR.it,CUR.inst,v);
   const dr=CUR.inst.mode==='draw',skm=CUR.inst.mode==='sk';
-  EX.res.push({id:CUR.id,ok,why,mode:CUR.inst.mode,q:CUR.inst.q,show:CUR.inst.show,exp:CUR.inst.exp||'',sksvg:skm?skResSVG():'',given:why==='ans'?(skm?(CUR.skr&&CUR.skr.why||''):dr?(CUR.kjr&&CUR.kjr.why||''):Array.isArray(v)?v.join(CUR.inst.mode==='tiles'?' ':', '):v):(why==='time'?'時間切れ':'アプリを離れた'),svg:dr&&(CUR.strokes||[]).length?kjUserSVG(CUR.strokes,why==='ans'?CUR.kjr:null):''});
+  EX.res.push({id:CUR.id,ok,why,mode:CUR.inst.mode,q:CUR.inst.q,show:CUR.inst.show,exp:CUR.inst.exp||'',sksvg:skm?skResSVG():'',given:why==='ans'?(skm?(CUR.skr&&CUR.skr.why||''):dr?(CUR.kjr&&CUR.kjr.why||''):Array.isArray(v)?v.join(CUR.inst.mode==='tiles'?' ':', '):v):(why==='time'?'時間切れ':why==='skip'?'分からない（とばした）':'アプリを離れた'),svg:dr&&(CUR.strokes||[]).length?kjUserSVG(CUR.strokes,why==='ans'?CUR.kjr:null):''});
   const d=day();d.q++;if(ok)d.ok++;
   EX.i++;examQ();
 }
