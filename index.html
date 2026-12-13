@@ -4290,7 +4290,9 @@ function pickRev3(n){
   // 教科ごとに1問ずつ順番に混ぜる（12/7：苦手の多い教科だけで10問が埋まり、理科・社会が出てこなかった）
   const mix=list=>{const by={};list.forEach(i=>(by[i.s]=by[i.s]||[]).push(i));const q=Object.values(by),out=[];
     for(let r=0;q.some(a=>a.length);r++)q.forEach(a=>{if(a.length)out.push(a.shift())});return out};
-  return[...mix(due),...mix(shuffle(fresh)),...later].slice(0,n).map(i=>i.id);
+  const note=shuffle(pool.filter(i=>mnHas(i.id))).slice(0,4); // まちがいノートの問題を先に（最大4問）
+  const ns=new Set(note.map(i=>i.id)),nf=a=>a.filter(i=>!ns.has(i.id));
+  return[...note,...mix(nf(due)),...mix(shuffle(nf(fresh))),...nf(later)].slice(0,n).map(i=>i.id);
 }
 function pickOld(n){
   const now=Date.now(),its=ORDER_OLD.flatMap(s=>SUBJ[s].items);
@@ -4309,6 +4311,9 @@ function tDone(t,k,i){
     case'tango':{const ps=tgPassDays();return new Set(ps.filter(e=>dkey(new Date(e.t))===k).map(e=>e.ch)).size>=(t.n||1)&&(sesN(k,'tango')>=1||!ps.some(e=>dkey(new Date(e.t))<k))}
     case'gram':return(ST.utests||[]).some(e=>e.s==='g_bunpo'&&e.pass&&dkey(new Date(e.t))===k)&&(sesN(k,'gram')>=1||!(ST.utests||[]).some(e=>e.s==='g_bunpo'&&e.pass&&dkey(new Date(e.t))<k))||gPassedN()===(SUBJ.g_bunpo?SUBJ.g_bunpo.ch.length:0);
     case'fill':return shPassed(k);
+    case'yo':return yoGroupDone(k,yoOn(k));
+    case'yw':return sesN(k,'yw')>=2||(k===dkey()&&!yoPickWeak(1).length);
+    case'note':return sesN(k,'note')>=1;
     case'tango5':return sesN(k,'tango')>=1||!tgPassDays().some(e=>dkey(new Date(e.t))<=k);
     case'mock':return(ST.utests||[]).concat(ST.exams).some(e=>e.pass&&ORDER3.includes(e.s)&&dkey(new Date(e.t))===k);
     default:return!!(P.chk[k]||{})[i];
@@ -4340,6 +4345,9 @@ function tInfo(t,k){
     case'tango':{const S=SUBJ.tango;return{sub:'英単語',color:'eigo',title:`出し直し → 次の${(t.n||1)*15}語（${S?S.ch[tgCur()].replace(/（.*$/,''):''}${t.n>1?'から2回分':''}）`,how:t.n>1?'出し直し15語 → 15語を覚えてテスト合格 → もう15語も同じように。2回合格で✓':'出し直し15語 → 15語を覚える → テスト合格で✓',min:t.n>1?20:10}}
     case'gram':{const S=SUBJ.g_bunpo;return{sub:'英文法',color:'eigo',title:S?S.ch[gCur()]:'英文法',how:'出し直し10問 → ルールを読む → 練習 → 単元テスト合格で✓',min:15}}
     case'fill':{const n=shSize(k),m=shLock();return{sub:'仕上げ',title:`仕上げテスト（${n}問・中1の最初から今日やったところまで）`,how:shPassed(k)?'合格！今日のメニュー完了':`8割で合格→メニュー完了。1回目で合格★3pt（9割以上+1pt）・再挑戦で合格★2pt${m?`。再挑戦まであと${m}分`:''}`,min:n===30?25:15}}
+    case'yo':{const o=yoOn(k);return{sub:'予想模試',title:o?`確認テスト第${o.r}回の予想模試（${YK_G[o.g].join('→')}・1教科${YK_N}問${YK_SEC/60}分）`:'予想模試',how:o&&yoGroupDone(k,o)?'完了！':'本番と同じ順で1教科ずつ。6割以上で✓。今日は仕上げテストの代わり。1回目で2教科とも✓なら★3pt（9割以上+1pt）',min:20}}
+    case'yw':{const W=yoWeak(k);return{sub:'苦手単元',title:`予想模試で点を落とした単元（${yoWeakTxt(W)}）10問×2回`,how:'確認テストの日まで、出し直しの代わりに練習。2回終えると✓',min:15}}
+    case'note':{const g=noteNightGroups(k)||[];return{sub:'前日の夜',title:`まちがいノート総ざらい（明日の${g.length>4?'全教科':g.join('・')}・最大30問）`,how:'自動採点。1回終えると✓',min:10}}
     case'tango5':return{sub:'英単語',color:'eigo',title:'覚えた単語の出し直し（15語）',how:'テスト前は復習だけ。1回終えると✓',min:5};
     case'final':return{sub:'前日',title:'印のついた問題だけ全教科さっと見直し → 早く寝る',how:'自分で✓',min:60};
   }
@@ -4387,6 +4395,9 @@ function taskTap(k,i,back){back=back||home;
   if(t.t==='tango')return tangoView();
   if(t.t==='gram')return grammarView();
   if(t.t==='fill')return fillGo();
+  if(t.t==='yo')return yoView();
+  if(t.t==='note')return noteGo('night');
+  if(t.t==='yw'){if(!yoPickWeak(1).length)return tip3('練習する問題がありません（✓あつかい）。');return startPractice('all',null,'yw')}
   if(t.t==='tango5'){if(!tgLearned().length)return tip3('まだ覚えた単語がありません。');return startPractice('tango',null,'tr')}
   if(t.t==='mock'){const s=ORDER3.find(s=>examState(s).ok)||ORDER3[0];return subject(s)}
   if(isSocW(t))return startPractice(t.s,null);
@@ -4436,20 +4447,21 @@ function oldPanel(){
   <details><summary class="hint">教科を選んで復習する</summary><div class="oldg">${ORDER_OLD.map(s=>`<button class="btn sm" data-go="${s}">${SUBJ[s].name}</button>`).join('')}</div></details></section>`;
 }
 function p3Session(s){
-  const m=s.sid==='kanji'?'kanji':s.sid==='tango'?(s.mode==='tr'?'tango':null):s.sid==='g_bunpo'?(s.mode==='gr'?'gram':null):s.mode==='rev3'?'rev':s.mode==='old'?'old':s.mode==='mistakes'?'mistakes':null;if(!m)return;
+  const m=s.sid==='kanji'?'kanji':s.sid==='tango'?(s.mode==='tr'?'tango':null):s.sid==='g_bunpo'?(s.mode==='gr'?'gram':null):s.mode==='rev3'?'rev':s.mode==='yw'?'yw':s.mode==='old'?'old':s.mode==='mistakes'?'mistakes':null;if(!m)return;
   const k=dkey(),P=P3();const o=P.ses[k]||(P.ses[k]={});o[m]=(o[m]||0)+1;
 }
 // ---------- 保護者向け ----------
 function p3Days(n){const t=dkey();return PLAN3.filter(x=>x.d<=t).slice(-n).reverse()}
 function p3Report(){
   const P=P3(),S=sched3();return{days:p3Days(21).map(x=>{const L=dayTasks(x.d);const self=L.filter(y=>SELF.has(y.t.t)&&tDone(y.t,x.d,y.i)).length;return[x.d,L.filter(y=>tDone(y.t,x.d,y.i)).length,L.length,self,daySec(x.d),tmDaySec(x.d)]}),scores:P.scores,tm:tmReport(),
-    lag:{behind:S.behind,behindP:S.behindP,late:S.late,lateP:S.lateP,remain:S.remain,last:S.last,added:S.added,all:S.total},tg:{learned:tgLearned().length,cur:SUBJ.tango?SUBJ.tango.ch[tgCur()]:''},kj:{cur:kjCur()+1},lv:levelReport(),g:{n:gPassedN(),all:SUBJ.g_bunpo?SUBJ.g_bunpo.ch.length:0,cur:SUBJ.g_bunpo?SUBJ.g_bunpo.ch[gCur()]:''}};
+    lag:{behind:S.behind,behindP:S.behindP,late:S.late,lateP:S.lateP,remain:S.remain,last:S.last,added:S.added,all:S.total},mn:mnCounts(),yk:yoReport(),tg:{learned:tgLearned().length,cur:SUBJ.tango?SUBJ.tango.ch[tgCur()]:''},kj:{cur:kjCur()+1},lv:levelReport(),g:{n:gPassedN(),all:SUBJ.g_bunpo?SUBJ.g_bunpo.ch.length:0,cur:SUBJ.g_bunpo?SUBJ.g_bunpo.ch[gCur()]:''}};
 }
 function p3ReportHTML(R){
   if(!R||!R.days)return'';
   const G=R.lag;const lag=G?(G.late?`<p class="warn">⚠ おくれた分は1/7までの日に自動で入れ直していますが、1日の上限（平日3単元・土日と冬休み5単元）まで足しても、あと${G.late}単元${G.lateP?`（約${G.lateP}ページ）`:''}入りきりません。単元は「教科書を読んだ」＋「単元テスト合格」で終わりになります。単元テストの合格が増えているか確認してください。</p>`:G.behind?`<p class="hint">予定より${G.behind}単元${G.behindP?`（約${G.behindP}ページ）`:''}おくれ。今日以降のメニューに自動で入れ直し済み${G.added?`（取り戻し${G.added}単元を追加）`:''}で、1/7までに終わる計算です。</p>`:'')+(G.remain?`<p class="hint">教科書の残り ${G.remain}単元${G.all?`（全${G.all}単元・単元テスト合格ずみ ${G.all-G.remain}）`:''}・終わる見込み ${G.last?mdj(G.last):'—'}（期限 1/7）</p>`:''):'';
   const LV=R.lv?`<p><b>今の実力（きびしめ・スマホのテストから）</b><br>英単語 ${R.lv.v?R.lv.v.n+'語 → '+(R.lv.v.lv||'5級より前')+(R.lv.v.next?`（${R.lv.v.next}まであと${R.lv.v.need}語）`:''):'—'}<br>中間テスト予想：${R.lv.p.map(x=>`${x.name} <b class="${x.pt<90?'ng':''}">${x.pt}点</b>（${x.tested}/${x.units}単元）`).join('・')}</p>`:'';
-  return`${lag}${LV}${R.tg?`<p class="hint">英単語：覚えた ${R.tg.learned}語・いま「${esc(R.tg.cur)}」／漢字：第${R.kj.cur}回${R.g?`／英文法：合格${R.g.n}/${R.g.all}単元・いま「${esc(R.g.cur)}」`:''}</p>`:''}<p><b>今日のメニューの達成</b></p>${R.days.length?`<div class="tablewrap"><table class="tbl"><thead><tr><th>日付</th><th>できた</th><th>うち自分でチェック</th><th>アプリ</th><th>タイマー</th></tr></thead><tbody>${R.days.map(([k,d,n,s,a,m])=>`<tr><td>${mdj(k)}</td><td class="${d<n?'ngc':''}">${d}/${n}</td><td>${s}</td><td>${a!=null?Math.floor(a/60)+'分':''}</td><td>${m!=null?Math.floor(m/60)+'分':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">まだ記録はありません（11/26から）。</p>'}
+  const MNH=R.mn?`<p><b>まちがいノート</b>（2回以上まちがえた・とばした問題。自動採点で3回続けて正解すると卒業）：残り <b>${R.mn.total}問</b>${R.mn.total?`（${mnCountsHTML(R.mn)}）`:''}・卒業 ${R.mn.gn}問</p>`:'';
+  return`${lag}${LV}${yoReportHTML(R.yk)}${MNH}${R.tg?`<p class="hint">英単語：覚えた ${R.tg.learned}語・いま「${esc(R.tg.cur)}」／漢字：第${R.kj.cur}回${R.g?`／英文法：合格${R.g.n}/${R.g.all}単元・いま「${esc(R.g.cur)}」`:''}</p>`:''}<p><b>今日のメニューの達成</b></p>${R.days.length?`<div class="tablewrap"><table class="tbl"><thead><tr><th>日付</th><th>できた</th><th>うち自分でチェック</th><th>アプリ</th><th>タイマー</th></tr></thead><tbody>${R.days.map(([k,d,n,s,a,m])=>`<tr><td>${mdj(k)}</td><td class="${d<n?'ngc':''}">${d}/${n}</td><td>${s}</td><td>${a!=null?Math.floor(a/60)+'分':''}</td><td>${m!=null?Math.floor(m/60)+'分':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="hint">まだ記録はありません（11/26から）。</p>'}
   <p class="hint">確認テスト：${T3TEST.map(x=>`第${x.r}回 `+(['数学','英語','理科','社会'].map(n=>R.scores&&R.scores[x.r+':'+n]!=null?`${n}${R.scores[x.r+':'+n]}`:'').filter(Boolean).join('・')||'未入力')).join('　')}</p><p><b>集中タイマー（紙の勉強）</b></p>${tmReportHTML(R.tm)}`;
 }
 function p3ParentHTML(){
@@ -4525,7 +4537,13 @@ function dayTasks(k){
 // ・ポイント（1日1回・最大4pt）：1回目で合格3pt（9割以上なら+1pt）、再挑戦で合格2pt
 const FILL_FROM='2026-12-13';
 const SH_OLD=()=>['sugaku','eigo','rika','shakai','kokugo',...(typeof ORDER_Z1!=='undefined'?ORDER_Z1:[])].filter(s=>SUBJ[s]);
-function withFill(k,L){const pl=plan3(k);if(k<FILL_FROM||!pl||!pl.m||L.some(x=>x.t.t==='test'||x.t.t==='final'))return L;return[...L,{t:{t:'fill'},i:'fill'}]}
+function withFill(k,L){const pl=plan3(k);
+  // 12/13：確認テストの前の日々は、出し直しを予想模試の苦手単元に置きかえ／前の日の夜はまちがいノート
+  if(pl&&yoWeak(k).length)L=L.map(x=>x.t.t==='rev'?{t:{t:'yw'},i:x.i}:x);
+  const night=pl&&noteNightGroups(k)?[{t:{t:'note'},i:'note'}]:[];
+  if(k<FILL_FROM||!pl||!pl.m||L.some(x=>x.t.t==='test'||x.t.t==='final'))return[...L,...night];
+  if(yoOn(k))return[...L.filter(x=>x.t.t!=='old'),{t:{t:'yo'},i:'yo'},...night]; // 予想模試の日は仕上げテストの代わり（前の範囲5問もお休み）
+  return[...L,{t:{t:'fill'},i:'fill'},...night]}
 function shList(){const P=P3();if(!P.sh)P.sh=[];return P.sh}
 const shToday=k=>shList().filter(e=>dkey(new Date(e.t))===(k||dkey()));
 const shPassed=k=>shToday(k).some(e=>e.pass);
@@ -4542,7 +4560,7 @@ function shPools(){
   return{A,B,C};
 }
 function shPick(pool,n,used){
-  const now=Date.now();const sc=i=>{const r=ST.items[i.id];let v=(i.imp||2)*2+Math.random()*4;if(r&&isDue(r,now))v+=8;if(r&&r.ng>0)v+=6+Math.min(6,r.ng);if(r&&r.weak)v+=4;return v};
+  const now=Date.now();const sc=i=>{const r=ST.items[i.id];let v=(i.imp||2)*2+Math.random()*4;if(r&&isDue(r,now))v+=8;if(r&&r.ng>0)v+=6+Math.min(6,r.ng);if(r&&r.weak)v+=4;if(mnHas(i.id))v+=12;return v}; // まちがいノートの問題を優先
   const by={};pool.filter(i=>!used.has(i.id)&&!(i.s==='kanji'&&i.kk==='w')).map(i=>[i,sc(i)]).sort((a,b)=>b[1]-a[1]).forEach(([i])=>(by[i.s]=by[i.s]||[]).push(i));
   const q=shuffle(Object.values(by)),out=[];for(let r=0;out.length<n&&q.some(a=>a.length);r++)q.forEach(a=>{if(out.length<n&&a.length){const i=a.shift();out.push(i.id);used.add(i.id)}});return out;
 }
@@ -4597,7 +4615,7 @@ function dayMin(k){
   const pl=plan3(k);if(!pl)return 0;if(k<dkey())return pl.m;
   const L=dayTasks(k),nNew=pl.k.filter(t=>t.t==='new').length,now=L.filter(x=>x.t.t==='new').length;
   const repl=(sched3().map[k]||{drop:[]}).drop.length;
-  const sh=L.some(x=>x.t.t==='fill')?tInfo({t:'fill'},k).min:0; // 12/13から仕上げテストの分だけ時間がふえる
+  const sh=(L.some(x=>x.t.t==='fill')?tInfo({t:'fill'},k).min:0)+(L.some(x=>x.t.t==='yo')?20-5:0)+(L.some(x=>x.t.t==='note')?10:0); // 仕上げテスト（予想模試の日はその代わり・前の範囲5分なし）、前日の夜のノート
   return Math.max(30,pl.m+(now-nNew-repl)*15+(nNew&&!now&&L.every(x=>x.t.t!=='w1')?-20:0))+sh;
 }
 function lagHTML(forParent){
@@ -4939,7 +4957,7 @@ function liteReport(){
   const t=dkey(),ks=[];const d=new Date();for(let i=0;i<7;i++){ks.push(dkey(d));d.setDate(d.getDate()-1)}
   const days={};ks.forEach(k=>{const x=ST.days[k];const app=daySec(k);let tm=0;try{tm=tmDaySec(k)}catch(e){}
     if(app||tm||(x&&x.q))days[k]={app,tm,q:x?x.q:0,ok:x?x.ok:0,act:actRows(k)}});
-  let p3={};try{const r=p3Report();p3={lv:r.lv,tg:r.tg,kj:r.kj,g:r.g,lag:r.lag,scores:r.scores,menu:r.days.slice(0,7).map(x=>[x[0],x[1],x[2],x[3]])}}catch(e){}
+  let p3={};try{const r=p3Report();p3={mn:r.mn,yk:r.yk,lv:r.lv,tg:r.tg,kj:r.kj,g:r.g,lag:r.lag,scores:r.scores,menu:r.days.slice(0,7).map(x=>[x[0],x[1],x[2],x[3]])}}catch(e){}
   const ph=((ST.p3||{}).ph||[]).filter(x=>x.t>Date.now()-7*864e5).map(x=>[x.t,x.title||'']);
   const ut=(ST.utests||[]).filter(e=>!e.abandoned&&e.t>Date.now()-7*864e5).slice(-15).map(e=>[e.t,SUBJ[e.s]?SUBJ[e.s].name:e.s,chName(e.s,e.ch).replace(/（.*$/,''),e.score,e.total,e.pass?1:0]);
   const ex=ST.exams.filter(e=>!e.abandoned&&e.t>Date.now()-7*864e5).map(e=>[e.t,(SUBJ[e.s]||{name:e.s}).name+'模試','',e.score,e.total,e.pass?1:0]);
@@ -4982,11 +5000,14 @@ function dashHTML(R,o){
     return`<details class="pd-wkd"><summary><span class="pd-wkdt">${mdj(k)}</span><b>${minj(s)}</b><span class="pd-wkb">${G.slice(0,4).map(g=>`<span class="tag c-${g.color}">${esc(g.name)} ${Math.floor(g.sec/60)}分</span>`).join('')}</span>${m?`<span class="pd-wkm ${m[1]<m[2]?'ngc':''}">メニュー${m[1]}/${m[2]}</span>`:''}</summary>${actHTML(x.act||[],o.open)}${x.q?`<p class="hint">問題 ${x.q}問・正答率${Math.round(x.ok/x.q*100)}%</p>`:''}</details>`}).join('')}</div>`:'<p class="hint">ほかの日の記録はまだありません。</p>'}</section>`;
   // 実力・進み具合
   const L=P.lv,G=P.lag;
-  if(L||P.tg||G){h+=`<section class="card"><b class="pd-dh">進み具合</b>`;
+  if(L||P.tg||G||P.mn){h+=`<section class="card"><b class="pd-dh">進み具合</b>`;
     if(G&&G.late)h+=`<p class="warn">⚠ このままだと1/7までに教科書の範囲が終わりません（あと${G.late}単元）。</p>`;else if(G&&G.behind)h+=`<p class="hint">教科書は予定より${G.behind}単元おくれ（あとの日に入れ直し済み）。</p>`;
     if(L&&L.p&&L.p.length)h+=`<p class="pd-dlbl">今の実力（きびしめの予想点）</p><div class="pd-lvg">${L.p.map(x=>`<div><span class="lbl">${esc(x.name)}</span><b class="${x.pt<90?'ngc':''}">${x.pt}点</b><small>${x.tested}/${x.units}単元テスト済み</small></div>`).join('')}</div>`;
     const sub=[];if(L&&L.v)sub.push(`英単語 ${L.v.n}語（${L.v.lv||'5級より前'}${L.v.next?`・${L.v.next}まであと${L.v.need}語`:''}）`);if(P.kj)sub.push(`漢字 第${P.kj.cur}回`);if(P.g)sub.push(`英文法 合格${P.g.n}/${P.g.all}単元`);
-    if(sub.length)h+=`<p class="hint">${sub.map(esc).join('　')}</p>`;h+='</section>'}
+    if(sub.length)h+=`<p class="hint">${sub.map(esc).join('　')}</p>`;
+    if(P.yk&&P.yk.length)h+=yoReportHTML(P.yk);
+    if(P.mn)h+=`<p class="hint">まちがいノート 残り${P.mn.total}問${P.mn.total?`（${P.mn.by.map(([k,n])=>k+n).join('・')}）`:''}・卒業${P.mn.gn}問</p>`;
+    h+='</section>'}
   if(R.pts)h+=`<section class="card"><div class="srow"><b class="pd-dh">ポイント</b><span><b>${R.pts.bal}pt</b>（${(R.pts.bal*(R.pts.yen||10)).toLocaleString('ja-JP')}円分）</span></div></section>`;
   if(R.ev&&R.ev.length)h+=`<section class="card"><b class="pd-dh">気になる記録</b><ul class="list">${R.ev.slice().reverse().map(x=>`<li>${new Date(x[0]).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} ${esc(x[1])}</li>`).join('')}</ul></section>`;
   return h;
@@ -5062,6 +5083,240 @@ function rkShow(R){
    <section class="card"><button class="btn" id="h0">ドリルを開く</button></section>`);
   $('#h0').onclick=()=>{history.replaceState(null,'',location.pathname);home()};
 }
+// ===== まちがいノート と 確認テストの予想模試（12/13 保護者OK） =====
+// 記録は ST.p3.mn（ノート）と ST.p3.yk（予想模試）に足すだけ。KEY/SALT/ほかの記録・ポイントの形は変えない。
+const RB=(k,r)=>`<ruby>${k}<rt>${r}</rt></ruby>`;
+
+// ---------- まちがいノート ----------
+// ・入る：2回以上まちがえた問題（練習の✖・テストの×をあわせて）と、テストで「分からない」でとばした問題
+// ・卒業：自動採点のテスト（単元テスト・仕上げ・模試・ノートの問題）で3回続けて正解。正解は1時間以上あけて1回と数える。
+//   自分で◯をつける練習では卒業しない（ズル防止）。まちがえたら続けての回数は0にもどる
+// ・卒業したあとでも、また2回まちがえたら戻ってくる
+const MN_GAP=3600e3,MN_NEED=3;
+function MN(){
+  const P=P3();if(!P.mn)P.mn={in:{},out:{},seed:0,gn:0};const N=P.mn;if(!N.in)N.in={};if(!N.out)N.out={};
+  if(!N.seed){N.seed=Date.now();for(const[id,r]of Object.entries(ST.items))if(ITEM[id]&&r&&r.ng>=2)N.in[id]={a:N.seed,st:0,w:'ng'}}
+  return N;
+}
+const mnHas=id=>!!(ST.p3&&ST.p3.mn&&ST.p3.mn.in[id]);
+function mnIds(){const N=MN();return Object.keys(N.in).filter(id=>ITEM[id])}
+function mnWrong(id,skip){
+  const r=ST.items[id];if(!ITEM[id]||!r)return 0;const N=MN();
+  if(N.in[id]){N.in[id].st=0;N.in[id].lc=0;if(skip)N.in[id].w='skip';return 0}
+  const base=N.out[id]?N.out[id].ng:0;
+  if(skip||r.ng-base>=2){N.in[id]={a:Date.now(),st:0,w:skip?'skip':'ng'};return 1}
+  return 0;
+}
+function mnRight(id){
+  const N=MN(),x=N.in[id];if(!x)return 0;const now=Date.now();
+  if(x.lc&&now-x.lc<MN_GAP)return 0;
+  x.st=(x.st||0)+1;x.lc=now;
+  if(x.st>=MN_NEED){delete N.in[id];N.out[id]={g:now,ng:(ST.items[id]||{}).ng||0};N.gn=(N.gn||0)+1;return 2}
+  return 1;
+}
+// 自動採点のテストの結果をノートに反映（examEnd から）
+function mnExam(res){
+  const o={add:0,grad:0,up:0};
+  (res||[]).forEach(x=>{if(!ITEM[x.id])return;if(x.ok){const v=mnRight(x.id);if(v===2)o.grad++;else if(v===1)o.up++}else o.add+=mnWrong(x.id,x.why==='skip')});
+  return o;
+}
+const MNG={sugaku:'数学',eigo:'英語',rika:'理科',shakai:'社会',kokugo:'国語'};
+const MN_ORD=['数学','英語','理科','社会','国語','漢字','英単語','英文法'];
+function mnGroup(s){if(s==='kanji')return'漢字';if(s==='tango')return'英単語';if(s==='g_bunpo')return'英文法';const S=SUBJ[s];return S?(MNG[S.color]||S.name):s}
+const KT_SUBS={'数学':['s3_sugaku'],'英語':['s3_eigo'],'理科':['s3_rika'],'社会':['s3_chiri','s3_rekishi']};
+function mnCounts(){
+  const by={};mnIds().forEach(id=>{const g=mnGroup(ITEM[id].s);by[g]=(by[g]||0)+1});
+  const keys=Object.keys(by).sort((a,b)=>{const ia=MN_ORD.indexOf(a),ib=MN_ORD.indexOf(b);return(ia<0?99:ia)-(ib<0?99:ib)});
+  return{by:keys.map(k=>[k,by[k]]),total:mnIds().length,gn:MN().gn||0};
+}
+const mnCountsHTML=C=>C.total?C.by.map(([k,n])=>`${k} <b>${n}</b>`).join('・'):'0問';
+// ノートの問題を選ぶ。groups=教科のしぼりこみ（前日の夜）
+function mnPick(n,groups){
+  const N=MN(),now=Date.now();
+  let ids=mnIds().filter(id=>!groups||groups.includes(mnGroup(ITEM[id].s)));
+  const ready=ids.filter(id=>!N.in[id].lc||now-N.in[id].lc>=MN_GAP);
+  const sc=id=>{const x=N.in[id],r=ST.items[id]||{};return(x.w==='skip'?3:0)+Math.min(6,r.ng||0)+(x.st||0)*-1+(ITEM[id].imp||2)+Math.random()*3};
+  return(groups?ids:ready).map(id=>[id,sc(id)]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);
+}
+function noteNightGroups(k){ // その日の夜に出す教科＝次の日にテストがある教科
+  const nx=tminus(k,-1);
+  for(const x of T3TEST){if(x.d[0]===nx)return['数学','英語'];if(x.d[1]===nx)return['理科','社会']}
+  if(nx===T3)return MN_ORD.slice();
+  return null;
+}
+function noteGo(kind){
+  const k=dkey(),g=kind==='night'?noteNightGroups(k):null;
+  const ids=kind==='night'?mnPick(30,g):mnPick(10,null);
+  if(!ids.length){
+    if(kind==='night'){const P=P3();const o=P.ses[k]||(P.ses[k]={});o.note=(o.note||0)+1;save();tip3('ノートに明日の教科の問題はありません（✓あつかい）。');return home()}
+    return tip3(mnIds().length?'ノートの問題は、正解してから1時間たつとまた出せます。少しあとでどうぞ。':'まちがいノートは空です。');
+  }
+  startExam('note',ids,kind);
+}
+function noteFinish(){
+  const res=EX.res,kind=EX.kind,score=res.filter(r=>r.ok).length,total=res.length,k=dkey();
+  res.filter(r=>!r.ok).forEach(x=>{const r=rec(x.id);schedule(r,'again');r.ng++});
+  res.filter(r=>r.ok).forEach(x=>{const r=rec(x.id);r.ok++;countRev(r,ITEM[x.id].s,day())});
+  const m=mnExam(res);
+  if(kind==='night'){const P=P3();const o=P.ses[k]||(P.ses[k]={});o.note=(o.note||0)+1}
+  ST.activeExam=null;save();EX=null;studySubj=null;
+  const N=MN();const wrong=res.filter(r=>!r.ok);
+  setView(`<header class="top"><span></span><div class="ttl">まちがいノート 結果</div><span></span></header>
+  <section class="card result"><div class="score"><b>${score}</b>/${total}</div>
+   ${m.grad?`<p class="ptgain">🎓 ${m.grad}問がノートから${RB('卒業','そつぎょう')}！</p>`:''}
+   <p>${m.up?`${m.up}問が「続けて正解」に1つ進みました。`:''}${wrong.length?`まちがえた${wrong.length}問は、続けての回数が0にもどりました。`:'全部正解！'}</p>
+   <p class="hint">ノートの残り ${mnIds().length}問（${RB('卒業','そつぎょう')}した問題 ${N.gn||0}問）。3回続けて正解で${RB('卒業','そつぎょう')}。正解は1時間以上あけて1回と数えます。</p>
+   ${kind==='night'?'<p>今日のメニューの「まちがいノート」は完了！早めに寝よう。</p>':''}
+   <div class="row"><button class="btn primary" id="tom">${kind==='night'?'今日のメニューへ':'ノートへ'}</button></div></section>
+  ${wrongsHTML(wrong,true)}`);
+  $('#tom').onclick=()=>kind==='night'?home():noteView();
+  afterActivity();
+}
+// テスト結果の「まちがえた問題」（単元テストと同じ見た目）
+function wrongsHTML(wrong,lbl){
+  if(!wrong.length)return'';
+  return`<h3 class="h3">まちがえた問題</h3><section class="wrongs">${wrong.map(r=>`<div class="wq"><div class="qq">${lbl&&ITEM[r.id]?`<span class="lbl">${esc(SUBJ[ITEM[r.id].s].name)}</span> `:''}${qText(r.q||'')}</div><div class="ga">${r.mode==='sk'?`<div class="skbox sm">${r.sksvg||''}</div><span class="ng">${esc(r.given)}</span><span class="ok">正解：${esc(r.show)}</span>`:r.mode==='draw'?`<div class="kjcmp sm"><div><span class="lbl">あなた</span>${r.svg||'<div class="kjnone">書いていない</div>'}</div><div><span class="lbl">正しい字</span>${kjOrderSVG(ITEM[r.id].K)}</div></div>${r.given?`<span class="ng">${esc(r.given)}</span>`:''}`:`<span class="ng">あなた：${esc(r.given)}</span><span class="ok">正解：${ansHTML(ITEM[r.id],r.show)}</span>`}</div>${expBox(r)}</div>`).join('')}</section>`;
+}
+function noteQA(it){
+  try{if(it.fam==='gen')return{q:'計算問題（数字は毎回かわります）',a:''};if(it.sk)return{q:qText(it.q),a:esc(it.a[0])};
+    const ins=makeInst(it,false);return{q:ins.qh||qText(ins.q||''),a:ins.ah||ansHTML(it,ins.show)}}catch(e){return{q:esc(it.q||''),a:''}}
+}
+function noteView(){
+  studySubj=null;const N=MN(),C=mnCounts(),ids=mnIds();
+  const by={};ids.forEach(id=>{const g=mnGroup(ITEM[id].s);(by[g]=by[g]||[]).push(id)});
+  const dots=x=>[0,1,2].map(i=>i<(x.st||0)?'●':'○').join('');
+  setView(`<header class="top"><button class="ghost" id="back">← もどる</button><div class="ttl">まちがいノート</div><span></span></header>
+  <section class="card"><p><b>本当の苦手だけを集めたノート</b>：残り <b>${C.total}問</b>（${RB('卒業','そつぎょう')}した問題 ${C.gn}問）</p>
+   <p class="hint">${mnCountsHTML(C)}</p>
+   <ul class="list"><li>2回以上まちがえた問題と、テストで「分からない」でとばした問題が入ります。</li>
+   <li>${RB('自動採点','じどうさいてん')}のテスト（ここの「ノートの問題を解く」・${RB('単元','たんげん')}テスト・${RB('仕上','しあ')}げテスト・模試）で<b>3回続けて正解</b>すると${RB('卒業','そつぎょう')}。正解は1時間以上あけて1回と数えます。</li>
+   <li>自分で◯をつける練習では${RB('卒業','そつぎょう')}しません。まちがえると続けての回数は0にもどります。</li>
+   <li>ノートの問題は、毎日の出し直しと${RB('仕上','しあ')}げテストで先に出ます。確認テストの前の日の夜は、次の日の教科の問題をまとめて出します。</li></ul>
+   <button class="btn exam-btn big" id="ngo" ${ids.length?'':'disabled'}>ノートの問題を解く（10問・${RB('自動採点','じどうさいてん')}）</button><p class="hint">ポイントはつきません。答え合わせは最後。アプリを${RB('離','はな')}れるとその問題は×。</p></section>
+  ${MN_ORD.concat(Object.keys(by).filter(g=>!MN_ORD.includes(g))).filter(g=>by[g]).map(g=>`<h3 class="h3">${esc(g)} <small class="hint">${by[g].length}問</small></h3><section class="card"><ul class="list mnl">${by[g].slice(0,80).map(id=>{const it=ITEM[id],x=N.in[id],qa=noteQA(it);return`<li><div><span class="lbl">${dots(x)}</span>${x.w==='skip'?' <small class="hint">とばした</small>':''} ${qa.q}</div>${qa.a?`<details><summary class="hint">答えを見る</summary><div class="ans sm">${qa.a}</div>${it.ex?`<div class="kaisetsu"><span class="kl">解説</span>${qText(it.ex)}</div>`:''}</details>`:''}</li>`}).join('')}</ul>${by[g].length>80?`<p class="hint">ほか${by[g].length-80}問</p>`:''}</section>`).join('')}`);
+  $('#back').onclick=home;const b=$('#ngo');if(b&&!b.disabled)b.onclick=()=>noteGo('free');
+}
+
+// ---------- 確認テストの予想模試 ----------
+// ・確認テストの2日前＝数学・英語、前の日＝理科・社会（本番と同じ順）。その日の仕上げテストの代わり（前の範囲5問もお休み）
+// ・範囲は確認テストの範囲のうち、もう勉強した単元だけ。1教科10問・12分（1問ごとの制限時間もあり）
+// ・6割以上でその教科は✓。6割未満・途中でやめた（0点）は5分後に別の問題で受け直し
+// ・ポイント（1日1回）：1回目で2教科とも6割以上 3pt（2教科あわせて9割以上なら+1pt）、受け直して✓ 2pt
+// ・予想点＝その回のいちばん新しい日の1回目の点。落とした単元の上位3つを、確認テストの日まで出し直しの枠で練習
+const KT_RANGE={
+  1:{s3_sugaku:[12,13,14,15,16,17,18,19,0,1,2,3,4],s3_eigo:[0,1,2,3],s3_rika:[11,12,13,14,15,16],s3_chiri:[0,1,2,3],s3_rekishi:[0,1,2,3]},
+  2:{s3_sugaku:[1,2,3,4,5,6,7,8,9,10,11],s3_eigo:[0,1,2,3,4,5,6,7,8,9],s3_rika:[11,12,13,14,15,16,17,18,19,20,21],s3_chiri:[0,1,2,3,4,5,6,7],s3_rekishi:[0,1,2,3,4,5,6,7]}};
+const YK_G=[['数学','英語'],['理科','社会']],YK_N=10,YK_SEC=12*60,YK_PASS=.6;
+function ykList(){const P=P3();if(!P.yk)P.yk=[];return P.yk}
+function yoOn(k){for(const x of T3TEST){if(tminus(x.d[0],2)===k)return{r:x.r,g:0,x};if(tminus(x.d[0],1)===k)return{r:x.r,g:1,x}}return null}
+function chStudied(s,c){const P=P3();return!!P.read[s+':'+c]||(ST.utests||[]).some(e=>e.s===s&&e.ch===c)||SUBJ[s].items.some(i=>i.ch===c&&ST.items[i.id]&&ST.items[i.id].ok+ST.items[i.id].ng>0)}
+function yoPool(r,name){return KT_SUBS[name].flatMap(s=>{const S=SUBJ[s];if(!S)return[];const chs=(KT_RANGE[r][s]||[]).filter(c=>chStudied(s,c));return S.items.filter(i=>chs.includes(i.ch))})}
+function yoBuild(r,name){
+  const k=dkey(),used=new Set(ykList().filter(e=>e.r===r&&e.n===name&&dkey(new Date(e.t))===k).flatMap(e=>e.ids||[]));
+  const pool=yoPool(r,name);let src=pool.filter(i=>!used.has(i.id));if(src.length<YK_N)src=pool;
+  const by={};shuffle(src).map(i=>[i,(i.imp||2)*2+Math.random()*4]).sort((a,b)=>b[1]-a[1]).forEach(([i])=>{const key=i.s+':'+i.ch;(by[key]=by[key]||[]).push(i)});
+  const q=shuffle(Object.values(by)),out=[];for(let n=0;out.length<YK_N&&q.some(a=>a.length);n++)q.forEach(a=>{if(out.length<YK_N&&a.length)out.push(a.shift().id)});
+  return shuffle(out);
+}
+const ykDay=(k,r,name)=>ykList().filter(e=>e.r===r&&e.n===name&&dkey(new Date(e.t))===k);
+const ykOk=e=>!e.ab&&e.total>0&&e.score>=Math.ceil(e.total*YK_PASS);
+const yoSubDone=(k,r,name)=>ykDay(k,r,name).some(ykOk)||yoPool(r,name).length<5;
+const yoGroupDone=(k,o)=>!!o&&YK_G[o.g].every(n=>yoSubDone(k,o.r,n));
+const yoLock=name=>{const L=ST.locks['yo:'+name];return L&&L.until>Date.now()?Math.ceil((L.until-Date.now())/60000):0};
+const ykPt=e=>e.total?Math.round(e.score/e.total*100):0;
+// 予想点：その回のいちばん新しい日の、1回目の点（途中でやめたら0点）
+function yoPred(r){
+  const out={};Object.keys(KT_SUBS).forEach(n=>{const L=ykList().filter(e=>e.r===r&&e.n===n);if(!L.length)return;const last=dkey(new Date(L[L.length-1].t));const f=L.find(e=>dkey(new Date(e.t))===last);out[n]={pt:ykPt(f),ab:!!f.ab,d:last}});return out;
+}
+// 落とした単元（その日にその教科で受けた全部の回から）
+function yoWeakOf(recs){
+  const w={},n={};recs.forEach(e=>{(e.ids||[]).forEach(id=>{const it=ITEM[id];if(!it)return;const key=it.s+':'+it.ch;n[key]=(n[key]||0)+1;if((e.ng||[]).includes(id))w[key]=(w[key]||0)+1})});
+  return Object.keys(w).sort((a,b)=>(w[b]-w[a])||(w[b]/n[b]-w[a]/n[a])).slice(0,3).map(key=>{const[s,c]=key.split(':');return{s,c:+c,w:w[key],n:n[key]}});
+}
+// k の日に練習する苦手単元：確認テストがまだ（今日をふくむ）教科の、いちばん新しい予想模試の日の上位3つ。模試の当日は入れない
+function yoWeak(k){
+  for(const x of T3TEST){if(k<tminus(x.d[0],1)||k>x.d[1])continue;
+    const out=[];YK_G.forEach((G,g)=>{if(x.d[g]<k)return;const L=ykList().filter(e=>e.r===x.r&&G.includes(e.n)&&dkey(new Date(e.t))<k);if(!L.length)return;
+      const last=dkey(new Date(L[L.length-1].t));out.push(...yoWeakOf(L.filter(e=>dkey(new Date(e.t))===last)))});
+    return out}
+  return[];
+}
+function yoPickWeak(n){
+  const W=yoWeak(dkey());if(!W.length)return[];const now=Date.now();
+  const its=W.flatMap(u=>SUBJ[u.s].items.filter(i=>i.ch===u.c));
+  const sc=i=>{const r=ST.items[i.id];let v=Math.random()*3+(i.imp||2);if(mnHas(i.id))v+=8;if(r&&isDue(r,now))v+=5;if(r&&r.ng>0)v+=4;return v};
+  return its.map(i=>[i,sc(i)]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0].id);
+}
+const yoWeakTxt=W=>W.map(u=>`${SUBJ[u.s].name}「${String(SUBJ[u.s].ch[u.c]).replace(/^p\.[^ ]+ /,'')}」`).join('・');
+function yoView(){
+  const k=dkey(),o=yoOn(k);
+  if(!o)return home();
+  const G=YK_G[o.g],x=o.x;
+  const row=(name,i)=>{const L=ykDay(k,o.r,name),ok=L.some(ykOk),lk=yoLock(name),few=yoPool(o.r,name).length<5,prev=i>0&&!ykDay(k,o.r,G[i-1]).some(e=>!e.ab)&&!yoSubDone(k,o.r,G[i-1]);
+    const best=L.length?L.map(e=>e.ab?'途中でやめた（0点）':`${e.score}/${e.total}`).join('→'):'';
+    return`<li><b>${name}</b>${best?` <span class="hint">${esc(best)}</span>`:''}${ok?' ✓':''}<br>${few?'<span class="hint">まだ勉強した範囲が少ないので、この教科はなし（✓あつかい）</span>':`<button class="btn ${ok?'':'exam-btn'}" data-yo="${name}" ${lk||prev?'disabled':''}>${prev?`🔒 先に${G[i-1]}`:lk?`🔒 受け直しまであと${lk}分`:ok?'もう一度（別の問題・ポイントなし）':L.length?'別の問題で受け直す':`はじめる（${YK_N}問・${YK_SEC/60}分）`}</button>`}</li>`};
+  const P=yoPred(o.r),done=yoGroupDone(k,o);
+  const W=yoWeakOf(ykList().filter(e=>e.r===o.r&&G.includes(e.n)&&dkey(new Date(e.t))===k));
+  setView(`<header class="top"><button class="ghost" id="back">← もどる</button><div class="ttl">${RB('予想模試','よそうもし')}</div><span></span></header>
+  <section class="card"><p><b>確認テスト第${o.r}回（${mdj(x.d[o.g])} ${G.join('・')}）の${RB('予想模試','よそうもし')}</b></p>
+  <h2 class="h2">ルール</h2><ul class="list">
+  <li>確認テストの${RB('範囲','はんい')}のうち、もう${RB('勉強','べんきょう')}した${RB('単元','たんげん')}から出ます。本番と同じ順番で1教科ずつ（${G.join(' → ')}）。</li>
+  <li>1教科${YK_N}問・${YK_SEC/60}分。1問ごとにも${RB('制限時間','せいげんじかん')}あり。答え合わせは最後。問題は毎回入れかわります。</li>
+  <li>6割以上でその教科は✓。2教科とも✓で今日の${RB('仕上','しあ')}げは完了（今日は${RB('仕上','しあ')}げテストの代わり）。</li>
+  <li>テスト中にアプリを${RB('離','はな')}れるとその問題は×。<b>${RB('途中','とちゅう')}でやめたら0点</b>で、5分後に受け直し。</li>
+  <li>ポイント（1日1回）：1回目で2教科とも6割以上 <b>★3pt</b>（2教科あわせて9割以上なら <b>+1pt</b>）、受け直して✓ <b>★2pt</b>。</li>
+  <li>終わったら「この調子なら何点くらい」と、点を落としている${RB('単元','たんげん')}を3つ出します。その${RB('単元','たんげん')}は確認テストの日まで、毎日の出し直しの${RB('枠','わく')}で練習します。</li></ul>
+  <ol class="list">${G.map(row).join('')}</ol>
+  ${done?'<p class="mall">今日の予想模試は完了！</p>':''}</section>
+  ${Object.keys(P).length?`<section class="card"><b>この調子なら（予想点・1回目の点から）</b><div class="lvg">${Object.keys(KT_SUBS).filter(n=>P[n]).map(n=>`<div><span class="lbl">${n}</span><b class="${P[n].pt<90?'ng':''}">約${P[n].pt}点</b>${P[n].ab?'<span class="lbl">途中でやめた</span>':''}</div>`).join('')}</div>
+   ${W.length?`<p><b>点を落としている${RB('単元','たんげん')}</b>：${esc(yoWeakTxt(W))}</p><p class="hint">確認テストの日まで、出し直しの${RB('枠','わく')}でこの${RB('単元','たんげん')}を練習します。</p>`:''}</section>`:''}`);
+  $('#back').onclick=home;
+  document.querySelectorAll('[data-yo]').forEach(b=>b.onclick=()=>{if(b.disabled)return;const ids=yoBuild(o.r,b.dataset.yo);if(ids.length<5)return tip3('まだ出せる問題が足りません。');startExam('yosou',ids,{r:o.r,n:b.dataset.yo})});
+}
+function yoFinish(){
+  const res=EX.res,o=EX.yo,c=EX.cfg,score=res.filter(r=>r.ok).length,total=EX.ids.length,k=dkey();
+  res.filter(r=>!r.ok).forEach(x=>{const r=rec(x.id);schedule(r,'again');r.ng++});
+  res.filter(r=>r.ok).forEach(x=>{const r=rec(x.id);r.ok++;countRev(r,ITEM[x.id].s,day())});
+  const first=!ykDay(k,o.r,o.n).length;
+  ykList().push({t:Date.now(),r:o.r,n:o.n,score,total,ids:EX.ids.slice(),ng:res.filter(r=>!r.ok).map(r=>r.id),first,away:res.filter(r=>r.why==='away').length});
+  if(ykList().length>300)P3().yk=ykList().slice(-300);
+  const ok=score>=c.pass;if(ok)delete ST.locks['yo:'+o.n];else ST.locks['yo:'+o.n]={until:Date.now()+5*60000,ids:[]};
+  const on=yoOn(k);let ptMsg='';
+  if(on&&yoGroupDone(k,on)&&YK_G[on.g].includes(o.n)){
+    const G=YK_G[on.g],F=G.map(n=>ykDay(k,on.r,n)[0]).filter(Boolean),allFirst=F.length===G.length&&F.every(ykOk);
+    const n=allFirst?3+(F.reduce((a,e)=>a+e.score,0)>=Math.ceil(F.reduce((a,e)=>a+e.total,0)*.9)?1:0):2;
+    ptMsg=addPoints(n,`予想模試（${G.join('・')}）`,'yo')?`<p class="ptgain">★ +${n}ポイント！</p>`:'<p class="hint">予想模試のポイントは1日1回です。</p>';
+  }
+  ST.activeExam=null;save();EX=null;studySubj=null;
+  const wrong=res.filter(r=>!r.ok);
+  const G=on?YK_G[on.g]:[o.n],nxt=G[G.indexOf(o.n)+1];
+  const W=yoWeakOf(ykList().filter(e=>e.r===o.r&&G.includes(e.n)&&dkey(new Date(e.t))===k));
+  const both=on&&G.every(n=>ykDay(k,on.r,n).length);
+  setView(`<header class="top"><span></span><div class="ttl">${RB('予想模試','よそうもし')} ${esc(o.n)} 結果</div><span></span></header>
+  <section class="card result">${ok?'<div class="stamp big pass">✓</div>':'<div class="stamp big fail">受け直し</div>'}
+   <div class="score"><b>${score}</b>/${total}<span>（6割＝${c.pass}問で✓）</span></div>${ptMsg}
+   <p>この調子なら、確認テストの${esc(o.n)}は <b>約${Math.round(score/total*100)}点</b>${first?'':'（予想点は今日の1回目の点で出します）'}</p>
+   ${ok?'':`<p>あと${c.pass-score}問。まちがえた問題の答えと解説を読んで、5分後に別の問題で受け直そう。</p>`}
+   ${both&&W.length?`<p><b>点を落としている${RB('単元','たんげん')}</b>：${esc(yoWeakTxt(W))}</p><p class="hint">確認テストの日まで、毎日の出し直しの${RB('枠','わく')}でこの${RB('単元','たんげん')}を練習します。</p>`:''}
+   <div class="row">${nxt&&!ykDay(k,o.r,nxt).length?`<button class="btn primary" id="ynx">次は${esc(nxt)}</button>`:''}<button class="btn ${nxt?'':'primary'}" id="yb">${RB('予想模試','よそうもし')}の画面へ</button><button class="btn" id="tom">今日のメニューへ</button></div></section>
+  ${wrongsHTML(wrong,o.n==='社会')}`);
+  $('#tom').onclick=home;$('#yb').onclick=yoView;const yn=$('#ynx');if(yn)yn.onclick=()=>{const ids=yoBuild(o.r,nxt);if(ids.length<5){tip3('まだ出せる問題が足りません。');return yoView()}startExam('yosou',ids,{r:o.r,n:nxt})};
+  afterActivity();
+}
+// 起動時：予想模試・ノートの途中で閉じた
+function yoBoot(){
+  const a=ST.activeExam;if(!a)return;
+  if(a.sid==='yosou'&&a.yo){ykList().push({t:a.t,r:a.yo.r,n:a.yo.n,score:0,total:YK_N,ids:[],ng:[],first:!ykDay(dkey(new Date(a.t)),a.yo.r,a.yo.n).length,ab:1});
+    ST.locks['yo:'+a.yo.n]={until:Date.now()+5*60000,ids:[]};ST.events.push({t:Date.now(),e:`予想模試（${a.yo.n}）を途中でやめた（0点あつかい）`});ST.activeExam=null;save()}
+  else if(a.sid==='yosou'||a.sid==='note'){if(a.sid==='note')ST.events.push({t:Date.now(),e:'まちがいノートのテストを途中でやめた'});ST.activeExam=null;save()}
+}
+function yoReport(){
+  const out=[];T3TEST.forEach(x=>{const P=yoPred(x.r);if(!Object.keys(P).length)return;
+    const W=[];YK_G.forEach(G=>{const L=ykList().filter(e=>e.r===x.r&&G.includes(e.n));if(!L.length)return;const last=dkey(new Date(L[L.length-1].t));W.push(...yoWeakOf(L.filter(e=>dkey(new Date(e.t))===last)))});
+    out.push({r:x.r,p:Object.keys(KT_SUBS).filter(n=>P[n]).map(n=>[n,P[n].pt,P[n].ab?1:0]),w:yoWeakTxt(W)})});
+  return out;
+}
+const yoReportHTML=Y=>(Y||[]).map(y=>`<p><b>予想模試（確認テスト第${y.r}回）</b>：${y.p.map(([n,pt,ab])=>`${n} <b class="${pt<90?'ngc':''}">約${pt}点</b>${ab?'（途中でやめた）':''}`).join('・')}${y.w?`<br><span class="hint">点を落としている単元：${esc(y.w)}</span>`:''}</p>`).join('');
 // ===== アプリ本体 =====
 const KEY='ryota-kimatsu-v1', SALT='rk26-hanko', IDLE=45000;
 const DAYNAMES=['日','月','火','水','木','金','土'];
@@ -5109,6 +5364,8 @@ buildKanji();buildTango();
 
 SUBJ.mix={id:'mix',name:'総合模試',color:'mix',ch:[],items:[]};
 SUBJ.shiage={id:'shiage',name:'仕上げテスト',color:'mix',ch:[],items:[]};
+SUBJ.note={id:'note',name:'まちがいノート',color:'mix',ch:[],items:[]};
+SUBJ.yosou={id:'yosou',name:'予想模試',color:'mix',ch:[],items:[]};
 // ---------- セーブ ----------
 let ST;
 function blank(){return{v:1,created:Date.now(),items:{},days:{},exams:[],locks:{},activeExam:null,settings:{goal:60,yen:10,rate:10,cap:0},points:{bal:0,earned:0,log:[],keys:{}},pin:null,pinResets:[],tamper:false,events:[],badges:{},cnt:{sessions:0,perfect:0}}}
@@ -5424,7 +5681,7 @@ function home(){
   <section class="panel"><div class="srow"><b>📖 要点まとめ</b><span class="sdate">覚えること・答え・解説を全部</span></div><button class="btn" id="toSum">まとめを見る</button></section>
   ${levelPanel()}
   ${studyPanel()}
-  ${(()=>{const due=ORDER.reduce((a,x)=>a+dueCount(x),0),miss=mistakeItems(ORDER).length;return`<section class="panel revp"><div class="srow"><b>復習</b><span class="sdate">今日の復習 ${due}問</span></div><button class="btn primary" id="missAll" ${miss?'':'disabled'}>全教科のまちがえた問題を復習（${miss}問）</button></section>`})()}
+  ${(()=>{const due=ORDER.reduce((a,x)=>a+dueCount(x),0),miss=mistakeItems(ORDER).length;return`<section class="panel revp"><div class="srow"><b>復習</b><span class="sdate">今日の復習 ${due}問</span></div><button class="btn primary" id="missAll" ${miss?'':'disabled'}>全教科のまちがえた問題を復習（${miss}問）</button><button class="btn" id="toNote">📒 まちがいノート（本当の苦手 ${mnIds().length}問）</button></section>`})()}
   <section class="subjects">
     ${ORDER.map(sid=>{const S=SUBJ[sid],st=stats(sid),d=daysUntil(S.date),pass=examPassed(sid);
       return`<button class="subj c-${S.color}" data-go="${sid}">
@@ -5455,7 +5712,7 @@ function home(){
   </details>`);
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>subject(b.dataset.go));
   $('#toParent').onclick=parentGate;$('#toPts').onclick=pointsView;const tk=$('#toKanji');if(tk)tk.onclick=kanjiView;const tg=$('#toTango');if(tg)tg.onclick=tangoView;const tgm=$('#toGram');if(tgm)tgm.onclick=grammarView;const tsm=$('#toSum');if(tsm)tsm.onclick=()=>summaryView();$('#sendRep').onclick=()=>sendReport($('#srmsg'));bindMenu();
-  const mA=$('#missAll');if(mA&&!mA.disabled)mA.onclick=()=>startPractice('all',null,'mistakes');
+  const tn=$('#toNote');if(tn)tn.onclick=noteView;const mA=$('#missAll');if(mA&&!mA.disabled)mA.onclick=()=>startPractice('all',null,'mistakes');
   const mn=$('#mixNext'),ma=$('#mixAll');if(mn&&!mn.disabled)mn.onclick=()=>examIntro('mix',mixSubs('next'));if(ma&&!ma.disabled)ma.onclick=()=>examIntro('mix',mixSubs('all'));
   checkBadges();
 }
@@ -5518,6 +5775,7 @@ function newOrder(list,quota){
 function pickSession(sid,ch,n=10,mode='normal'){
   if(mode==='old')return pickOld(n);
   if(mode==='rev3')return pickRev3(n);
+  if(mode==='yw')return yoPickWeak(n);
   if(mode==='tr')return pickTR(n);
   if(mode==='gr')return pickGR(n);
   if(mode==='mistakes'){const sids=sid==='all'?ORDER:[sid];const m=mistakeItems(sids);return shuffle(m.slice(0,Math.max(n,15))).slice(0,n).map(i=>i.id)}
@@ -5629,7 +5887,7 @@ function answer(val,btn){
     if(!SESS.wrong.has(id)){countRev(r,it.s,d);if(!CUR.hint)SESS.first++;newM=schedule(r,CUR.hint?'hard':'good');capDue(r,it.s)}
     else r.due=Date.now()+10*MIN; // その場で直した問題は10分後にもう一度
     if(newM){d.mastered++;SESS.newM++;d.ms=d.ms||{};d.ms[it.s]=(d.ms[it.s]||0)+1}
-  }else{r.ng++;schedule(r,'again');SESS.wrong.add(id)}
+  }else{r.ng++;schedule(r,'again');SESS.wrong.add(id);mnWrong(id)}
   if(inst.mode==='draw')kjAfter(CUR.kjr);
   if(inst.mode==='sk')skAfter(ok?{ok:true}:val==='\u0000'?{ok:false,why:'わからない'}:CUR.skr);
   if(btn){btn.classList.add(ok?'right':'wrong');if(!ok)document.querySelectorAll('.opt').forEach(b=>{if(b.textContent===it.a[0])b.classList.add('right')})}
@@ -5682,7 +5940,7 @@ function finishSelf(g,auto){
   if(g==='ok'&&!auto){d.sg.mis++;SESS.mis=(SESS.mis||0)+1;r.mis=(r.mis||0)+1}
   const next=()=>{SESS.queue.shift();SESS.done++;nextQ()};
   if(CUR.card&&g!=='ok')SESS.cards=(SESS.cards||0)+1;
-  if(g==='ng'){r.ng++;schedule(r,'again');SESS.wrong.add(id);save();SESS.queue.shift();const pos=Math.min(SESS.queue.length,3);SESS.queue.splice(pos,0,id);nextQ();return}
+  if(g==='ng'){r.ng++;schedule(r,'again');mnWrong(id);SESS.wrong.add(id);save();SESS.queue.shift();const pos=Math.min(SESS.queue.length,3);SESS.queue.splice(pos,0,id);nextQ();return}
   d.ok++;r.ok++;let newM=false;if(CUR.card)SESS.cards=(SESS.cards||0)+1;
   if(!SESS.wrong.has(id)){countRev(r,it.s,d);const soft=g==='hard'||CUR.hint;if(!soft)SESS.first++;newM=schedule(r,soft?'hard':'good');capDue(r,it.s)}
   else r.due=Date.now()+10*MIN;
@@ -5732,6 +5990,8 @@ function examIntro(sid,subs,unit){
   $('#back').onclick=()=>sid==='mix'?home():subject(sid);$('#start').onclick=()=>startExam(sid,subs);
 }
 function startExam(sid,subs,unit){
+  if(sid==='note'){EX={sid,subs:null,ids:subs,i:0,res:[],cfg:{size:subs.length,pass:0},unit:null,kind:unit};ST.activeExam={sid,t:Date.now(),unit:null};save();studySubj=sid;lastAct=Date.now();return examQ()}
+  if(sid==='yosou'){EX={sid,subs:null,ids:subs,i:0,res:[],cfg:{size:subs.length,pass:Math.ceil(subs.length*YK_PASS)},unit:null,yo:unit,endAt:Date.now()+YK_SEC*1000};ST.activeExam={sid,t:Date.now(),unit:null,yo:unit};save();studySubj=sid;lastAct=Date.now();return examQ()}
   if(sid==='shiage'){EX={sid,subs:null,ids:subs,i:0,res:[],cfg:shCfg(subs.length),unit:null};ST.activeExam={sid,t:Date.now(),unit:null};save();studySubj=sid;lastAct=Date.now();return examQ()}
   const isU=unit!==undefined&&unit!==null;
   const its=isU?SUBJ[sid].items.filter(i=>i.ch===unit&&(sid!=='kanji'||i.kk==='w')):sid==='mix'?subs.flatMap(x=>SUBJ[x].items):SUBJ[sid].items;const c=isU?utCfg(sid,unit):examCfg(sid,its.length);
@@ -5746,9 +6006,10 @@ function qTime(inst){if(inst.key!==undefined)return 20;if(inst.mode==='sk')retur
 let EXT=null;
 function examQ(){
   if(EX.i>=EX.ids.length)return examEnd();
+  if(EX.endAt&&Date.now()>=EX.endAt){for(;EX.i<EX.ids.length;EX.i++){const it=ITEM[EX.ids[EX.i]];let ins={q:it.q||'',show:(it.a||[''])[0],exp:it.ex||''};try{ins=makeInst(it,true)}catch(e){}EX.res.push({id:it.id,ok:false,why:'time',mode:'',q:ins.q,show:ins.show,exp:ins.exp||'',given:'時間切れ（教科の時間が終わった）'})}return examEnd()}
   const it=ITEM[EX.ids[EX.i]];studySubj=it.s;CUR={id:it.id,it,inst:makeInst(it,true),answered:false,tiles:[]};
-  const lim=qTime(CUR.inst);CUR.deadline=Date.now()+lim*1000;
-  setView(`<header class="qtop exam"><span class="tag">${EX.unit!=null?'単元テスト':(EX.sid==='mix'||EX.sid==='shiage')?SUBJ[it.s].name:'模試'}</span><div class="prog"><i style="width:${EX.i/EX.ids.length*100}%"></i></div><span class="clock">${EX.i+1}/${EX.ids.length}</span></header>
+  let lim=qTime(CUR.inst);if(EX.endAt)lim=Math.max(1,Math.min(lim,Math.ceil((EX.endAt-Date.now())/1000)));CUR.deadline=Date.now()+lim*1000;
+  setView(`<header class="qtop exam"><span class="tag">${EX.unit!=null?'単元テスト':(EX.sid==='mix'||EX.sid==='shiage'||EX.sid==='note'||EX.sid==='yosou')?SUBJ[it.s].name:'模試'}${EX.endAt?` のこり${Math.max(0,Math.ceil((EX.endAt-Date.now())/60000))}分`:''}</span><div class="prog"><i style="width:${EX.i/EX.ids.length*100}%"></i></div><span class="clock">${EX.i+1}/${EX.ids.length}</span></header>
   <div class="timer"><i id="tbar"></i><span id="tsec">${lim}</span></div>
   <section class="card q"><div class="stage">${stageLabel(CUR.inst.mode)}</div>${CUR.it.fig?`<div class="figw">${CUR.it.fig}</div>`:''}<div class="qtext">${CUR.inst.qh||qText(CUR.inst.q)}</div><div id="inp">${inputHTML(CUR.inst,'exam')}</div></section>
   <div class="exskip"><button class="btn" type="button" id="exskip">分からない → 次の問題へ</button><p class="hint">とばした問題は不正解になります。答えと解説はテストのあとに見られます。</p></div>`);
@@ -5766,10 +6027,14 @@ function examAnswer(v,why){
   EX.i++;examQ();
 }
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&EX&&CUR&&!CUR.answered&&EX.i<EX.ids.length){day().away++;ST.events.push({t:Date.now(),e:`${SUBJ[EX.sid].name}${EX.sid==='shiage'?'':EX.unit!=null?'単元テスト':'模試'}中にアプリを離れた`});EX.awayNote=true;examAnswer(null,'away');save()}
+  if(document.hidden&&EX&&CUR&&!CUR.answered&&EX.i<EX.ids.length){day().away++;ST.events.push({t:Date.now(),e:`${SUBJ[EX.sid].name}${EX.sid==='shiage'||EX.sid==='note'||EX.sid==='yosou'?'':EX.unit!=null?'単元テスト':'模試'}中にアプリを離れた`});EX.awayNote=true;examAnswer(null,'away');save()}
   if(document.hidden)save();
 });
-function examEnd(){clearInterval(EXT);return EX.sid==='shiage'?shFinish():EX.unit!=null?unitFinish():examFinish()}
+function examEnd(){clearInterval(EXT);const res=EX.res,sid=EX.sid;
+  if(sid==='note')return noteFinish();
+  const out=sid==='shiage'?shFinish():sid==='yosou'?yoFinish():EX.unit!=null?unitFinish():examFinish();
+  try{mnExam(res);save()}catch(e){} // まちがいノート：自動採点の結果だけで出入り・卒業
+  return out}
 function examFinish(){
   const sid=EX.sid,c=EX.cfg,score=EX.res.filter(r=>r.ok).length,pass=score>=c.pass,pct=Math.round(score/EX.ids.length*100);
   const wrongIds=EX.res.filter(r=>!r.ok).map(r=>r.id);
@@ -5970,13 +6235,14 @@ function pointsView(){
   <section class="card"><h2 class="h2">ポイントのもらい方</h2>
    <style>.ptr td,.ptr th{white-space:normal}</style><div class="tablewrap"><table class="tbl ptr"><thead><tr><th>テスト</th><th>${R('合格','ごうかく')}</th><th>もらえるポイント</th></tr></thead><tbody>
     <tr><td><b>${R('仕上','しあ')}げテスト</b><br><small>今日のメニューの<ruby>最後<rt>さいご</rt></ruby></small></td><td>8割</td><td>1回目で${R('合格','ごうかく')}：<b>3pt</b><br>9割以上なら <b>+1pt（4pt）</b><br>${R('再挑戦','さいちょうせん')}で${R('合格','ごうかく')}：<b>2pt</b><br><small>1日1回・<ruby>最大<rt>さいだい</rt></ruby>4pt</small></td></tr>
+    <tr><td><b>${R('予想模試','よそうもし')}</b><br><small>確認テストの2日前と前の日（${R('仕上','しあ')}げテストの代わり）</small></td><td>2教科とも6割</td><td>1回目で${R('合格','ごうかく')}：<b>3pt</b><br>2教科あわせて9割以上なら <b>+1pt（4pt）</b><br>受け直して${R('合格','ごうかく')}：<b>2pt</b><br><small>1日1回・${R('途中','とちゅう')}でやめたら0点</small></td></tr>
     <tr><td><b>${R('単元','たんげん')}テスト</b></td><td>8割</td><td><b>1pt</b><br><small>同じ${R('単元','たんげん')}は1日1回・英単語は1日2回まで</small></td></tr>
     <tr><td><b>${R('模擬試験','もぎしけん')}</b></td><td>${R('合格','ごうかく')}ライン</td><td><b>5pt</b><br>${R('満点','まんてん')}なら<b>10pt</b><br><small>同じ${R('模試','もし')}は1日1回</small></td></tr>
    </tbody></table></div>
    <ul class="list">
    <li><b>${R('仕上','しあ')}げテスト</b>：平日20問・土日と冬休み30問。中1の<ruby>最初<rt>さいしょ</rt></ruby>から今日やったところまで全部から出る（まだ${R('勉強','べんきょう')}していないところは出ない）。8割で${R('合格','ごうかく')}すると今日のメニューは<ruby>完了<rt>かんりょう</rt></ruby>。早く${R('合格','ごうかく')}すれば早く<ruby>終<rt>お</rt></ruby>われる。</li>
    <li>${R('不合格','ふごうかく')}なら、まちがえた問題を練習して5分後に別の問題で${R('再挑戦','さいちょうせん')}。${R('再挑戦','さいちょうせん')}で9割以上でも、もらえるのは2pt。</li>
-   <li>ふだんの練習（答えを見て◯△✖）ではポイントはつきません。</li>
+   <li>ふだんの練習（答えを見て◯△✖）と、まちがいノートの問題ではポイントはつきません。ノートの問題は${R('自動採点','じどうさいてん')}のテストで3回続けて正解すると${R('卒業','そつぎょう')}。</li>
    <li><b>${R('利息','りそく')}</b>：使わずに持っていると、年${ST.settings.rate}%ずつふえる（毎日少しずつたまって、1pt分たまるごとに${R('加算','かさん')}）。${ST.settings.rate>0&&P.bal>0?`今の${P.bal}ptなら1年で約${Math.floor(P.bal*ST.settings.rate/100)}ptふえる。`:''}</li>
    <li>テストは${R('自動採点','じどうさいてん')}。テスト中にアプリを${R('離','はな')}れるとその問題は×、<ruby>途中<rt>とちゅう</rt></ruby>でやめると${R('不合格','ふごうかく')}。${R('端末','たんまつ')}の時計を動かしてもらったポイントは取り消されます。</li></ul></section>
   <h3 class="h3">記録</h3><section class="card">${P.log.length?`<ul class="list">${P.log.slice().reverse().slice(0,40).map(x=>`<li>${new Date(x.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} ${esc(x.why)} <b class="${x.n>0?'okc':''}">${x.n>0?'+':''}${x.n}pt</b></li>`).join('')}</ul>`:'<p class="hint">まだありません。単元テストに合格してみよう。</p>'}</section>`);
@@ -6115,6 +6381,7 @@ if(ST.activeExam&&!SUBJ[ST.activeExam.sid])ST.activeExam=null;if(!ST.utests)ST.u
 if(ST.activeExam&&ST.activeExam.unit!=null){const a=ST.activeExam;if(!ST.utests)ST.utests=[];ST.utests.push({s:a.sid,ch:a.unit,t:a.t,score:0,total:0,pass:false,abandoned:true});
   ST.locks[utKey(a.sid,a.unit)]={until:Date.now()+5*60000,ids:[]};ST.events.push({t:Date.now(),e:`${SUBJ[a.sid].name}の単元テストを途中でやめた（不合格あつかい）`});ST.activeExam=null;save()}
 if(ST.activeExam&&ST.activeExam.sid==='shiage'){const a=ST.activeExam;shList().push({t:a.t,score:0,total:0,pass:false,first:!shToday(dkey(new Date(a.t))).length,abandoned:true});ST.locks.shiage={until:Date.now()+5*60000,ids:[]};ST.events.push({t:Date.now(),e:'仕上げテストを途中でやめた（不合格あつかい）'});ST.activeExam=null;save()}
+yoBoot();
 if(ST.activeExam){ // 模試の途中で閉じた・再読み込みした
   const a=ST.activeExam;ST.exams.push({s:a.sid,t:a.t,score:0,total:examCfg(a.sid).size,pct:0,pass:false,away:0,abandoned:true});
   ST.locks[a.sid]={until:Date.now()+10*60000,ids:[]};ST.events.push({t:Date.now(),e:`${SUBJ[a.sid].name}模試を途中でやめた（不合格あつかい）`});ST.activeExam=null;save();
