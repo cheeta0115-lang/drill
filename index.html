@@ -248,7 +248,7 @@ button{font:inherit;color:inherit}
 .pl3{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:14px}.pl3 li{display:flex;gap:6px}.pl3 li.done{color:var(--ok)}
 .plday.today{border:2px solid var(--blue)}
 .oldp .btn{width:100%}.oldg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.oldg .btn{flex:1 1 30%;min-height:40px;padding:8px}
-.p3sc{display:flex;flex-direction:column;gap:10px}.p3sc>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.p3sc label{display:flex;align-items:center;gap:4px;font-size:14px}.p3sc input{width:64px;min-height:40px}
+.p3sc{display:flex;flex-direction:column;gap:10px}.p3sc>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.p3sc label{display:flex;align-items:center;gap:4px;font-size:14px}.p3sc input{width:84px;min-height:40px;padding-left:8px;padding-right:4px;text-align:center}
 .tgw{font-size:34px;font-weight:800;letter-spacing:.02em;text-align:center;margin:10px 0;font-family:system-ui,sans-serif}.tgw .say{vertical-align:middle;font-size:18px}.tgj{font-size:24px;font-weight:700;text-align:center;margin:10px 0}.tga{font-size:20px}.tga b{font-size:24px;font-family:system-ui,sans-serif}
 .tgl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tgl .btn.sm{min-width:44px;padding:6px 8px}.tgl .btn.done{opacity:.55}
 .lag{margin:8px 0}.mlist em{font-style:normal;font-size:12px;color:var(--red);margin-left:4px}
@@ -4469,14 +4469,29 @@ function p3ParentHTML(){
   return`<section class="card"><div class="srow"><b>3学期中間：今日のメニューの記録</b></div>
    ${p3ReportHTML(p3Report())}
    <p class="hint">□の項目（ワーク・確認テストなど）はお子さんが自分で押してチェックしています（ポイントなし）。ワークを見て確かめてあげてください。</p>
-   <p><b>確認テストの点数を入れる</b></p>
-   <form id="p3sc" class="p3sc">${T3TEST.map(x=>`<div><span class="lbl">第${x.r}回（${mdj(x.d[0])}・${mdj(x.d[1])}）</span>${['数学','英語','理科','社会'].map(n=>`<label>${n}<input type="number" min="0" max="100" inputmode="numeric" class="tin sm" name="${x.r}:${n}" value="${P.scores[x.r+':'+n]??''}"></label>`).join('')}</div>`).join('')}
+   <p><b>確認テストの点数を入れる</b></p><p class="hint">100点満点で入れてください。保存すると1教科ごとにポイントが付きます：80点以上 2pt・60〜79点 1pt・59点以下 0pt（同じテスト・教科は1回だけ。点数を直すと差の分だけ直ります）。</p>
+   <form id="p3sc" class="p3sc">${T3TEST.map(x=>`<div><span class="lbl">第${x.r}回（${mdj(x.d[0])}・${mdj(x.d[1])}）</span>${['数学','英語','理科','社会'].map(n=>`<label>${n}<input type="number" min="0" max="100" inputmode="numeric" class="tin sm" name="${x.r}:${n}" value="${P.scores[x.r+':'+n]??''}"><small class="okc" data-scpt="${x.r}:${n}">${(P.scPt||{})[x.r+':'+n]?`+${P.scPt[x.r+':'+n]}pt`:''}</small></label>`).join('')}</div>`).join('')}
    <button class="btn" type="submit">点数を保存</button><span class="hint" id="p3msg"></span></form></section>`;
+}
+// 12/20 保護者の決定：確認テスト（紙）の点数で1教科ごとにポイント。8割以上=2pt・6割以上=1pt・6割未満=0pt（マイナスなし）。
+// 点数は保護者メニュー（暗証番号の中）で入れたときだけ付く。付けた分は P3().scPt{'回:教科':pt} に残すので、同じテスト・教科で二重に付かない。
+// 打ちまちがいを直したときは差の分だけ直す（ポイントの残りは0より下にしない）。
+const scPtOf=n=>n>=80?2:n>=60?1:0;
+function scPtSync(){
+  const P=P3(),G=P.scPt||(P.scPt={}),Q=ST.points;let sum=0;
+  new Set([...Object.keys(P.scores),...Object.keys(G)]).forEach(k=>{
+    const want=P.scores[k]!=null?scPtOf(P.scores[k]):0,had=G[k]||0,d=want-had;if(!d)return;
+    const [r,n]=k.split(':');const why=`確認テスト第${r}回 ${n}${P.scores[k]!=null?` ${P.scores[k]}点`:''}${had?'（点数の訂正）':''}`;
+    if(d>0){Q.bal+=d;Q.earned+=d}else{Q.bal=Math.max(0,Q.bal+d);Q.earned=Math.max(0,Q.earned+d)}
+    Q.log.push({t:Date.now(),n:d,why});if(want)G[k]=want;else delete G[k];sum+=d});
+  if(Q.log.length>500)Q.log=Q.log.slice(-500);
+  return sum;
 }
 function p3ParentBind(){
   const f=$('#p3sc');if(!f)return;
   f.onsubmit=e=>{e.preventDefault();const P=P3();f.querySelectorAll('input').forEach(x=>{const v=x.value.trim();if(v==='')delete P.scores[x.name];else{const n=Math.max(0,Math.min(100,Math.round(+v)));if(!isNaN(n))P.scores[x.name]=n}});
-    save();$('#p3msg').textContent='保存しました';pushReport(true)};
+    const d=scPtSync();save();$('#p3msg').textContent='保存しました'+(d>0?`（ポイント +${d}pt）`:d<0?`（ポイント ${d}pt：点数の訂正）`:'');pushReport(true);
+    document.querySelectorAll('[data-scpt]').forEach(x=>{const g=P.scPt[x.dataset.scpt];x.textContent=g?`+${g}pt`:''})};
 }
 
 // 漢字：まだ単元テストに合格していない最初の回。書きと読みを1日おきに
@@ -6236,6 +6251,7 @@ function pointsView(){
    <style>.ptr td,.ptr th{white-space:normal}</style><div class="tablewrap"><table class="tbl ptr"><thead><tr><th>テスト</th><th>${R('合格','ごうかく')}</th><th>もらえるポイント</th></tr></thead><tbody>
     <tr><td><b>${R('仕上','しあ')}げテスト</b><br><small>今日のメニューの<ruby>最後<rt>さいご</rt></ruby></small></td><td>8割</td><td>1回目で${R('合格','ごうかく')}：<b>3pt</b><br>9割以上なら <b>+1pt（4pt）</b><br>${R('再挑戦','さいちょうせん')}で${R('合格','ごうかく')}：<b>2pt</b><br><small>1日1回・<ruby>最大<rt>さいだい</rt></ruby>4pt</small></td></tr>
     <tr><td><b>${R('予想模試','よそうもし')}</b><br><small>確認テストの2日前と前の日（${R('仕上','しあ')}げテストの代わり）</small></td><td>2教科とも6割</td><td>1回目で${R('合格','ごうかく')}：<b>3pt</b><br>2教科あわせて9割以上なら <b>+1pt（4pt）</b><br>受け直して${R('合格','ごうかく')}：<b>2pt</b><br><small>1日1回・${R('途中','とちゅう')}でやめたら0点</small></td></tr>
+    <tr><td><b>確認テスト</b><br><small>学校の紙のテスト・1教科ごと</small></td><td>—</td><td>8割${R('以上','いじょう')}：<b>2pt</b><br>6割${R('以上','いじょう')}：<b>1pt</b><br>6割より下：0pt（マイナスはなし）<br><small>点数は保護者が入れたときに付く</small></td></tr>
     <tr><td><b>${R('単元','たんげん')}テスト</b></td><td>8割</td><td><b>1pt</b><br><small>同じ${R('単元','たんげん')}は1日1回・英単語は1日2回まで</small></td></tr>
     <tr><td><b>${R('模擬試験','もぎしけん')}</b></td><td>${R('合格','ごうかく')}ライン</td><td><b>5pt</b><br>${R('満点','まんてん')}なら<b>10pt</b><br><small>同じ${R('模試','もし')}は1日1回</small></td></tr>
    </tbody></table></div>
@@ -6318,6 +6334,7 @@ function parent(){
   <div class="ptp" data-p="pts">
   <h3 class="h3">ポイント（おこづかい）</h3>
   <section class="card"><div class="rgrid"><div><span class="lbl">今のポイント</span><b>${ST.points.bal}pt</b></div><div><span class="lbl">交換すると</span><b>${yen(ST.points.bal)}</b></div><div><span class="lbl">これまでにもらった</span><b>${ST.points.earned}pt</b></div></div>
+   <p class="hint">確認テスト（紙）のポイントは、「くわしい記録」タブで点数を入れて保存すると付きます（80点以上2pt・60点以上1pt）。 <button class="btn sm" type="button" id="toScIn">点数を入れる</button></p>
    <label>1ポイント＝ <select id="yen">${[1,5,10,20,50,100].map(v=>`<option value="${v}" ${ST.settings.yen===v?'selected':''}>${v}円</option>`).join('')}</select></label>
    <label>利息（年） <select id="rate">${[0,5,10,20].map(v=>`<option value="${v}" ${ST.settings.rate===v?'selected':''}>${v}%</option>`).join('')}</select></label>
    <form id="exf" class="row"><input id="exn" class="tin" inputmode="numeric" placeholder="交換するポイント数" value="${ST.points.bal||''}"><button class="btn primary" type="submit">お金に交換</button></form>
@@ -6347,6 +6364,7 @@ function parent(){
   </section>
   </div>`);
   ptabShow();phGridFill('phtoday',dkey());
+  {const b=$('#toScIn');if(b)b.onclick=()=>{ptab='rec';ptabShow();const f=$('#p3sc');if(f)f.scrollIntoView({block:'center'})}}
   $('#back').onclick=home;
   dbReady.then(db=>{const el=$('#pinfo');if(el)el.textContent=db?(pushInfo?'（この端末：'+pushInfo+'）':''):'（この画面では共有できません。claude.ai にサインインしてリンクから開いてください）'});
   if($('#pull'))$('#pull').onclick=async()=>{const b=$('#pull');b.disabled=true;b.textContent='読みこみ中…';if(!Object.values(ST.days).some(x=>x.q>0)){ST.settings.parentDevice=true;save()}const x=await pullReport();b.disabled=false;b.textContent='最新の記録を読みこむ';$('#remote').innerHTML=x.err?`<p class="warn">${esc(x.err)}</p>`:remoteHTML(x.r);const rh=$('#rhist');if(rh)rh.onclick=()=>historyView(normDays(x.r.days,true),'1年分の記録（お子さんの端末）',parent)};
