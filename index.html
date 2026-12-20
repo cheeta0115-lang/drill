@@ -4713,7 +4713,7 @@ function fillGo(){
 }
 function shFinish(){
   const c=EX.cfg,score=EX.res.filter(r=>r.ok).length,pass=score>=c.pass,total=EX.ids.length,k=dkey();
-  EX.res.filter(r=>!r.ok).forEach(x=>{const r=rec(x.id);schedule(r,'again');r.ng++});
+  EX.res.filter(r=>!r.ok).forEach(x=>{const r=rec(x.id);schedule(r,'again');r.ng++;r.lw=Date.now()});
   EX.res.filter(r=>r.ok).forEach(x=>{const r=rec(x.id);r.ok++;countRev(r,ITEM[x.id].s,day())});
   const before=shToday(k),first=!before.length,already=before.some(e=>e.pass);
   shList().push({t:Date.now(),score,total,pass,first,away:EX.res.filter(r=>r.why==='away').length});
@@ -5279,7 +5279,7 @@ function noteGo(kind){
 }
 function noteFinish(){
   const res=EX.res,kind=EX.kind,score=res.filter(r=>r.ok).length,total=res.length,k=dkey();
-  res.filter(r=>!r.ok).forEach(x=>{const r=rec(x.id);schedule(r,'again');r.ng++});
+  res.filter(r=>!r.ok).forEach(x=>{const r=rec(x.id);schedule(r,'again');r.ng++;r.lw=Date.now()});
   res.filter(r=>r.ok).forEach(x=>{const r=rec(x.id);r.ok++;countRev(r,ITEM[x.id].s,day())});
   const m=mnExam(res);
   if(kind==='night'){const P=P3();const o=P.ses[k]||(P.ses[k]={});o.note=(o.note||0)+1}
@@ -5399,7 +5399,7 @@ function yoView(){
 }
 function yoFinish(){
   const res=EX.res,o=EX.yo,c=EX.cfg,score=res.filter(r=>r.ok).length,total=EX.ids.length,k=dkey();
-  res.filter(r=>!r.ok).forEach(x=>{const r=rec(x.id);schedule(r,'again');r.ng++});
+  res.filter(r=>!r.ok).forEach(x=>{const r=rec(x.id);schedule(r,'again');r.ng++;r.lw=Date.now()});
   res.filter(r=>r.ok).forEach(x=>{const r=rec(x.id);r.ok++;countRev(r,ITEM[x.id].s,day())});
   const first=!ykDay(k,o.r,o.n).length;
   ykList().push({t:Date.now(),r:o.r,n:o.n,score,total,ids:EX.ids.slice(),ng:res.filter(r=>!r.ok).map(r=>r.id),first,away:res.filter(r=>r.why==='away').length});
@@ -5880,7 +5880,18 @@ function subject(sid){
 let SESS=null;
 function dueCount(sid){const now=Date.now();return SUBJ[sid].items.filter(i=>{const r=ST.items[i.id];return r&&r.ok+r.ng>0&&r.due<=now}).length}
 function newCount(sid){return SUBJ[sid].items.filter(i=>{const r=ST.items[i.id];return!r||r.ok+r.ng===0}).length}
-function mistakeItems(sids){return sids.flatMap(s=>SUBJ[s].items).filter(i=>{const r=ST.items[i.id];return r&&r.ng>0}).sort((a,b)=>{const ra=ST.items[a.id],rb=ST.items[b.id];return(rb.weak-ra.weak)||(rb.ng-ra.ng)||(ra.due-rb.due)})}
+// まちがえた問題：まだ覚えなおしていない（weak）問題が先、その中は「最近まちがえた順」（12/20修正：前は回数順で、昔の問題ばかり出ていた）
+// lw＝最後にまちがえた時刻（12/20から記録）。それより前の記録は、覚えなおし中なら次に出る時刻で代わりにする
+function lastWrong(r){return r.lw||(r.weak?Math.min(r.due||0,Date.now()):0)}
+function mistakeItems(sids){return sids.flatMap(s=>SUBJ[s].items).filter(i=>{const r=ST.items[i.id];return r&&r.ng>0}).sort((a,b)=>{const ra=ST.items[a.id],rb=ST.items[b.id];return(rb.weak-ra.weak)||(lastWrong(rb)-lastWrong(ra))||(rb.ng-ra.ng)})}
+// 復習で出す問題：半分は最近まちがえた問題、残り半分はまちがえた回数が多い問題。20分以内に出した問題は後回し（同じ問題ばかりにならないように）
+function pickMistakes(sids,n){
+  const m=mistakeItems(sids),now=Date.now();
+  let pool=m.filter(i=>!((ST.items[i.id].last||0)>now-20*60e3));if(pool.length<n)pool=m;
+  const half=Math.ceil(n/2),recent=pool.slice(0,half);
+  const rest=pool.slice(half).sort((a,b)=>{const ra=ST.items[a.id],rb=ST.items[b.id];return(rb.weak-ra.weak)||(rb.ng-ra.ng)||(lastWrong(rb)-lastWrong(ra))});
+  return shuffle([...recent,...shuffle(rest.slice(0,(n-half)*2)).slice(0,n-half)]).map(i=>i.id);
+}
 // ---------- 点数優先の出題 ----------
 // 優先度＝テストの近さ × 重要度 × 苦手度。復習の時期が来た問題 → 新しい問題（重要度の高い順・単元をかわりばんこ）の順
 function urg(sid){if(!SUBJ[sid].date)return .5;const dl=daysUntil(SUBJ[sid].date);if(dl<0)return .15;return 1/(1+Math.max(0,dl-1)*.5)}
@@ -5902,7 +5913,7 @@ function pickSession(sid,ch,n=10,mode='normal'){
   if(mode==='yw')return yoPickWeak(n);
   if(mode==='tr')return pickTR(n);
   if(mode==='gr')return pickGR(n);
-  if(mode==='mistakes'){const sids=sid==='all'?ORDER:[sid];const m=mistakeItems(sids);return shuffle(m.slice(0,Math.max(n,15))).slice(0,n).map(i=>i.id)}
+  if(mode==='mistakes')return pickMistakes(sid==='all'?ORDER:[sid],n);
   const now=Date.now();
   let its;
   if(mode==='auto'){const live=ORDER.filter(s=>daysUntil(SUBJ[s].date)>=0);its=(live.length?live:ORDER).flatMap(s=>SUBJ[s].items)}
@@ -6011,7 +6022,7 @@ function answer(val,btn){
     if(!SESS.wrong.has(id)){countRev(r,it.s,d);if(!CUR.hint)SESS.first++;newM=schedule(r,CUR.hint?'hard':'good');capDue(r,it.s)}
     else r.due=Date.now()+10*MIN; // その場で直した問題は10分後にもう一度
     if(newM){d.mastered++;SESS.newM++;d.ms=d.ms||{};d.ms[it.s]=(d.ms[it.s]||0)+1}
-  }else{r.ng++;schedule(r,'again');SESS.wrong.add(id);mnWrong(id)}
+  }else{r.ng++;r.lw=Date.now();schedule(r,'again');SESS.wrong.add(id);mnWrong(id)}
   if(inst.mode==='draw')kjAfter(CUR.kjr);
   if(inst.mode==='sk')skAfter(ok?{ok:true}:val==='\u0000'?{ok:false,why:'わからない'}:CUR.skr);
   if(btn){btn.classList.add(ok?'right':'wrong');if(!ok)document.querySelectorAll('.opt').forEach(b=>{if(b.textContent===it.a[0])b.classList.add('right')})}
@@ -6064,7 +6075,7 @@ function finishSelf(g,auto){
   if(g==='ok'&&!auto){d.sg.mis++;SESS.mis=(SESS.mis||0)+1;r.mis=(r.mis||0)+1}
   const next=()=>{SESS.queue.shift();SESS.done++;nextQ()};
   if(CUR.card&&g!=='ok')SESS.cards=(SESS.cards||0)+1;
-  if(g==='ng'){r.ng++;schedule(r,'again');mnWrong(id);SESS.wrong.add(id);save();SESS.queue.shift();const pos=Math.min(SESS.queue.length,3);SESS.queue.splice(pos,0,id);nextQ();return}
+  if(g==='ng'){r.ng++;r.lw=Date.now();schedule(r,'again');mnWrong(id);SESS.wrong.add(id);save();SESS.queue.shift();const pos=Math.min(SESS.queue.length,3);SESS.queue.splice(pos,0,id);nextQ();return}
   d.ok++;r.ok++;let newM=false;if(CUR.card)SESS.cards=(SESS.cards||0)+1;
   if(!SESS.wrong.has(id)){countRev(r,it.s,d);const soft=g==='hard'||CUR.hint;if(!soft)SESS.first++;newM=schedule(r,soft?'hard':'good');capDue(r,it.s)}
   else r.due=Date.now()+10*MIN;
@@ -6162,7 +6173,7 @@ function examEnd(){clearInterval(EXT);const res=EX.res,sid=EX.sid;
 function examFinish(){
   const sid=EX.sid,c=EX.cfg,score=EX.res.filter(r=>r.ok).length,pass=score>=c.pass,pct=Math.round(score/EX.ids.length*100);
   const wrongIds=EX.res.filter(r=>!r.ok).map(r=>r.id);
-  wrongIds.forEach(id=>{const r=rec(id);schedule(r,'again');r.ng++});
+  wrongIds.forEach(id=>{const r=rec(id);schedule(r,'again');r.ng++;r.lw=Date.now()});
   EX.res.filter(r=>r.ok).forEach(x=>{const r=rec(x.id);r.ok++;countRev(r,ITEM[x.id].s,day())});
   ST.exams.push({s:sid,t:Date.now(),score,total:EX.ids.length,pct,pass,away:EX.res.filter(r=>r.why==='away').length,subs:EX.subs||null,flips:EX.flips||0});
   if(pass)delete ST.locks[sid];else ST.locks[sid]={until:Date.now()+10*60000,ids:wrongIds};
@@ -6182,7 +6193,7 @@ function examFinish(){
 
 function unitFinish(){
   const sid=EX.sid,ch=EX.unit,c=EX.cfg,score=EX.res.filter(r=>r.ok).length,pass=score>=c.pass;
-  EX.res.filter(r=>!r.ok).forEach(x=>{const r=rec(x.id);schedule(r,'again');r.ng++});
+  EX.res.filter(r=>!r.ok).forEach(x=>{const r=rec(x.id);schedule(r,'again');r.ng++;r.lw=Date.now()});
   EX.res.filter(r=>r.ok).forEach(x=>{const r=rec(x.id);r.ok++;countRev(r,ITEM[x.id].s,day())});
   if(!ST.utests)ST.utests=[];ST.utests.push({s:sid,ch,t:Date.now(),score,total:EX.ids.length,pass,away:EX.res.filter(r=>r.why==='away').length});
   if(ST.utests.length>2000)ST.utests=ST.utests.slice(-2000);
