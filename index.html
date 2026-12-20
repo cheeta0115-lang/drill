@@ -2697,6 +2697,113 @@ items:[
 [37,'(　) don\'t we go to the movies?（さそう）','Why','','en'],[37,'(　) you like some tea?（いかがですか）','Would','','en'],[37,'(　) you open the door?（ていねいに頼む）','Could','','en'],[37,'I\'m (　) I can\'t come.（残念ながら）','afraid','','en'],[37,'How about (　) tennis?（play）','playing','','en'],[37,'May I help you? への返事として自然なのは？','I\'m looking for a sweater.','','',['Yes, you may.','No, I may not.','I help you.'],'店員の「いらっしゃいませ（何かお探しですか）」。'],[37,'Would you mind (　) the window?（open）','opening','','en'],[37,'「どういたしまして」 You\'re (　).','welcome','','en']]}};
 Object.assign(DATA,DATA_G);
 EXPL.g_bunpo=DATA_G.g_bunpo.items.map(t=>t[6]||'');
+// ===== 紙の確認テストでまちがえた問題 → まちがいノートへ（12/20 保護者OK） =====
+// 足し方（ほかの教科・次の回も同じ）：PAPER に1つ足すだけ。
+//   キー＝'kp回_教科'（例 kp1_eigo, kp2_shakai）。color＝教科の色（sugaku/eigo/rika/shakai/kokugo）→ノートの教科分けに使う
+//   items：[問題文, 答え(別解は／), よみ(ひらがなで答えてもOKにする。別解は／), 解説, 種類, まちがい選択肢]
+//     種類：''＝ふつう（短い答えは入力）、'e'＝説明（テストは4択）、'en'＝英単語、'sent'＝英文（テストは4択）、'order'＝並べかえ
+//     まちがい選択肢：4択になるとき（説明・英文・πのある答え）のまちがい3つ。なければ自動
+//   問題文の [漢字|よみ] はふりがな（問題文の記録IDには入らない）
+// ・アプリを開いたとき、まだ入れていない問題だけノートに入る（ST.p3.mn.pa に入れた日を覚える）
+//   → 3回続けて正解して卒業したら、もう入らない。ほかの記録・ポイントはさわらない
+// ・この問題は単元・仕上げ・模試には出ない（ALLS に入れないので、まちがいノートだけで出る）
+const PAPER={
+ kp1_shakai:{name:'確認テスト第1回 社会',color:'shakai',date:'2026-12-20',items:[
+  ['3. 特定の農産物や[鉱産資源|こうさんしげん]の[輸出|ゆしゅつ]にたよる経済を何というか。','モノカルチャー経済','ものかるちゃーけいざい',
+   '特定の作物や鉱産資源の輸出だけにたよる経済＝モノカルチャー経済。アフリカに多い。天候や国際価格が変わると国の収入が不安定になる（17番の説明問題とセット）。'],
+  ['7. アメリカ合衆国に住む、メキシコなどスペイン語を話す国から来た[移民|いみん]とその[子孫|しそん]を何というか。','ヒスパニック','ひすぱにっく',
+   'ヒスパニック＝メキシコや中南米・カリブ海の国など、スペイン語を話す国から来た移民とその子孫。アメリカ南西部に多い。'],
+  ['10. 天皇の位をゆずった[上皇|じょうこう]が中心となって行う政治を何というか。','院政','いんせい',
+   '院政＝位をゆずった上皇が行う政治。1086年に白河上皇が始めた。藤原氏の「摂関政治」とまちがえないように。'],
+  ['13. [源頼朝|みなもとのよりとも]の死後、将軍を[補佐|ほさ]する[執権|しっけん]の地位について政治の[実権|じっけん]をにぎった一族は何氏か。','北条氏／北条','ほうじょうし／ほうじょう',
+   '執権＝北条氏。頼朝の妻・北条政子の一族。奥州藤原氏は平泉（中尊寺金色堂）で栄えた一族で、源頼朝にほろぼされた側。'],
+  ['14. 1232年に[北条泰時|ほうじょうやすとき]が定めた、武士の[裁判|さいばん]の基準となる法を何というか。','御成敗式目／貞永式目','ごせいばいしきもく／じょうえいしきもく',
+   '御成敗式目（貞永式目）＝1232年、執権の北条泰時がつくった武士のための最初の法律。裁判の基準になった。'],
+  ['20. [承久の乱|じょうきゅうのらん]を起こし、幕府に負けた上皇はだれか。（乱のあと、[朝廷|ちょうてい]を[監視|かんし]するため京都に六波羅探題が置かれた）','後鳥羽上皇／後鳥羽','ごとばじょうこう／ごとば',
+   '承久の乱（1221年）＝後鳥羽上皇が幕府をたおそうとして負けた。そのあと京都に六波羅探題。白河上皇は院政を始めた人（10番とセットで覚える）。']]},
+ kp1_rika:{name:'確認テスト第1回 理科',color:'rika',date:'2026-12-20',items:[
+  ['14. 1秒間に振動する回数を振動数という。振動数の単位を何というか。','ヘルツ／Hz','へるつ',
+   '振動数の単位＝ヘルツ（記号Hz）。1秒間に100回振動すると100Hz。「何というか。また、その単位を」の問題は2つとも答える。'],
+  ['16. 物体を焦点距離の2倍の位置に置いたとき、できる実像の大きさと向きを答えよ。','物体と同じ大きさで、上下左右が逆向き','',
+   '焦点距離の2倍の位置→同じ大きさの実像。それより遠い→小さい実像、焦点と2倍の間→大きい実像。実像はいつも上下左右が逆向き。','e',
+   ['物体より大きく、上下左右が逆向き','物体より小さく、上下左右が逆向き','物体と同じ大きさで、物体と同じ向き']],
+  ['18. モノコードの弦を短くしたり強くはったりすると、音が高くなるのはなぜか。','振動数が多くなるから','',
+   '弦を短く・細く・強くはる→振動数が多くなる→高い音。「理由も答えよ」は理由まで書かないと半分しか点がない。','e',
+   ['振幅が大きくなるから','振動数が少なくなるから','音の速さが速くなるから']],
+  ['19. 同じ高さで大きい音を出したとき、オシロスコープの波形はどう変わるか。','振幅が大きくなる（波の高さが高くなる）。波の数は変わらない','',
+   '大きい音＝振幅が大きい（波が高い）。高い音＝振動数が多い（波の数が多い）。「同じ高さ」なので波の数は変わらない。','e',
+   ['波の数が多くなる。振幅は変わらない','振幅が小さくなる。波の数は変わらない','振幅が大きくなり、波の数も多くなる']],
+  ['20. 水の入ったコップの底のコインが、実際より浮き上がって見える理由を答えよ。','光が水から空気に出るときに屈折するから','',
+   'コインからの光が水面で屈折して目に届く。目は光がまっすぐ来たと考えるので、実際より浅く（浮き上がって）見える。反射ではない。','e',
+   ['光が水面で反射するから','光が水の中で全反射するから','光が空気から水に入るときに屈折するから']]]},
+ kp1_eigo:{name:'確認テスト第1回 英語',color:'eigo',date:'2026-12-19',items:[
+  ['2. 次の動詞を過去形にせよ。 get','got','',
+   'get → got（不規則動詞）。go → went、eat → ate、see → saw、have → had、make → made といっしょに覚える。','en'],
+  ['5. あなたは昨夜テレビを見ましたか。 ( ) you ( ) TV last night?','Did you watch TV last night?','',
+   'Did で始まる疑問文では、動詞は原形（watch）にもどす。watched にしない。','sent',
+   ['Did you watched TV last night?','Do you watch TV last night?','Did you watching TV last night?']],
+  ['7. 私は今朝、朝ごはんを食べませんでした。 I ( ) ( ) breakfast this morning.',"I didn't eat breakfast this morning.",'',
+   "didn't のあとの動詞は原形（eat）。ate にしない。",'sent',
+   ["I didn't ate breakfast this morning.","I don't eat breakfast this morning.","I didn't eating breakfast this morning."]],
+  ['9. 次の日本語を英語にせよ。 昨夜','last night','',
+   '昨日＝yesterday、先週＝last week、2日前＝two days ago、昨夜＝last night。','en'],
+  ['10. 並べかえて正しい文にせよ。あなたはどこへ行きましたか。 ( go / where / you / did )?','Where did you go?','',
+   '疑問詞（Where）→ did → 主語（you）→ 動詞の原形（go）の順。','order'],
+  ['12. 次の文を、yesterday を加えて過去の文にせよ。 Ken doesn\'t play soccer.',"Ken didn't play soccer yesterday.",'',
+   "doesn't → didn't にかえる。didn't のあとは原形の play（played にしない）。",'sent',
+   ["Ken didn't played soccer yesterday.","Ken doesn't played soccer yesterday.","Ken don't play soccer yesterday."]],
+  ['13. 次の日本語を英語にせよ。 私は昨日、数学を勉強しました。','I studied math yesterday.／Yesterday I studied math.','',
+   '一般動詞の過去の文は「主語＋動詞の過去形」。was はいらない。study → studied（yをiにかえてed）。','sent',
+   ['I was studied math yesterday.','I study math yesterday.','I studyed math yesterday.']],
+  ['14. 次の日本語を英語にせよ。 あなたは楽しい時を過ごしましたか。','Did you have a good time?','',
+   '「楽しい時を過ごす」＝have a good time。過去の疑問文は Did you ＋原形（have）〜?','sent',
+   ['Did you had a good time?','Do you have a good time?','Were you have a good time?']]]},
+ kp1_sugaku:{name:'確認テスト第1回 数学',color:'sugaku',date:'2026-12-19',items:[
+  ['1. 底面が円で、側面が曲面になっている「とがった」立体を何というか。','円錐','えんすい',
+   'とがっている＝円錐（角錐）。とがっていない筒の形＝円柱（角柱）。'],
+  ['2. すべての面が合同な正多角形で、どの頂点にも面が同じ数だけ集まる立体を何というか。','正多面体','せいためんたい',
+   '正多面体は5種類だけ（正四面体・正六面体・正八面体・正十二面体・正二十面体）。'],
+  ['5. 五角柱の面の数・辺の数・頂点の数をそれぞれ答えよ。（例：面○・辺○・頂点○）','面7・辺15・頂点10／7・15・10','',
+   'n角柱：面＝n＋2、辺＝n×3、頂点＝n×2。五角柱は面7・辺15・頂点10。'],
+  ['6. 円の接線は、接点を通る半径とどんな位置関係にあるか。','垂直','すいちょく',
+   '円の接線は、接点を通る半径に垂直（90°）。'],
+  ['7. 円錐の展開図で、側面はどんな図形になるか。','おうぎ形／扇形','おうぎがた',
+   '円錐の側面＝おうぎ形。円柱の側面＝長方形。'],
+  ['8. 円錐の展開図で、側面のおうぎ形の半径は、円錐の何に等しいか。','母線','ぼせん',
+   'おうぎ形の半径＝円錐の母線（頂点から底面の円周までの線）。'],
+  ['9. 底面の半径が3cmの円錐の展開図で、側面のおうぎ形の[弧|こ]の長さを求めよ。','6πcm','',
+   'おうぎ形の弧の長さ＝底面の円周＝2π×3＝6πcm。','',['9πcm','3πcm','12πcm']],
+  ['10. 長方形を、1つの辺を[軸|じく]として1回転させてできる立体は何か。（形の名前で）','円柱','えんちゅう',
+   '長方形を回す→円柱、直角三角形を回す→円錐、半円を回す→球。「回転体」は種類の名前なので、形の名前で答える。'],
+  ['11. 半円を、直径を軸として1回転させてできる立体は何か。（形の名前で）','球','きゅう',
+   '半円を直径を軸に回す→球。'],
+  ['15. 半径3cmの球の体積を求めよ。','36πcm³','',
+   '球の体積＝4/3πr³＝4/3×π×27＝36πcm³。表面積は4πr²（＝36πcm²）。','',['9πcm³','12πcm³','108πcm³']],
+  ['17. 半径8cm、面積16πcm²のおうぎ形の中心角は何度か。','90°／90度／90','',
+   '円の面積＝π×8²＝64π。16π÷64π＝1/4 → 中心角＝360°×1/4＝90°。'],
+  ['18. 展開図の側面のおうぎ形の中心角が120°、底面の半径が5cmの円錐がある。この円錐の母線の長さを求めよ。','15cm／15','',
+   '弧の長さ＝底面の円周＝10π。母線をxとすると 2πx×120/360＝10π → x＝15cm。（中心角/360＝底面の半径/母線 → 120/360＝5/x）'],
+  ['19. 直方体ABCD-EFGH（上の面がABCD、下の面がEFGHで、AとE、BとF、CとG、DとHが縦の辺でつながっている）で、辺ABとねじれの位置にある辺をすべて答えよ。','CG・DH・EH・FG','',
+   'ねじれの位置＝平行でも交わりもしない辺。ABと平行（DC・EF・HG）、交わる（AD・AE・BC・BF）を除いた残り＝CG・DH・EH・FG。','e',
+   ['EF・GH','CD・EF・GH','AE・BF・CG・DH']],
+  ['20. 母線の長さが6cm、底面の半径が2cmの円錐の表面積を求めよ。','16πcm²','',
+   '側面＝π×母線×半径＝π×6×2＝12π。底面＝π×2²＝4π。合わせて16πcm²。','',['12πcm²','20πcm²','8πcm²']]]}
+};
+const DATA_P={};
+for(const[k,v]of Object.entries(PAPER)){
+  const plain=s=>s.replace(/\[([^|\]]+)\|[^\]]+\]/g,'$1');
+  const html=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/\[([^|\]]+)\|([^\]]+)\]/g,'<ruby>$1<rt>$2</rt></ruby>');
+  DATA_P[k]={name:v.name,date:null,color:v.color,book:'紙の確認テスト',paper:v.date,ch:['まちがえた問題'],pts:[[]],
+    items:v.items.map(t=>[0,plain(t[0]),t[1],t[2]||'',t[4]||'',t[5]||null,t[3]||'']),qh:v.items.map(t=>html(t[0]))};
+  EXPL[k]=v.items.map(t=>t[3]||'');
+}
+Object.assign(DATA,DATA_P);
+const PAPER_S=Object.keys(DATA_P);
+// まちがいノートに、まだ入れていない紙のテストの問題を入れる（MN() から）
+function mnPaperSeed(N){
+  if(!N.pa)N.pa={};const now=Date.now();
+  PAPER_S.forEach(k=>(SUBJ[k]?SUBJ[k].items:[]).forEach(it=>{if(N.pa[it.id])return;N.pa[it.id]=now;if(!N.in[it.id])N.in[it.id]={a:now,st:0,w:'paper'}}));
+}
 // ===== 作図（画面の上で定規・コンパスを使って作図 → アプリが自動で判定） =====
 // ・問題は s3_sugaku の後ろに足すだけ（前からある問題の番号・記録は変えない）
 // ・図は毎回すこしずつ形や向きが変わる（答えの丸暗記・目分量ではとけない）
@@ -5111,13 +5218,15 @@ const MN_GAP=3600e3,MN_NEED=3;
 function MN(){
   const P=P3();if(!P.mn)P.mn={in:{},out:{},seed:0,gn:0};const N=P.mn;if(!N.in)N.in={};if(!N.out)N.out={};
   if(!N.seed){N.seed=Date.now();for(const[id,r]of Object.entries(ST.items))if(ITEM[id]&&r&&r.ng>=2)N.in[id]={a:N.seed,st:0,w:'ng'}}
+  if(typeof mnPaperSeed!=='undefined')mnPaperSeed(N); // 紙の確認テストでまちがえた問題（paper.js）
   return N;
 }
 const mnHas=id=>!!(ST.p3&&ST.p3.mn&&ST.p3.mn.in[id]);
 function mnIds(){const N=MN();return Object.keys(N.in).filter(id=>ITEM[id])}
 function mnWrong(id,skip){
-  const r=ST.items[id];if(!ITEM[id]||!r)return 0;const N=MN();
-  if(N.in[id]){N.in[id].st=0;N.in[id].lc=0;if(skip)N.in[id].w='skip';return 0}
+  const r=ST.items[id];if(!ITEM[id])return 0;const N=MN();
+  if(N.in[id]){N.in[id].st=0;N.in[id].lc=0;if(skip&&N.in[id].w!=='paper')N.in[id].w='skip';return 0}
+  if(!r)return 0;
   const base=N.out[id]?N.out[id].ng:0;
   if(skip||r.ng-base>=2){N.in[id]={a:Date.now(),st:0,w:skip?'skip':'ng'};return 1}
   return 0;
@@ -5203,12 +5312,12 @@ function noteView(){
   setView(`<header class="top"><button class="ghost" id="back">← もどる</button><div class="ttl">まちがいノート</div><span></span></header>
   <section class="card"><p><b>本当の苦手だけを集めたノート</b>：残り <b>${C.total}問</b>（${RB('卒業','そつぎょう')}した問題 ${C.gn}問）</p>
    <p class="hint">${mnCountsHTML(C)}</p>
-   <ul class="list"><li>2回以上まちがえた問題と、テストで「分からない」でとばした問題が入ります。</li>
+   <ul class="list"><li>2回以上まちがえた問題と、テストで「分からない」でとばした問題、紙の確認テストでまちがえた問題が入ります。</li>
    <li>${RB('自動採点','じどうさいてん')}のテスト（ここの「ノートの問題を解く」・${RB('単元','たんげん')}テスト・${RB('仕上','しあ')}げテスト・模試）で<b>3回続けて正解</b>すると${RB('卒業','そつぎょう')}。正解は1時間以上あけて1回と数えます。</li>
    <li>自分で◯をつける練習では${RB('卒業','そつぎょう')}しません。まちがえると続けての回数は0にもどります。</li>
    <li>ノートの問題は、毎日の出し直しと${RB('仕上','しあ')}げテストで先に出ます。確認テストの前の日の夜は、次の日の教科の問題をまとめて出します。</li></ul>
    <button class="btn exam-btn big" id="ngo" ${ids.length?'':'disabled'}>ノートの問題を解く（10問・${RB('自動採点','じどうさいてん')}）</button><p class="hint">ポイントはつきません。答え合わせは最後。アプリを${RB('離','はな')}れるとその問題は×。</p></section>
-  ${MN_ORD.concat(Object.keys(by).filter(g=>!MN_ORD.includes(g))).filter(g=>by[g]).map(g=>`<h3 class="h3">${esc(g)} <small class="hint">${by[g].length}問</small></h3><section class="card"><ul class="list mnl">${by[g].slice(0,80).map(id=>{const it=ITEM[id],x=N.in[id],qa=noteQA(it);return`<li><div><span class="lbl">${dots(x)}</span>${x.w==='skip'?' <small class="hint">とばした</small>':''} ${qa.q}</div>${qa.a?`<details><summary class="hint">答えを見る</summary><div class="ans sm">${qa.a}</div>${it.ex?`<div class="kaisetsu"><span class="kl">解説</span>${qText(it.ex)}</div>`:''}</details>`:''}</li>`}).join('')}</ul>${by[g].length>80?`<p class="hint">ほか${by[g].length-80}問</p>`:''}</section>`).join('')}`);
+  ${MN_ORD.concat(Object.keys(by).filter(g=>!MN_ORD.includes(g))).filter(g=>by[g]).map(g=>`<h3 class="h3">${esc(g)} <small class="hint">${by[g].length}問</small></h3><section class="card"><ul class="list mnl">${by[g].slice(0,80).map(id=>{const it=ITEM[id],x=N.in[id],qa=noteQA(it);return`<li><div><span class="lbl">${dots(x)}</span>${x.w==='skip'?' <small class="hint">とばした</small>':''}${x.w==='paper'?` <small class="hint">${esc(SUBJ[ITEM[id].s].name)}</small>`:''} ${qa.q}</div>${qa.a?`<details><summary class="hint">答えを見る</summary><div class="ans sm">${qa.a}</div>${it.ex?`<div class="kaisetsu"><span class="kl">解説</span>${qText(it.ex)}</div>`:''}</details>`:''}</li>`}).join('')}</ul>${by[g].length>80?`<p class="hint">ほか${by[g].length-80}問</p>`:''}</section>`).join('')}`);
   $('#back').onclick=home;const b=$('#ngo');if(b&&!b.disabled)b.onclick=()=>noteGo('free');
 }
 
@@ -5356,7 +5465,7 @@ const fmtClock=sec=>`${Math.floor(sec/60)}:${pad(sec%60)}`;
 // ---------- 問題の準備 ----------
 const SUBJ={}; const ITEM={};
 const isKanaLatin=s=>/^[ぁ-んァ-ヶーa-zA-Z0-9０-９ 　・]+$/.test(s);
-for(const sid of ALLS){
+for(const sid of [...ALLS,...(typeof PAPER_S!=='undefined'?PAPER_S:[])]){ // PAPER_S＝紙の確認テストのまちがい（paper.js・ノート専用）
   const D=DATA[sid]; const S={id:sid,...D,items:[]};
   D.items.forEach((t,ix)=>{
     if(D.hide&&D.hide.includes(t[0]))return; // 範囲から外した単元（記録は消さずに残す）
@@ -5369,7 +5478,7 @@ for(const sid of ALLS){
       const kw=[...new Set((alts[0].replace(/[（(][^）)]*[）)]/g,'').match(/[一-龯々〆ヵヶ]{2,}|[ァ-ヶー]{2,}|[A-Za-z0-9]+/g)||[]))];
       if(kw.length)it.kw=kw;}
     if(k==='wh') it.o=['What','Where','When','Who','Whose','How','Which'].filter(w=>w!==alts[0]);
-    if(typeof FG!=='undefined'&&FG[sid+':'+ix])it.fig=FG[sid+':'+ix];
+    if(typeof FG!=='undefined'&&FG[sid+':'+ix])it.fig=FG[sid+':'+ix];if(D.qh&&D.qh[ix])it.qh=D.qh[ix];
     S.items.push(it); ITEM[it.id]=it;
   });
   GENS.filter(g=>(g.s||'sugaku')===sid).forEach(g=>{const it={id:g.id,s:sid,ch:g.ch,gen:g,fam:'gen',a:[''],q:'',imp:(typeof GIMP!=='undefined'&&GIMP[g.id])||3};S.items.push(it);ITEM[it.id]=it});
@@ -5622,7 +5731,7 @@ function makeInst(it,exam=false){
   if(it.tg)return tgInst(it,mode);
   if(it.kk)return kjInst(it,mode);
   if(it.fam==='gen'){const g=it.gen.f();return{mode,q:g.q,fields:g.fields,ans:g.ans,show:g.show,exp:(GTIP[it.id]?GTIP[it.id]+'\n':'')+g.exp}}
-  const inst={mode,q:it.q,show:it.a[0],exp:it.ex||''};
+  const inst={mode,q:it.q,show:it.a[0],exp:it.ex||''};if(it.qh)inst.qh=it.qh;
   if(mode==='choice')inst.opts=shuffle([it.a[0],...distractors(it,exam)]);
   if(mode==='tiles'){
     let words,pre='',suf='';
