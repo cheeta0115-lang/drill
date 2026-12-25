@@ -315,6 +315,37 @@ header.top:not(.home-top),header.qtop{position:sticky;top:0;z-index:40;backgroun
 .skmsg{min-height:2.8em;text-align:center;max-width:460px}
 .ga .skbox{margin:4px 0}
 .exskip{margin:18px 0 8px;text-align:center}.exskip .btn{width:100%;opacity:.85}.exskip .hint{margin:6px 0 0;font-size:13px}
+/* 提出物（12/25） */
+.modesw{display:grid;grid-template-columns:1fr 1fr;background:var(--rule);border-radius:12px;padding:4px;gap:4px}
+.modesw button{border:none;background:none;border-radius:9px;padding:10px 6px;font:inherit;font-weight:700;color:var(--ink2);cursor:pointer;min-height:44px}
+.modesw button.on{background:var(--sheet);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tkn{display:inline-block;min-width:20px;border-radius:99px;background:var(--ink2);color:#fff;font-size:12px;padding:0 6px}.tkn.al{background:var(--red)}
+.tkban.red{border:2px solid var(--red);background:var(--redsoft)}.tkban.yel{border:2px solid #e0a800;background:#fff6d6}
+.tkal{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left}
+.tkal li{border-left:5px solid var(--line);padding:4px 8px;border-radius:4px;background:var(--sheet)}
+.tkal li.over,.tkal li.red{border-color:var(--red)}.tkal li.over b,.tkal li.red b{color:var(--red)}.tkal li.yel{border-color:#e0a800}.tkal li.yel b{color:#9a6b00}.tkal li.pln{border-color:var(--blue)}
+.tkcard{max-width:420px;max-height:90vh;overflow:auto}.tkovh{font-size:20px;font-family:var(--f-disp)}
+.tkbag{background:var(--paper);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.tkit{background:var(--sheet);border:1px solid var(--rule);border-left:6px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.tkit.over,.tkit.red,.tkdet.over,.tkdet.red{border-left-color:var(--red);background:var(--redsoft)}.tkit.yel,.tkdet.yel{border-left-color:#e0a800;background:#fff6d6}.tkit.sub{opacity:.75}
+.tkdet{border-left:6px solid var(--line)}
+.tkpg{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.tksteps{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.tksteps span{font-size:11px;text-align:center;background:var(--rule);border-radius:5px;padding:2px 0;color:var(--ink2)}.tksteps span.on{background:var(--ok);color:#fff}
+.tktl{margin:0;padding-left:20px}.tktl li{color:var(--ink2)}.tktl li.on{color:var(--ink);font-weight:700}.tktl small{font-weight:400;color:var(--ink2)}
+.tkform{gap:14px}.tkform label{display:flex;flex-direction:column;gap:4px;font-weight:700}.tkform select{font:inherit;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--sheet);color:var(--ink)}
+.tkchip{background:var(--rule);border-radius:99px;padding:3px 10px;font-size:13px}.tkchip.on{background:var(--blue);color:#fff}
+.tkthumb{max-width:160px;border-radius:8px;display:block;margin:6px 0}
+.tkphs{display:flex;gap:8px;flex-wrap:wrap}.tkphs figure{margin:0;width:140px}.tkphs img{width:100%;border-radius:8px;display:block;cursor:zoom-in}.tkphs figcaption{font-size:12px;color:var(--ink2)}
+.tkzoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;z-index:60}.tkzoom img{max-width:100%;max-height:100%}
+.tkcd{aspect-ratio:1;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);font:inherit;font-size:12px;color:var(--ink);padding:2px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;overflow:hidden;position:relative}
+.tkcd small{font-size:10px;line-height:1.25;color:var(--sc,var(--ink2));font-weight:700;white-space:nowrap}.tkcd small.sub{text-decoration:line-through;opacity:.6}
+.tkcd.today{outline:2px solid var(--ink)}.tkcd.sel{background:var(--paper)}.tkcd.red{background:var(--redsoft)}.tkcd.yel{background:#fff6d6}
+.tkdot{width:6px;height:6px;border-radius:50%;background:var(--blue);position:absolute;bottom:3px}
+.tkday{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.tkptt td{white-space:normal}.tkptt td:last-child{text-align:right;white-space:nowrap;font-size:17px}.tkptt tr.worst td{background:var(--redsoft)}
+.tkjb{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.tkban.yel,.tkit.yel,.tkdet.yel,.tkcd.yel){background:#3a3214}}
+:root[data-theme="dark"] :is(.tkban.yel,.tkit.yel,.tkdet.yel,.tkcd.yel){background:#3a3214}
 </style>
 </head><body><div id="app"></div><script>
 // ===== 問題データ =====
@@ -5084,7 +5115,7 @@ function liteReport(){
   const ut=(ST.utests||[]).filter(e=>!e.abandoned&&e.t>Date.now()-7*864e5).slice(-15).map(e=>[e.t,SUBJ[e.s]?SUBJ[e.s].name:e.s,chName(e.s,e.ch).replace(/（.*$/,''),e.score,e.total,e.pass?1:0]);
   const ex=ST.exams.filter(e=>!e.abandoned&&e.t>Date.now()-7*864e5).map(e=>[e.t,(SUBJ[e.s]||{name:e.s}).name+'模試','',e.score,e.total,e.pass?1:0]);
   return{v:2,at:Date.now(),today:t,days,menu:menuRows(t),ph,ut:ut.concat(ex).sort((a,b)=>a[0]-b[0]),p3,pts:{bal:ST.points.bal,earned:ST.points.earned,yen:ST.settings.yen},
-    ev:ST.events.slice(-6).map(x=>[x.t,x.e]),tamper:ST.tamper?1:0,pinResets:ST.pinResets.length,goal:ST.settings.goal};
+    tk:tkLite(),ev:ST.events.slice(-6).map(x=>[x.t,x.e]),tamper:ST.tamper?1:0,pinResets:ST.pinResets.length,goal:ST.settings.goal};
 }
 // ---------- 表示（保護者メニュー・LINEのリンク・貼りつけ、どれも同じ見た目） ----------
 const hmj=t=>{const d=new Date(t);return`${d.getHours()}:${pad(d.getMinutes())}`};
@@ -5116,6 +5147,7 @@ function dashHTML(R,o){
    ${utT.length?`<p class="pd-dlbl">今日のテスト</p><ul class="pd-mlist">${utT.map(x=>`<li><span>${hmj(x[0])}</span><span>${esc(x[1])} ${esc(x[2])} <b>${x[3]}/${x[4]}</b> <b class="${x[5]?'okc':'ngc'}">${x[5]?'合格':'不合格'}</b></span></li>`).join('')}</ul>`:''}
    <p class="pd-dlbl">提出した写真 <b>${phT.length}枚</b></p>${o.photos||(phT.length?`<ul class="pd-mlist">${phT.map(x=>`<li><span>${hmj(x[0])}</span><span>${esc(x[1])}</span></li>`).join('')}</ul>`:'')}
   </section>`;
+  h+=tkDashHTML(R.tk); // 提出物（12/25）
   // この7日間
   const ks=Object.keys(R.days).filter(k=>k!==R.today).sort().reverse();
   h+=`<section class="card"><b class="pd-dh">この7日間</b>${ks.length?`<div class="pd-wk">${ks.map(k=>{const x=R.days[k],s=(x.app||0)+(x.tm||0),m=(P.menu||[]).find(y=>y[0]===k);const G=groupAct(x.act||[]);
@@ -5163,6 +5195,7 @@ function liteText(r,url){
   G.forEach(g=>{L.push(`■${g.name} ${minj(g.sec)}`);g.items.filter(y=>y.sec>=60).slice(0,4).forEach(y=>L.push(`　・${y.c?y.c.replace(/（p\.[^）]*）/,'')+' ':''}${y.kind} ${Math.floor(y.sec/60)}分`))});
   if(m)L.push(`今日のメニュー ${m[1]}/${m[2]} できた`);
   ut.forEach(x=>L.push(`テスト：${x[1]} ${x[2]} ${x[3]}/${x[4]} ${x[5]?'合格':'不合格'}`));
+  if(r.tk)L.push(...tkLiteText(r.tk));
   L.push(`写真 ${ph}枚${ph?'（このあと送ります）':''}`,`ポイント ${r.pts.bal}pt`,'','▼くわしく見る（7日間・教科ごと）',url);
   return L.join('\n');
 }
@@ -5441,6 +5474,260 @@ function yoReport(){
   return out;
 }
 const yoReportHTML=Y=>(Y||[]).map(y=>`<p><b>予想模試（確認テスト第${y.r}回）</b>：${y.p.map(([n,pt,ab])=>`${n} <b class="${pt<90?'ngc':''}">約${pt}点</b>${ab?'（途中でやめた）':''}`).join('・')}${y.w?`<br><span class="hint">点を落としている単元：${esc(y.w)}</span>`:''}</p>`).join('');
+// ===== 提出物の管理（12/25 保護者の依頼：勉強とは別に切り替えて使う） =====
+// 記録は ST.tk（勉強の記録・ポイントの形はそのまま）。写真は勉強の写真とは別の IndexedDB 'ryota-tk' に置き、
+// 保護者が判定するまで消さない（判定から90日たったら片づける）。
+// 本人ができること：登録・やる日の追加・「できた（写真）→カバンに入れた→出した」。消す・期限を変えるのは保護者だけ。
+// ポイント（保護者が判定したときだけ）：期限内+2／遅れて−1／出し忘れ−2／未登録の出し忘れ−5／まちがい・重複0。残高は0より下にならない。
+const TK_SUBJ=[['国語','kokugo'],['数学','sugaku'],['英語','eigo'],['理科','rika'],['社会','shakai'],['音楽','ongaku'],['美術','bijutsu'],['保体','hotai'],['技術・家庭','gijutsu'],['その他','mix']];
+const TK_RES={ok:['期限内に出した',2],late:['遅れて出した',-1],forgot:['出し忘れた',-2],dup:['まちがい・重複',0],unreg:['登録せずに出し忘れ',-5]};
+const TK_ST=['まだ','できた','カバンに入れた','出した'];
+const tkR=(k,r)=>`<ruby>${k}<rt>${r}</rt></ruby>`;
+const TKW={teishutsu:tkR('提出','ていしゅつ'),kigen:tkR('期限','きげん'),touroku:tkR('登録','とうろく'),hogo:tkR('保護者','ほごしゃ')};
+function TK(){if(!ST.tk)ST.tk={items:[],done:[]};if(!ST.tk.items)ST.tk.items=[];if(!ST.tk.done)ST.tk.done=[];return ST.tk}
+const tkCol=s=>(TK_SUBJ.find(x=>x[0]===s)||[0,'mix'])[1];
+const tkTag=s=>`<span class="tag c-${tkCol(s)}">${esc(s)}</span>`;
+const tkWhen=t=>new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+// 期限の近さ：over=期限切れ / red=今日・明日 / yel=2〜3日後
+function tkLv(x){if(x.st>=3)return'';const d=daysUntil(x.due);return d<0?'over':d<=1?'red':d<=3?'yel':''}
+function tkDueTxt(x){const d=daysUntil(x.due);return d<0?`${TKW.kigen}切れ（${-d}日すぎた）`:d===0?'今日まで':d===1?'明日まで':`あと${d}日`}
+const tkSorted=()=>TK().items.slice().sort((a,b)=>(a.st>=3)-(b.st>=3)||a.due.localeCompare(b.due)||a.t-b.t);
+// ---------- 写真（勉強の写真とは別の場所） ----------
+let TKDB=null;
+function tkDB(){if(TKDB)return TKDB;TKDB=new Promise(ok=>{try{const r=indexedDB.open('ryota-tk',1);r.onupgradeneeded=()=>{r.result.createObjectStore('p',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null);r.onblocked=()=>ok(null)}catch(e){ok(null)}});return TKDB}
+function tkTx(mode,fn){return tkDB().then(db=>db?new Promise(ok=>{try{const tx=db.transaction('p',mode),st=tx.objectStore('p');const q=fn(st);tx.oncomplete=()=>ok(q&&q.result!==undefined?q.result:true);tx.onerror=tx.onabort=()=>ok(null)}catch(e){ok(null)}}):null)}
+const TKLS='ryota-tk-photos';
+function tkLS(){try{return JSON.parse(localStorage.getItem(TKLS)||'{}')}catch(e){return{}}}
+function tkPhPut(id,img){return tkTx('readwrite',st=>{st.put({id,t:Date.now(),img})}).then(r=>{if(r)return true;const o=tkLS();o[id]=img;try{localStorage.setItem(TKLS,JSON.stringify(o));return true}catch(e){return false}})}
+function tkPhGet(id){return tkTx('readonly',st=>st.get(id)).then(r=>r&&r.img?r.img:(tkLS()[id]||''))}
+function tkPhClean(){ // 判定から90日すぎた提出物の写真だけ消す（まだ判定していない物の写真は消さない）
+  const keep=new Set();TK().items.forEach(x=>{if(x.ph)keep.add(x.ph);if(x.wph)keep.add(x.wph)});
+  TK().done.forEach(x=>{if(Date.now()-(x.tj||0)<90*864e5){if(x.ph)keep.add(x.ph);if(x.wph)keep.add(x.wph)}});
+  tkTx('readonly',st=>st.getAllKeys()).then(ks=>{const del=(ks||[]).filter(k=>!keep.has(k));if(del.length)tkTx('readwrite',st=>{del.forEach(k=>st.delete(k))})});
+  const o=tkLS();let ch=0;Object.keys(o).forEach(k=>{if(!keep.has(k)){delete o[k];ch=1}});if(ch)try{localStorage.setItem(TKLS,JSON.stringify(o))}catch(e){}
+}
+function tkPhFill(){document.querySelectorAll('img[data-tkph]').forEach(im=>{tkPhGet(im.dataset.tkph).then(src=>{if(src){im.src=src;im.onclick=()=>tkZoom(src)}else im.replaceWith(Object.assign(document.createElement('span'),{className:'hint',textContent:'（この端末に写真がありません）'}))})})}
+function tkZoom(src){const o=document.createElement('div');o.className='tkzoom';o.innerHTML=`<img src="${src}" alt="">`;o.onclick=()=>o.remove();document.body.appendChild(o)}
+// 写真を撮る（アプリの中のカメラ。使えない端末は写真をえらぶ）。日時と内容を写真に入れる
+function tkCam(title,hint,done,back){
+  studySubj=null;
+  setView(`<header class="top"><button class="ghost" id="back">← もどる</button><div class="ttl">写真を撮る</div><span></span></header>
+  <section class="card"><p><b>${esc(title)}</b></p>
+   <div class="camw"><video id="cv" playsinline autoplay muted></video><img id="cimg" alt="" hidden></div>
+   <p class="hint" id="cmsg">${hint}</p>
+   <div class="row" id="cbefore"><button class="btn primary big" id="cshot" disabled>📷 撮る</button><button class="btn big" id="cpick">🖼 写真をえらぶ</button></div>
+   <input type="file" id="cfile" accept="image/*" hidden>
+   <div class="row" id="cafter" hidden><button class="btn" id="cre">やり直す</button><button class="btn primary" id="cok">この写真にする</button></div></section>`);
+  const v=$('#cv'),img=$('#cimg'),msg=$('#cmsg');let data='';const show=(el,on)=>{el.hidden=!on;el.style.display=on?'':'none'};show(img,0);show($('#cafter'),0);
+  $('#back').onclick=()=>{camStop();back()};
+  const start=()=>{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='この画面ではカメラが使えません。スマホのカメラで撮ってから「🖼 写真をえらぶ」を押してね。';return}
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})
+      .then(st=>{CAM=st;v.srcObject=st;$('#cshot').disabled=false}).catch(()=>{msg.textContent='カメラが使えません。スマホのカメラで撮ってから「🖼 写真をえらぶ」を押してね。'})};
+  start();
+  const finish=(src,W,H)=>{if(!W)return;const k=Math.min(1,1280/Math.max(W,H));const c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);const g=c.getContext('2d');g.drawImage(src,0,0,c.width,c.height);
+    const d=new Date(),stamp=`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${pad(d.getMinutes())}  ${title}`;const fs=Math.max(16,Math.round(c.width/40));
+    g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,c.height-fs*1.8,c.width,fs*1.8);g.fillStyle='#fff';g.font=`bold ${fs}px sans-serif`;g.fillText(stamp,fs*.6,c.height-fs*.6);
+    data=c.toDataURL('image/jpeg',.7);img.src=data;show(img,1);show(v,0);camStop();show($('#cbefore'),0);show($('#cafter'),1)};
+  $('#cshot').onclick=()=>finish(v,v.videoWidth,v.videoHeight);
+  const fi=$('#cfile');$('#cpick').onclick=()=>{fi.value='';fi.click()};
+  fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{finish(im,im.naturalWidth,im.naturalHeight);URL.revokeObjectURL(u)};im.onerror=()=>{msg.textContent='この写真は読みこめませんでした。';URL.revokeObjectURL(u)};im.src=u};
+  $('#cre').onclick=()=>{data='';show(img,0);show(v,1);show($('#cbefore'),1);show($('#cafter'),0);$('#cshot').disabled=true;start()};
+  $('#cok').onclick=()=>{if(!data)return;const id='tk'+Date.now().toString(36);const b=$('#cok');b.disabled=true;
+    tkPhPut(id,data).then(ok=>{if(!ok){msg.textContent='写真を保存できませんでした（端末の空きが足りないかも）。';b.disabled=false;return}done(id)})};
+}
+// ---------- 勉強／提出物の切りかえ ----------
+let tkMode='study';
+function modeSw(on){const n=TK().items.filter(x=>x.st<3).length,al=tkAlerts().length;
+  return`<nav class="modesw" role="tablist"><button role="tab" class="${on==='study'?'on':''}" data-mode="study">📚 勉強</button><button role="tab" class="${on==='tk'?'on':''}" data-mode="tk">📋 ${TKW.teishutsu}物${n?` <b class="${al?'tkn al':'tkn'}">${n}</b>`:''}</button></nav>`}
+function bindModeSw(){document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{tkMode=b.dataset.mode;tkMode==='tk'?tkHome():home()})}
+// 勉強の画面にも出す、期限が近い提出物のお知らせ
+function tkBanner(){const A=tkAlerts();if(!A.length)return'';const over=A.filter(a=>a.lv==='over').length;
+  return`<section class="panel tkban ${over||A.some(a=>a.lv==='red')?'red':'yel'}"><div class="srow"><b>📋 ${TKW.teishutsu}物のお知らせ</b></div>
+   <ul class="tkal">${A.slice(0,4).map(a=>`<li class="${a.lv}">${tkTag(a.x.s)} ${esc(a.x.pg)} <b>${a.msg}</b></li>`).join('')}</ul>${A.length>4?`<p class="hint">ほか${A.length-4}件</p>`:''}
+   <button class="btn" id="tkGo">${TKW.teishutsu}物を見る</button></section>`}
+function bindTkBanner(){const b=$('#tkGo');if(b)b.onclick=()=>{tkMode='tk';tkHome()}}
+// ---------- お知らせ（アプリを開いたときに大きく出す） ----------
+function tkAlerts(){const out=[],today=dkey();
+  TK().items.forEach(x=>{if(x.st>=3)return;const lv=tkLv(x),d=daysUntil(x.due);
+    if(lv==='over')out.push({x,lv,msg:`${TKW.kigen}切れ（${mdj(x.due)}）・まだ出していない`});
+    else if(lv)out.push({x,lv,msg:`${d===0?'今日':d===1?'明日':mdj(x.due)}が${TKW.kigen}${x.st===0?'・まだできていない':x.st===1&&d<=1?'・カバンに入れた？':''}`});
+    else if((x.plan||[]).includes(today)&&x.st===0)out.push({x,lv:'pln',msg:'今日やる日'})});
+  const o={over:0,red:1,yel:2,pln:3};return out.sort((a,b)=>o[a.lv]-o[b.lv]||a.x.due.localeCompare(b.x.due))}
+let tkShownAt=0;
+function tkAlert(force){
+  const A=tkAlerts();if(!A.length||document.querySelector('.tkov'))return;if(!force&&Date.now()-tkShownAt<30*60000)return;tkShownAt=Date.now();
+  const bag=A.filter(a=>daysUntil(a.x.due)===1||daysUntil(a.x.due)===0).filter(a=>a.x.st<2&&a.lv!=='over');
+  const o=document.createElement('div');o.className='pause tkov';
+  o.innerHTML=`<div class="pausecard tkcard"><b class="tkovh">📋 ${TKW.teishutsu}物の${TKW.kigen}</b>
+   <ul class="tkal">${A.map(a=>`<li class="${a.lv}">${tkTag(a.x.s)} ${esc(a.x.pg)}<br><b>${a.msg}</b></li>`).join('')}</ul>
+   ${bag.length?`<div class="tkbag"><b>🎒 明日出す物、カバンに入れた？</b>${bag.map(a=>`<div class="srow">${tkTag(a.x.s)} ${esc(a.x.pg)}${a.x.st===1?`<button class="btn sm primary" data-bag="${a.x.id}">入れた</button>`:'<span class="ngc">まだできていない！</span>'}</div>`).join('')}</div>`:''}
+   <div class="row"><button class="btn" id="tkovc">わかった</button><button class="btn primary" id="tkovg">${TKW.teishutsu}物を見る</button></div></div>`;
+  document.body.appendChild(o);
+  o.querySelectorAll('[data-bag]').forEach(b=>b.onclick=()=>{const x=TK().items.find(y=>y.id===b.dataset.bag);if(x&&x.st===1){tkStep(x,2);o.dataset.ch=1;b.replaceWith(Object.assign(document.createElement('b'),{className:'okc',textContent:'✓ 入れた'}))}});
+  $('#tkovc').onclick=()=>{o.remove();if(o.dataset.ch&&!SESS&&!EX&&!studySubj)(tkMode==='tk'?tkHome:home)()};
+  $('#tkovg').onclick=()=>{o.remove();tkMode='tk';tkHome()};
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!SESS&&!EX)setTimeout(()=>tkAlert(false),400)});
+// ---------- 状態を進める ----------
+function tkStep(x,to){x.st=to;(x.ts||(x.ts=[]))[to]=Date.now();save();pushReport(true)}
+// ---------- 提出物のホーム ----------
+let tkCalM=null,tkCalSel=null;
+function tkHome(){
+  studySubj=null;SESS=null;EX=null;tkMode='tk';const T=TK(),L=tkSorted(),today=dkey();
+  const card=x=>{const lv=tkLv(x);return`<button class="tkit ${lv} ${x.st>=3?'sub':''}" data-tk="${x.id}">
+    <div class="srow">${tkTag(x.s)}<span class="tkpg">${esc(x.pg)}</span><span class="sdate ${lv==='over'||lv==='red'?'ngc':''}">${mdj(x.due)} ${x.st>=3?'':tkDueTxt(x)}</span></div>
+    <div class="tksteps">${['登録','できた','カバン','出した'].map((n,i)=>`<span class="${x.st>=i?'on':''}">${n}</span>`).join('')}</div>
+    ${(x.plan||[]).length&&x.st===0?`<span class="hint">やる日：${x.plan.map(mdj).join('・')}</span>`:''}${x.st>=3?`<span class="hint">${TKW.hogo}の確認待ち</span>`:''}</button>`};
+  const todo=L.filter(x=>x.st<3),wait=L.filter(x=>x.st>=3),planT=todo.filter(x=>(x.plan||[]).includes(today));
+  if(!tkCalM)tkCalM=today.slice(0,7);
+  setView(`<header class="top home-top"><div class="brand"><span class="hanko">提出</span><div><div class="ttl">${TKW.teishutsu}物</div><div class="sub">${mdj(today)}</div></div></div>
+    <div class="hbtns"><button class="ptchip" id="toPts">★ ${ST.points.bal}pt</button><button class="ghost" id="toParent">保護者</button></div></header>
+  ${modeSw('tk')}
+  <button class="btn primary big" id="tkNew">＋ ${TKW.teishutsu}物を${TKW.touroku}する</button>
+  ${planT.length?`<section class="panel tkban yel"><b>📅 今日やる日</b><ul class="tkal">${planT.map(x=>`<li class="pln">${tkTag(x.s)} ${esc(x.pg)}（${TKW.kigen}${mdj(x.due)}）</li>`).join('')}</ul></section>`:''}
+  <section class="panel"><div class="srow"><b>まだ出していない物</b><span class="sdate">${TKW.kigen}が近い順</span></div>${todo.length?todo.map(card).join(''):'<p class="hint">ありません。新しい提出物が出たら、すぐに登録しよう。</p>'}</section>
+  ${wait.length?`<section class="panel"><div class="srow"><b>出した物</b><span class="sdate">${TKW.hogo}が確認すると消えます</span></div>${wait.map(card).join('')}</section>`:''}
+  <section class="panel" id="tkcal">${tkCalHTML()}</section>
+  ${tkPtHTML()}
+  <details class="rules"><summary>${TKW.teishutsu}物のルール</summary><ol>
+   <li>${TKW.teishutsu}物が出たら、科目・ページ・${TKW.kigen}と、それが書かれたプリントの写真で${TKW.touroku}する（プリントがないときは連絡帳やメモの写真でOK）。</li>
+   <li>終わったら「できた」でやったページの写真を撮る → 「カバンに入れた」 → 学校で出したら「出した」。</li>
+   <li>${TKW.touroku}した物は自分では消せない。${TKW.kigen}も変えられない。まちがえたら${TKW.hogo}に言ってね。</li>
+   <li>ポイントは上の「ポイントのしくみ」のとおり。</li></ol></details>`);
+  bindModeSw();$('#toParent').onclick=parentGate;$('#toPts').onclick=pointsView;$('#tkNew').onclick=()=>{TKD=null;tkNew()};
+  document.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>tkItem(b.dataset.tk));tkCalBind();
+}
+function tkCalHTML(){
+  const [y,m]=tkCalM.split('-').map(Number),n=new Date(y,m,0).getDate(),first=new Date(y,m-1,1).getDay(),today=dkey();
+  const all=TK().items,on=k=>all.filter(x=>x.due===k),pl=k=>all.filter(x=>x.st===0&&(x.plan||[]).includes(k));
+  const ks=[...Array(n)].map((_,i)=>`${y}-${pad(m)}-${pad(i+1)}`);
+  let h=`<div class="srow"><button class="ghost" id="tkcp">◀</button><b>${y}年${m}月</b><button class="ghost" id="tkcn">▶</button></div>
+  <div class="cal tkcalg">${DAYNAMES.map(d=>`<span class="cw">${d}</span>`).join('')}${'<span></span>'.repeat(first)}${ks.map((k,i)=>{const D=on(k),P=pl(k);const lv=D.map(tkLv);
+    return`<button class="tkcd ${k===today?'today':''} ${k===tkCalSel?'sel':''} ${lv.includes('over')||lv.includes('red')?'red':lv.includes('yel')?'yel':''}" data-cd="${k}"><span>${i+1}</span>${D.slice(0,2).map(x=>`<small class="c-${tkCol(x.s)} ${x.st>=3?'sub':''}">${esc(x.s.slice(0,2))}</small>`).join('')}${D.length>2?'<small>…</small>':''}${P.length?'<i class="tkdot"></i>':''}</button>`}).join('')}</div>
+  <p class="hint">色の字＝${TKW.kigen}の日、●＝やる日。日にちを押すとその日の物が出ます。</p>`;
+  if(tkCalSel){const D=on(tkCalSel),P=pl(tkCalSel);h+=`<div class="tkday"><b>${mdj(tkCalSel)}</b>${D.length||P.length?[...D.map(x=>`<button class="linkbtn" data-tk="${x.id}">${esc(x.s)} ${esc(x.pg)}（${TKW.kigen}${x.st>=3?'・出した':''}）</button>`),...P.map(x=>`<button class="linkbtn" data-tk="${x.id}">${esc(x.s)} ${esc(x.pg)}（やる日）</button>`)].join(''):'<span class="hint">なし</span>'}</div>`}
+  return h}
+function tkCalBind(){const mv=d=>{const[y,m]=tkCalM.split('-').map(Number);const t=new Date(y,m-1+d,1);tkCalM=`${t.getFullYear()}-${pad(t.getMonth()+1)}`;tkCalSel=null;$('#tkcal').innerHTML=tkCalHTML();tkCalBind()};
+  $('#tkcp').onclick=()=>mv(-1);$('#tkcn').onclick=()=>mv(1);
+  document.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{tkCalSel=tkCalSel===b.dataset.cd?null:b.dataset.cd;$('#tkcal').innerHTML=tkCalHTML();tkCalBind()});
+  document.querySelectorAll('#tkcal [data-tk]').forEach(b=>b.onclick=()=>tkItem(b.dataset.tk))}
+// ---------- 登録 ----------
+let TKD=null;
+function tkNew(){
+  const today=dkey();if(!TKD)TKD={s:'',pg:'',due:'',plan:[],ph:''};const D=TKD;
+  setView(`<header class="top"><button class="ghost" id="back">← もどる</button><div class="ttl">${TKW.teishutsu}物の${TKW.touroku}</div><span></span></header>
+  <section class="card tkform">
+   <label>科目<select id="tks"><option value="">えらぶ</option>${TK_SUBJ.map(([n])=>`<option ${D.s===n?'selected':''}>${n}</option>`).join('')}</select></label>
+   <label>ページ・内容<input id="tkpg" class="tin" placeholder="例：ワーク p.50〜60" value="${esc(D.pg)}" autocomplete="off"></label>
+   <label>${TKW.teishutsu}${TKW.kigen}<input id="tkdue" type="date" class="tin" min="${today}" value="${esc(D.due)}"></label>
+   <div><span class="lbl">やる日（なくてもOK・何日かに分けてもOK）</span><div class="row tkpl">${D.plan.map((k,i)=>`<span class="tkchip">${mdj(k)} <button class="linkbtn" data-rp="${i}">✕</button></span>`).join('')}</div>
+    <div class="row"><input id="tkpd" type="date" class="tin" min="${today}" ${D.due?`max="${esc(D.due)}"`:''}><button class="btn" id="tkpa" type="button">やる日を足す</button></div></div>
+   <div><span class="lbl">プリントの写真（${TKW.teishutsu}物が書いてあるところ）</span>
+    ${D.ph?`<img class="tkthumb" data-tkph="${D.ph}" alt=""><button class="btn" id="tkph" type="button">撮り直す</button>`:`<button class="btn" id="tkph" type="button">📷 プリントを撮る</button><p class="hint">プリントがないとき（先生が口で言った・黒板）は、連絡帳やメモに書いて、それを撮ってね。</p>`}</div>
+   <p class="err" id="tkerr"></p>
+   <button class="btn primary big" id="tkok">${TKW.touroku}する</button>
+   <p class="hint">${TKW.touroku}すると、${TKW.kigen}と内容は自分では変えられないし、消せません（まちがえたら${TKW.hogo}に言ってね）。</p></section>`);
+  const keep=()=>{D.s=$('#tks').value;D.pg=$('#tkpg').value;D.due=$('#tkdue').value;D.plan=D.plan.filter(k=>!D.due||k<=D.due)};
+  $('#back').onclick=()=>{TKD=null;tkHome()};
+  ['#tks','#tkpg','#tkdue'].forEach(s=>$(s).onchange=()=>{keep();if(s==='#tkdue')tkNew()});
+  $('#tkpa').onclick=()=>{keep();const v=$('#tkpd').value;if(!v)return;if(v<today||(D.due&&v>D.due)){$('#tkerr').textContent=`やる日は今日から${TKW.kigen}までの日にしてね`;return}if(!D.plan.includes(v))D.plan.push(v);D.plan.sort();tkNew()};
+  document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{keep();D.plan.splice(+b.dataset.rp,1);tkNew()});
+  $('#tkph').onclick=()=>{keep();tkCam(`${D.s||'提出物'} ${D.pg||''}`.trim(),'提出物が書いてあるプリント（または連絡帳・メモ）を、字が読めるように撮ろう。',id=>{D.ph=id;tkNew()},tkNew)};
+  tkPhFill();
+  $('#tkok').onclick=()=>{keep();const e=t=>{$('#tkerr').textContent=t};
+    if(!D.s)return e('科目をえらんでね');if(!D.pg.trim())return e('ページ・内容を書いてね');if(!D.due)return e('期限をえらんでね');if(D.due<today)return e('期限が今日より前になっているよ');if(!D.ph)return e('プリント（または連絡帳・メモ）の写真を撮ってね');
+    const b=$('#tkok');const dupe=TK().items.some(x=>x.s===D.s&&x.due===D.due&&x.pg.trim()===D.pg.trim());
+    if(!b.dataset.ok){b.dataset.ok=1;b.textContent=`${D.s}・${mdj(D.due)}まで。${dupe?'同じ物がもうあるよ。':''}もう一度押すと登録`;return}
+    const x={id:'t'+Date.now().toString(36),s:D.s,pg:D.pg.trim().slice(0,80),due:D.due,plan:D.plan.slice(),t:Date.now(),st:0,ts:[Date.now()],ph:D.ph};
+    TK().items.push(x);ST.events.push({t:Date.now(),e:`提出物を登録：${x.s} ${x.pg}（期限${mdj(x.due)}）`});TKD=null;save();pushReport(true);
+    setView(`<section class="card"><div class="stamp big pass">${TKW.touroku}</div><p>${tkTag(x.s)} ${esc(x.pg)}<br>${TKW.kigen}：<b>${mdj(x.due)}</b></p><p class="okc"><b>${mdj(x.due)}までに出せば +2pt！</b></p><button class="btn primary" id="h">${TKW.teishutsu}物へ</button></section>`);$('#h').onclick=tkHome};
+}
+// ---------- 1つの提出物 ----------
+function tkItem(id){
+  const x=TK().items.find(y=>y.id===id);if(!x)return tkHome();const today=dkey(),lv=tkLv(x);
+  const next={0:['できた（やったページを撮る）',`📷 できた`],1:['カバンに入れた','🎒 カバンに入れた'],2:['出した','✋ 先生に出した']}[x.st];
+  setView(`<header class="top"><button class="ghost" id="back">← もどる</button><div class="ttl">${TKW.teishutsu}物</div><span></span></header>
+  <section class="card tkdet ${lv}"><div class="srow">${tkTag(x.s)}<b class="tkpg">${esc(x.pg)}</b></div>
+   <p>${TKW.kigen}：<b>${mdj(x.due)}</b> ${x.st>=3?'':`<b class="${lv==='over'||lv==='red'?'ngc':''}">${tkDueTxt(x)}</b>`}</p>
+   <ol class="tktl">${TK_ST.map((n,i)=>`<li class="${x.st>=i?'on':''}">${i?n:TKW.touroku}${x.ts&&x.ts[i]?` <small>${tkWhen(x.ts[i])}</small>`:''}</li>`).join('')}</ol>
+   ${next?`<button class="btn primary big" id="tknext">${next[1]}</button>`:`<p class="okc"><b>出しました。</b>${TKW.hogo}が確認すると一覧から消えて、ポイントがつきます。</p>`}
+   ${x.st>0?`<button class="linkbtn" id="tkundo">「${TK_ST[x.st]}」を取り消す（まちがえて押したとき）</button>`:''}
+   <p class="err" id="tkerr"></p></section>
+  ${x.st===0?`<section class="card"><b>やる日</b><div class="row tkpl">${(x.plan||[]).map(k=>`<span class="tkchip ${k===today?'on':''}">${mdj(k)}</span>`).join('')||'<span class="hint">まだ決めていない</span>'}</div>
+   <div class="row"><input id="tkpd" type="date" class="tin" min="${today}" max="${x.due}"><button class="btn" id="tkpa">やる日を足す</button></div></section>`:''}
+  <section class="card"><b>写真</b><div class="tkphs"><figure><img data-tkph="${x.ph}" alt=""><figcaption>プリント</figcaption></figure>${x.wph?`<figure><img data-tkph="${x.wph}" alt=""><figcaption>やったページ</figcaption></figure>`:''}</div></section>`);
+  $('#back').onclick=tkHome;tkPhFill();
+  const pa=$('#tkpa');if(pa)pa.onclick=()=>{const v=$('#tkpd').value;if(!v)return;if(v<today||v>x.due){$('#tkerr').textContent='やる日は今日から期限までの日にしてね';return}x.plan=x.plan||[];if(!x.plan.includes(v))x.plan.push(v);x.plan.sort();save();tkItem(id)};
+  const nb=$('#tknext');if(nb)nb.onclick=()=>{
+    if(x.st===0)return tkCam(`できた：${x.s} ${x.pg}`,'やったページ全体がうつるように撮ろう。（写真を撮ると「できた」になります）',pid=>{x.wph=pid;tkStep(x,1);tkItem(id)},()=>tkItem(id));
+    if(x.st===1){tkStep(x,2);return tkItem(id)}
+    if(!nb.dataset.ok){nb.dataset.ok=1;nb.textContent='本当に先生に出した？ もう一度押す';return}
+    tkStep(x,3);ST.events.push({t:Date.now(),e:`提出物を「出した」：${x.s} ${x.pg}${daysUntil(x.due)<0?`（期限${mdj(x.due)}をすぎてから）`:''}`});save();tkItem(id)};
+  const ub=$('#tkundo');if(ub)ub.onclick=()=>{if(!ub.dataset.ok){ub.dataset.ok=1;ub.textContent='もう一度押すと取り消します';return}
+    const was=TK_ST[x.st];if(x.ts)x.ts.length=x.st;x.st--;if(x.st===0)delete x.wph;ST.events.push({t:Date.now(),e:`提出物の「${was}」を取り消した：${x.s} ${x.pg}`});save();pushReport(true);tkItem(id)};
+}
+// ---------- ポイント（保護者が判定したとき） ----------
+function tkPoint(n,why){const Q=ST.points;let a=n;if(n>0){Q.bal+=n;Q.earned+=n}else if(n<0){const nb=Math.max(0,Q.bal+n);a=nb-Q.bal;Q.bal=nb}
+  if(n)Q.log.push({t:Date.now(),n:a,why:why+(a!==n?`（${n}ptのところ、残高が0なので${a}pt）`:'')});if(Q.log.length>500)Q.log=Q.log.slice(-500);return a}
+function tkJudge(x,res){const T=TK(),[name,n]=TK_RES[res];T.items=T.items.filter(y=>y.id!==x.id);
+  const a=tkPoint(n,`提出物（${name}）：${x.s} ${x.pg}`);T.done.push(Object.assign({},x,{res,pt:a,tj:Date.now()}));if(T.done.length>400)T.done=T.done.slice(-400);
+  ST.events.push({t:Date.now(),e:`保護者が提出物を確認：${x.s} ${x.pg} → ${name}（${n>0?'+':''}${n}pt）`});save();pushReport(true)}
+function tkSuggest(x){if(x.st>=3)return x.ts&&x.ts[3]&&dkey(new Date(x.ts[3]))<=x.due?'ok':'late';return daysUntil(x.due)<0?'forgot':''}
+// ---------- 保護者メニューの「提出物」タブ ----------
+function tkParentHTML(){
+  const L=tkSorted(),D=TK().done.slice().reverse(),today=dkey();
+  return`<section class="card"><p class="hint">登録した提出物を消せるのは保護者だけです。下のボタンで結果をえらぶと、ポイントがついて一覧から消えます（履歴は残ります）。ボタンは2回押すと確定します。</p></section>
+  ${L.length?L.map(x=>{const sg=tkSuggest(x),lv=tkLv(x);return`<section class="card tkdet ${lv}"><div class="srow">${tkTag(x.s)}<b class="tkpg">${esc(x.pg)}</b><span class="sdate">${TK_ST[x.st]}</span></div>
+    <p>期限 <b>${mdj(x.due)}</b>${x.st<3?` <b class="${lv==='over'||lv==='red'?'ngc':''}">${daysUntil(x.due)<0?'期限切れ':daysUntil(x.due)===0?'今日まで':daysUntil(x.due)+'日後'}</b>`:''}　登録 ${tkWhen(x.t)}${x.ts&&x.ts[1]?`　できた ${tkWhen(x.ts[1])}`:''}${x.ts&&x.ts[3]?`　出した ${tkWhen(x.ts[3])}`:''}</p>
+    <div class="tkphs"><figure><img data-tkph="${x.ph}" alt=""><figcaption>プリント</figcaption></figure>${x.wph?`<figure><img data-tkph="${x.wph}" alt=""><figcaption>やったページ</figcaption></figure>`:''}</div>
+    <div class="tkjb">${['ok','late','forgot','dup'].map(r=>`<button class="btn sm ${r===sg?'primary':''}" data-tj="${x.id}" data-r="${r}">${TK_RES[r][0]} ${TK_RES[r][1]>0?'+':''}${TK_RES[r][1]}pt</button>`).join('')}</div>
+    ${sg?`<p class="hint">記録からのおすすめ：${TK_RES[sg][0]}（「出した」は本人の申告です）</p>`:''}</section>`}).join(''):'<section class="card"><p class="hint">いま登録されている提出物はありません。</p></section>'}
+  <section class="card"><b>登録していなかった出し忘れ（−5pt）</b>
+   <form id="tkuf" class="tkform"><label>科目<select id="tkus">${TK_SUBJ.map(([n])=>`<option>${n}</option>`).join('')}</select></label>
+   <label>内容<input id="tkupg" class="tin" placeholder="例：自学ノート" autocomplete="off"></label><label>期限だった日<input id="tkud" type="date" class="tin" max="${today}" value="${today}"></label>
+   <button class="btn danger" type="submit">−5pt で記録する</button><p class="hint" id="tkumsg"></p></form></section>
+  <h3 class="h3">確認した提出物の履歴</h3><section class="card">${D.length?`<ul class="list">${D.slice(0,40).map(x=>`<li>${tkWhen(x.tj)} ${esc(x.s)} ${esc(x.pg)}（期限${mdj(x.due)}）→ ${TK_RES[x.res][0]} <b class="${x.pt>0?'okc':x.pt<0?'ngc':''}">${x.pt>0?'+':''}${x.pt}pt</b></li>`).join('')}</ul>`:'<p class="hint">まだありません。</p>'}</section>`}
+function tkParentBind(){
+  tkPhFill();
+  document.querySelectorAll('[data-tj]').forEach(b=>b.onclick=()=>{const x=TK().items.find(y=>y.id===b.dataset.tj);if(!x)return;const r=b.dataset.r;
+    if(!b.dataset.ok){document.querySelectorAll(`[data-tj="${x.id}"]`).forEach(o=>{delete o.dataset.ok;o.textContent=`${TK_RES[o.dataset.r][0]} ${TK_RES[o.dataset.r][1]>0?'+':''}${TK_RES[o.dataset.r][1]}pt`});b.dataset.ok=1;b.textContent=`「${TK_RES[r][0]}」で確定（もう一度押す）`;return}
+    tkJudge(x,r);ptab='tk';parent()});
+  const f=$('#tkuf');if(f)f.onsubmit=e=>{e.preventDefault();const pg=$('#tkupg').value.trim(),due=$('#tkud').value,b=f.querySelector('button');if(!pg||!due){$('#tkumsg').textContent='内容と日付を入れてください';return}
+    if(!b.dataset.ok){b.dataset.ok=1;b.textContent='もう一度押すと −5pt で記録';return}
+    const x={id:'u'+Date.now().toString(36),s:$('#tkus').value,pg:pg.slice(0,80),due,plan:[],t:Date.now(),st:0,ts:[],unreg:1};tkJudge(x,'unreg');ptab='tk';parent()};
+}
+// ---------- LINEで送る記録 ----------
+function tkLite(){const T=TK(),now=Date.now();const r=x=>[x.s,x.pg,x.due,x.st];
+  return{n:T.items.filter(x=>x.st<3).length,soon:T.items.filter(x=>x.st<3&&daysUntil(x.due)>=0&&daysUntil(x.due)<=1).map(r),over:T.items.filter(x=>x.st<3&&daysUntil(x.due)<0).map(r),
+    neu:T.items.filter(x=>now-x.t<2*864e5).map(r),wait:T.items.filter(x=>x.st>=3).map(r)}}
+function tkDashHTML(K){if(!K)return'';const li=(a,c)=>a.map(x=>`<li><span>${esc(x[0])}</span><span>${esc(x[1])}（期限${mdj(x[2])}・${TK_ST[x[3]]}）${c?` <b class="${c}">${c==='ngc'?'!':''}</b>`:''}</span></li>`).join('');
+  if(!K.n&&!K.wait.length&&!K.neu.length)return`<section class="card"><b class="pd-dh">提出物</b><p class="hint">登録されている提出物はありません。</p></section>`;
+  return`<section class="card"><b class="pd-dh">提出物（まだ出していない物 ${K.n}件）</b>
+   ${K.over.length?`<p class="warn">期限切れ ${K.over.length}件</p><ul class="pd-mlist">${li(K.over)}</ul>`:''}
+   ${K.soon.length?`<p class="pd-dlbl">今日・明日が期限</p><ul class="pd-mlist">${li(K.soon)}</ul>`:''}
+   ${K.neu.length?`<p class="pd-dlbl">新しく登録した物（2日以内）</p><ul class="pd-mlist">${li(K.neu)}</ul>`:''}
+   ${K.wait.length?`<p class="pd-dlbl">「出した」と申告・保護者の確認待ち</p><ul class="pd-mlist">${li(K.wait)}</ul>`:''}</section>`}
+function tkLiteText(K){if(!K)return[];const L=[],f=x=>`${x[0]} ${x[1]}（${mdj(x[2])}・${TK_ST[x[3]]}）`;
+  if(K.over.length)L.push('【提出物 期限切れ】',...K.over.map(x=>'　・'+f(x)));
+  if(K.soon.length)L.push('【提出物 今日・明日が期限】',...K.soon.map(x=>'　・'+f(x)));
+  if(K.neu.length)L.push('【提出物 新しく登録】',...K.neu.map(x=>'　・'+f(x)));
+  if(K.wait.length)L.push(`提出物「出した」確認待ち ${K.wait.length}件`);
+  if(!L.length)L.push(`提出物 まだ出していない物 ${K.n}件`);return L}
+// ポイントのしくみ（提出物の画面にいつも出す。12/25「分かりやすく」）
+function tkPtHTML(){const R=tkR;
+  return`<section class="card tkpt"><b class="tkovh">⭐ ${TKW.teishutsu}物のポイントのしくみ</b>
+   <table class="tbl tkptt"><tbody>
+    <tr><td>${TKW.touroku}して、${TKW.kigen}までに出した</td><td class="okc"><b>+2pt</b></td></tr>
+    <tr><td>${TKW.touroku}したけど、遅れて出した</td><td class="ngc">−1pt</td></tr>
+    <tr><td>${TKW.touroku}したけど、出し忘れた</td><td class="ngc">−2pt</td></tr>
+    <tr class="worst"><td>${TKW.touroku}しないで、出し忘れた<br><small>いちばん損！</small></td><td class="ngc"><b>−5pt</b></td></tr>
+    <tr><td>まちがえて${TKW.touroku}した・同じ物を2回${TKW.touroku}した</td><td>0pt</td></tr>
+   </tbody></table>
+   <ul class="list">
+    <li>ポイントがつくのは、${TKW.hogo}が確認したとき。「出した」を押しただけでは、まだつかない。</li>
+    <li>勉強のポイントと${R('合計','ごうけい')}される（同じ★ポイント）。0ptより下にはならない。</li>
+    <li>${TKW.touroku}してないと−5pt、${TKW.touroku}して出せば+2pt。<b>${TKW.teishutsu}物が出たら、その日のうちに${TKW.touroku}！</b></li>
+   </ul></section>`}
 // ===== アプリ本体 =====
 const KEY='ryota-kimatsu-v1', SALT='rk26-hanko', IDLE=45000;
 const DAYNAMES=['日','月','火','水','木','金','土'];
@@ -5772,6 +6059,7 @@ function showPause(){
 const app=()=>$('#app');
 function setView(html){document.querySelectorAll('.pause').forEach(x=>x.remove());paused=false;window.scrollTo(0,0);app().innerHTML=html}
 function home(){
+  if(tkMode==='tk')return tkHome(); // 提出物の画面を開いているときは提出物へ（12/25）
   studySubj=null;SESS=null;EX=null;
   const today=dkey(), sec=daySec(today), goal=ST.settings.goal*60, pct=Math.min(1,sec/goal);
   const nextTest=[...new Set([...ORDER.map(s=>SUBJ[s].date),...EXTRA.map(e=>e.date)])].filter(d=>daysUntil(d)>=0).sort()[0];
@@ -5785,6 +6073,8 @@ function home(){
     <div class="brand"><span class="hanko">中間</span><div><div class="ttl">ドリル</div><div class="sub">${mdj(today)}</div></div></div>
     <div class="hbtns"><button class="ptchip" id="toPts" aria-label="ポイント">★ ${ST.points.bal}pt</button><button class="ghost" id="toParent" aria-label="保護者メニュー">保護者</button></div>
   </header>
+  ${modeSw('study')}
+  ${tkBanner()}
   <section class="hero">
     <div class="count">${dl===null?'<b>テストおつかれさま！</b>':dl===0?`<span class="lbl">今日のテスト</span><b>${testsOn(nextTest).join('・')}</b>`:`<span class="lbl">${mdj(nextTest)} ${testsOn(nextTest).join('・')}まで</span><b class="num">あと${dl}日</b>`}</div>
     <div class="ring">
@@ -5835,7 +6125,7 @@ function home(){
     <ol><li>答えは、自分で答えるまで見られません。</li><li>まちがえた問題は、正解するまで何回も出てきます。正解しないと終われません。</li><li>答えを頭の中で思い出してから「答えを見る」を押し、自分で ◯（思い出せた）・△（あやしい）・✖（わからなかった）を決めます。△と✖は少しあとでもう一度出ます。</li><li>練習ではポイントはつきません。単元ごとの「単元テスト」（自動採点）に合格すると1pt、模擬試験に合格すると5pt（満点なら10pt）。</li><li>正解した問題は 10分後 → 3時間後 → 次の日 → 3日後… と、忘れかけたころにまた出ます。10分後と3時間後の2回正解で「マスター」。1時間以上あけて正解するたびに「復習1回」と数え、最低3回の復習を目指します。</li><li>ヒントを使って正解したら、10分後にもう一度出ます。</li><li>マスターした問題も、テスト前日の夕方には全部もう一度出ます（前日の総復習）。</li><li>手を止めている時間やアプリを閉じている時間は、学習時間に入りません。</li><li>模擬試験は50%マスターで解禁。合格ラインは9割（数学は8割、総合模試は85%）。試験中にアプリを離れると、その問題は×です。</li></ol>
   </details>`);
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>subject(b.dataset.go));
-  $('#toParent').onclick=parentGate;$('#toPts').onclick=pointsView;const tk=$('#toKanji');if(tk)tk.onclick=kanjiView;const tg=$('#toTango');if(tg)tg.onclick=tangoView;const tgm=$('#toGram');if(tgm)tgm.onclick=grammarView;const tsm=$('#toSum');if(tsm)tsm.onclick=()=>summaryView();$('#sendRep').onclick=()=>sendReport($('#srmsg'));bindMenu();
+  $('#toParent').onclick=parentGate;$('#toPts').onclick=pointsView;const tk=$('#toKanji');if(tk)tk.onclick=kanjiView;const tg=$('#toTango');if(tg)tg.onclick=tangoView;const tgm=$('#toGram');if(tgm)tgm.onclick=grammarView;const tsm=$('#toSum');if(tsm)tsm.onclick=()=>summaryView();$('#sendRep').onclick=()=>sendReport($('#srmsg'));bindMenu();bindModeSw();bindTkBanner();
   const tn=$('#toNote');if(tn)tn.onclick=noteView;const mA=$('#missAll');if(mA&&!mA.disabled)mA.onclick=()=>startPractice('all',null,'mistakes');
   const mn=$('#mixNext'),ma=$('#mixAll');if(mn&&!mn.disabled)mn.onclick=()=>examIntro('mix',mixSubs('next'));if(ma&&!ma.disabled)ma.onclick=()=>examIntro('mix',mixSubs('all'));
   checkBadges();
@@ -6372,6 +6662,7 @@ function pointsView(){
     <tr><td><b>${R('仕上','しあ')}げテスト</b><br><small>今日のメニューの<ruby>最後<rt>さいご</rt></ruby></small></td><td>8割</td><td>1回目で${R('合格','ごうかく')}：<b>3pt</b><br>9割以上なら <b>+1pt（4pt）</b><br>${R('再挑戦','さいちょうせん')}で${R('合格','ごうかく')}：<b>2pt</b><br><small>1日1回・<ruby>最大<rt>さいだい</rt></ruby>4pt</small></td></tr>
     <tr><td><b>${R('予想模試','よそうもし')}</b><br><small>確認テストの2日前と前の日（${R('仕上','しあ')}げテストの代わり）</small></td><td>2教科とも6割</td><td>1回目で${R('合格','ごうかく')}：<b>3pt</b><br>2教科あわせて9割以上なら <b>+1pt（4pt）</b><br>受け直して${R('合格','ごうかく')}：<b>2pt</b><br><small>1日1回・${R('途中','とちゅう')}でやめたら0点</small></td></tr>
     <tr><td><b>確認テスト</b><br><small>学校の紙のテスト・1教科ごと</small></td><td>—</td><td>8割${R('以上','いじょう')}：<b>2pt</b><br>6割${R('以上','いじょう')}：<b>1pt</b><br>6割より下：0pt（マイナスはなし）<br><small>点数は保護者が入れたときに付く</small></td></tr>
+    <tr><td><b>${R('提出','ていしゅつ')}物</b><br><small>「📋 ${R('提出','ていしゅつ')}物」の画面</small></td><td>—</td><td>${R('期限','きげん')}までに出した：<b>+2pt</b><br>遅れて出した：−1pt<br>出し忘れた：−2pt<br>${R('登録','とうろく')}しないで出し忘れた：<b>−5pt</b><br><small>保護者が確認したときに付く</small></td></tr>
     <tr><td><b>${R('単元','たんげん')}テスト</b></td><td>8割</td><td><b>1pt</b><br><small>同じ${R('単元','たんげん')}は1日1回・英単語は1日2回まで</small></td></tr>
     <tr><td><b>${R('模擬試験','もぎしけん')}</b></td><td>${R('合格','ごうかく')}ライン</td><td><b>5pt</b><br>${R('満点','まんてん')}なら<b>10pt</b><br><small>同じ${R('模試','もし')}は1日1回</small></td></tr>
    </tbody></table></div>
@@ -6412,7 +6703,7 @@ function historyView(D,title,back){
 }
 const secBreak=o=>Object.entries(o||{}).filter(([k,v])=>SUBJ[k]&&v>=60).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${SUBJ[k].name}${Math.floor(v/60)}分`).join('・')||'—';
 // 保護者メニューのタブ（12/12：見やすく整理。中身は前と同じで、並べ方だけ変えた）
-const PTABS=[['today','今日'],['rec','くわしい記録'],['pts','ポイント'],['set','LINE・設定']];
+const PTABS=[['today','今日'],['rec','くわしい記録'],['pts','ポイント'],['tk','提出物'],['set','LINE・設定']];
 let ptab='today';
 function ptabShow(){document.querySelectorAll('.ptp').forEach(x=>x.hidden=x.dataset.p!==ptab);document.querySelectorAll('.ptab').forEach(b=>{b.classList.toggle('on',b.dataset.pt===ptab);b.setAttribute('aria-selected',b.dataset.pt===ptab);b.onclick=()=>{ptab=b.dataset.pt;ptabShow();window.scrollTo(0,0)}})}
 function parent(){
@@ -6462,6 +6753,7 @@ function parent(){
    ${(()=>{const L=ST.points.log.filter(x=>x.n<0).slice(-10).reverse();return L.length?`<ul class="list">${L.map(x=>`<li>${new Date(x.t).toLocaleString('ja-JP',{year:'numeric',month:'numeric',day:'numeric'})} ${esc(x.why)}</li>`).join('')}</ul>`:''})()}
   </section>
   </div>
+  <div class="ptp" data-p="tk">${tkParentHTML()}</div>
   <div class="ptp" data-p="set">
   <section class="card"><div class="srow"><b>LINEで送られてきた記録を見る</b></div>
    <p class="hint">ふつうはLINEのメッセージのリンクを押すだけで見られます。前の形（RK1:…）のメッセージは、全部ここに貼りつけてください。</p>
@@ -6510,7 +6802,7 @@ function parent(){
     localStorage.setItem(KEY,JSON.stringify({d:o.d,s:hash(JSON.stringify(o.d)+SALT)}));load();migrate();if(!ST.points)ST.points={bal:0,earned:0,log:[],keys:{}};if(!ST.points.keys)ST.points.keys={};if(!ST.settings.yen)ST.settings.yen=10;if(ST.settings.rate===undefined)ST.settings.rate=10;save();$('#bkmsg').textContent='読みこみました（ポイント '+ST.points.bal+'pt）';}catch(e){$('#bkmsg').textContent='コードが正しくありません'}};
   $('#rf').onsubmit=e=>{e.preventDefault();if($('#ri').value.trim()==='けす'){const pin=ST.pin;ST=blank();ST.pin=pin;ST.events.push({t:Date.now(),e:'保護者が記録をすべて消した'});save();home()}};
   $('#chpin').onclick=()=>{ST.pin=null;save();parentGate()};
-  p3ParentBind();sheetParentBind();
+  p3ParentBind();sheetParentBind();tkParentBind();
 }
 
 // ---------- 起動 ----------
@@ -6524,5 +6816,5 @@ if(ST.activeExam){ // 模試の途中で閉じた・再読み込みした
   const a=ST.activeExam;ST.exams.push({s:a.sid,t:a.t,score:0,total:examCfg(a.sid).size,pct:0,pass:false,away:0,abandoned:true});
   ST.locks[a.sid]={until:Date.now()+10*60000,ids:[]};ST.events.push({t:Date.now(),e:`${SUBJ[a.sid].name}模試を途中でやめた（不合格あつかい）`});ST.activeExam=null;save();
 }
-save();if(!rkBoot()){home();setTimeout(()=>pushReport(true),3000)}
+save();if(!rkBoot()){home();setTimeout(()=>pushReport(true),3000);setTimeout(()=>{tkAlert(true);tkPhClean()},600)}
 </script></body></html>
